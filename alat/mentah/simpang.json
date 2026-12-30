@@ -1,0 +1,4880 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-28T20:36:08Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 260113849,
+  "lat": -7.2385426,
+  "lon": 112.6781915,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Tandes Barat"
+  }
+},
+{
+  "type": "node",
+  "id": 320086721,
+  "lat": -7.3456204,
+  "lon": 112.7130336,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 1 dan Ramp",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 414269473,
+  "lat": -7.2888400,
+  "lon": 112.7008803,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Kota Satelit",
+    "ref": "10"
+  }
+},
+{
+  "type": "node",
+  "id": 414269492,
+  "lat": -7.2899912,
+  "lon": 112.7021747,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Kota Satelit"
+  }
+},
+{
+  "type": "node",
+  "id": 414269506,
+  "lat": -7.2924808,
+  "lon": 112.6980603,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Kota Satelit",
+    "ref": "10"
+  }
+},
+{
+  "type": "node",
+  "id": 417252451,
+  "lat": -7.2465916,
+  "lon": 112.7096805,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Dupak 3"
+  }
+},
+{
+  "type": "node",
+  "id": 417252454,
+  "lat": -7.2427478,
+  "lon": 112.7072830,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Dupak",
+    "ref": "0"
+  }
+},
+{
+  "type": "node",
+  "id": 417252480,
+  "lat": -7.2416228,
+  "lon": 112.7120796,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang tol Dupak 2"
+  }
+},
+{
+  "type": "node",
+  "id": 417277418,
+  "lat": -7.3476986,
+  "lon": 112.7106095,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru Utama",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 417277424,
+  "lat": -7.3476568,
+  "lon": 112.7104795,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru Utama",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 417277459,
+  "lat": -7.3457414,
+  "lon": 112.7130044,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 1 dan Ramp",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 420414471,
+  "lat": -7.2608135,
+  "lon": 112.7093276,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Banyu Urip",
+    "ref": "6"
+  }
+},
+{
+  "type": "node",
+  "id": 420460802,
+  "lat": -7.2411899,
+  "lon": 112.7127570,
+  "tags": {
+    "barrier": "toll_booth",
+    "motorcycle": "no",
+    "name": "Gerbang tol Dupak 1",
+    "note": "PAY"
+  }
+},
+{
+  "type": "node",
+  "id": 420812012,
+  "lat": -7.3078992,
+  "lon": 112.7055723,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Gunung Sari",
+    "ref": "12"
+  }
+},
+{
+  "type": "node",
+  "id": 420812067,
+  "lat": -7.3076985,
+  "lon": 112.7086144,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Gunung Sari 1"
+  }
+},
+{
+  "type": "node",
+  "id": 420815804,
+  "lat": -7.3291101,
+  "lon": 112.7149831,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Jambangan",
+    "ref": "15"
+  }
+},
+{
+  "type": "node",
+  "id": 420840909,
+  "lat": -7.4404460,
+  "lon": 112.6970548,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Sidoarjo",
+    "ref": "755"
+  }
+},
+{
+  "type": "node",
+  "id": 420841019,
+  "lat": -7.4458766,
+  "lon": 112.6993646,
+  "tags": {
+    "barrier": "toll_booth"
+  }
+},
+{
+  "type": "node",
+  "id": 420860125,
+  "lat": -7.4459411,
+  "lon": 112.6992687,
+  "tags": {
+    "barrier": "toll_booth"
+  }
+},
+{
+  "type": "node",
+  "id": 420957573,
+  "lat": -7.4209904,
+  "lon": 112.6935225,
+  "tags": {
+    "highway": "motorway_junction",
+    "noref": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 420957724,
+  "lat": -7.3086564,
+  "lon": 112.7079850,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Gunung Sari",
+    "ref": "12"
+  }
+},
+{
+  "type": "node",
+  "id": 420957767,
+  "lat": -7.3098515,
+  "lon": 112.7080013,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Gunung Sari 2"
+  }
+},
+{
+  "type": "node",
+  "id": 429985686,
+  "lat": -7.2574578,
+  "lon": 112.7094521,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Banyu Urip",
+    "ref": "6"
+  }
+},
+{
+  "type": "node",
+  "id": 534580415,
+  "lat": -7.3465009,
+  "lon": 112.7236896,
+  "tags": {
+    "highway": "motorway_junction"
+  }
+},
+{
+  "type": "node",
+  "id": 660562592,
+  "lat": -7.3441727,
+  "lon": 112.7760854,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Tambak Sumur",
+    "ref": "5"
+  }
+},
+{
+  "type": "node",
+  "id": 660562704,
+  "lat": -7.3446841,
+  "lon": 112.7347047,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Menanggal"
+  }
+},
+{
+  "type": "node",
+  "id": 818739512,
+  "lat": -7.3447688,
+  "lon": 112.7354102,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Waru",
+    "ref": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 1091080127,
+  "lat": -7.2019849,
+  "lon": 112.6460929,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Romokalisari"
+  }
+},
+{
+  "type": "node",
+  "id": 1091080395,
+  "lat": -7.2169278,
+  "lon": 112.6458203,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Romokalisari",
+    "ref": "8"
+  }
+},
+{
+  "type": "node",
+  "id": 1091080702,
+  "lat": -7.2410313,
+  "lon": 112.6844673,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Tandes Timur 1"
+  }
+},
+{
+  "type": "node",
+  "id": 1091081168,
+  "lat": -7.2404456,
+  "lon": 112.6844300,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Tandes Timur 2"
+  }
+},
+{
+  "type": "node",
+  "id": 1091081221,
+  "lat": -7.2094811,
+  "lon": 112.6405019,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Romokalisari",
+    "ref": "8"
+  }
+},
+{
+  "type": "node",
+  "id": 1091081264,
+  "lat": -7.2419139,
+  "lon": 112.6881416,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Tandes",
+    "ref": "3"
+  }
+},
+{
+  "type": "node",
+  "id": 1091081881,
+  "lat": -7.2387190,
+  "lon": 112.6781256,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Tandes Barat"
+  }
+},
+{
+  "type": "node",
+  "id": 1091081913,
+  "lat": -7.2019910,
+  "lon": 112.6458897,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Romokalisari"
+  }
+},
+{
+  "type": "node",
+  "id": 1091384566,
+  "lat": -7.2629030,
+  "lon": 112.7074787,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Toll Banyu Urip"
+  }
+},
+{
+  "type": "node",
+  "id": 1091384721,
+  "lat": -7.2248329,
+  "lon": 112.7219335,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Tanjung Perak",
+    "ref": "0"
+  }
+},
+{
+  "type": "node",
+  "id": 1780865796,
+  "lat": -7.2386238,
+  "lon": 112.6789176,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Tandes Barat"
+  }
+},
+{
+  "type": "node",
+  "id": 1780865842,
+  "lat": -7.2429109,
+  "lon": 112.7123931,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Dupak 5"
+  }
+},
+{
+  "type": "node",
+  "id": 2320772525,
+  "lat": -7.3433059,
+  "lon": 112.7610903,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Rungkut",
+    "ref": "3"
+  }
+},
+{
+  "type": "node",
+  "id": 2320792128,
+  "lat": -7.3426805,
+  "lon": 112.7581048,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Berbek 1"
+  }
+},
+{
+  "type": "node",
+  "id": 2320792160,
+  "lat": -7.3425879,
+  "lon": 112.7505043,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Rungkut",
+    "ref": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 2320792169,
+  "lat": -7.3431529,
+  "lon": 112.7523729,
+  "tags": {
+    "barrier": "toll_booth",
+    "motorcycle": "no",
+    "name": "Gerbang Tol Berbek 2"
+  }
+},
+{
+  "type": "node",
+  "id": 2623116760,
+  "lat": -7.3577272,
+  "lon": 112.8049809,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Juanda"
+  }
+},
+{
+  "type": "node",
+  "id": 2623128024,
+  "lat": -7.3470283,
+  "lon": 112.7892575,
+  "tags": {
+    "barrier": "toll_booth",
+    "motorcycle": "no",
+    "name": "Gerbang Tol Tambak Sumur 1"
+  }
+},
+{
+  "type": "node",
+  "id": 2623128034,
+  "lat": -7.3477177,
+  "lon": 112.7911109,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Tambak Sumur",
+    "ref": "6"
+  }
+},
+{
+  "type": "node",
+  "id": 2623237824,
+  "lat": -7.3465100,
+  "lon": 112.7187952,
+  "tags": {
+    "destination": "Sidoarjo",
+    "highway": "motorway_junction",
+    "ref": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 2623237851,
+  "lat": -7.3466683,
+  "lon": 112.7234294,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Taman",
+    "ref": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 2623237896,
+  "lat": -7.3454466,
+  "lon": 112.7094854,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 5",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2623237902,
+  "lat": -7.3458290,
+  "lon": 112.7162383,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Waru",
+    "ref": "2"
+  }
+},
+{
+  "type": "node",
+  "id": 2623237952,
+  "lat": -7.3386637,
+  "lon": 112.7132658,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Waru",
+    "ref": "17"
+  }
+},
+{
+  "type": "node",
+  "id": 2623237955,
+  "lat": -7.3415214,
+  "lon": 112.7126263,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 6",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2718442164,
+  "lat": -7.3495245,
+  "lon": 112.7100589,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Waru",
+    "ref": "745"
+  }
+},
+{
+  "type": "node",
+  "id": 3027596702,
+  "lat": -7.3432020,
+  "lon": 112.7047037,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Waru"
+  }
+},
+{
+  "type": "node",
+  "id": 3161944706,
+  "lat": -7.3620718,
+  "lon": 112.5761975,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Krian",
+    "ref": "729"
+  }
+},
+{
+  "type": "node",
+  "id": 3161944723,
+  "lat": -7.3668456,
+  "lon": 112.5751638,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Krian Exit Gate toll"
+  }
+},
+{
+  "type": "node",
+  "id": 3161944729,
+  "lat": -7.3668185,
+  "lon": 112.5750203,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Krian Entry Gate toll"
+  }
+},
+{
+  "type": "node",
+  "id": 3161997401,
+  "lat": -7.3546503,
+  "lon": 112.6210393,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Driyorejo",
+    "ref": "734"
+  }
+},
+{
+  "type": "node",
+  "id": 3164492852,
+  "lat": -7.3463570,
+  "lon": 112.7188079,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Taman",
+    "ref": "1"
+  }
+},
+{
+  "type": "node",
+  "id": 3283833138,
+  "lat": -7.3609746,
+  "lon": 112.5798454,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Krian",
+    "ref": "729"
+  }
+},
+{
+  "type": "node",
+  "id": 3283836671,
+  "lat": -7.3518361,
+  "lon": 112.6375064,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Driyorejo",
+    "ref": "735"
+  }
+},
+{
+  "type": "node",
+  "id": 3283836675,
+  "lat": -7.3397770,
+  "lon": 112.6794184,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Warugunung",
+    "operator": "PT Jasa Marga Surabaya-Mojokerto"
+  }
+},
+{
+  "type": "node",
+  "id": 3283836678,
+  "lat": -7.3396695,
+  "lon": 112.6793852,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Warugunung",
+    "operator": "PT Jasa Marga Surabaya-Mojokerto"
+  }
+},
+{
+  "type": "node",
+  "id": 3283836680,
+  "lat": -7.3396887,
+  "lon": 112.6892263,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Karangpilang",
+    "ref": "742"
+  }
+},
+{
+  "type": "node",
+  "id": 4168511640,
+  "lat": -7.3471116,
+  "lon": 112.7112123,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Waru 3"
+  }
+},
+{
+  "type": "node",
+  "id": 4854573326,
+  "lat": -7.3439498,
+  "lon": 112.7111237,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Waru 4"
+  }
+},
+{
+  "type": "node",
+  "id": 5009957604,
+  "lat": -7.3462332,
+  "lon": 112.7839111,
+  "tags": {
+    "barrier": "toll_booth",
+    "motorcycle": "no",
+    "name": "Tambak Sumur 2"
+  }
+},
+{
+  "type": "node",
+  "id": 5558794452,
+  "lat": -7.2472393,
+  "lon": 112.7092389,
+  "tags": {
+    "highway": "motorway_junction",
+    "noref": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5577844965,
+  "lat": -7.3745290,
+  "lon": 112.5541484,
+  "tags": {
+    "highway": "motorway_junction",
+    "noref": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6642924221,
+  "lat": -7.3533590,
+  "lon": 112.6343755,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6642924222,
+  "lat": -7.3538498,
+  "lon": 112.6346694,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6751676405,
+  "lat": -7.3548750,
+  "lon": 112.6253606,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Toll Both Driyorejo 3",
+    "operator": "husni falah"
+  }
+},
+{
+  "type": "node",
+  "id": 6758461616,
+  "lat": -7.2426884,
+  "lon": 112.7117446,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Dupak 4"
+  }
+},
+{
+  "type": "node",
+  "id": 6765399761,
+  "lat": -7.3554629,
+  "lon": 112.6252976,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Driyorejo 4",
+    "operator": "husni falah"
+  }
+},
+{
+  "type": "node",
+  "id": 6850537085,
+  "lat": -7.3416938,
+  "lon": 112.7118543,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 4A",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6904447128,
+  "lat": -7.3416427,
+  "lon": 112.7117766,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 4B",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6975923069,
+  "lat": -7.3454854,
+  "lon": 112.7094169,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 5",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6978510774,
+  "lat": -7.2377384,
+  "lon": 112.6763205,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Tandes",
+    "ref": "3"
+  }
+},
+{
+  "type": "node",
+  "id": 6986209640,
+  "lat": -7.4464282,
+  "lon": 112.6998567,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Sidoarjo Exit Gate"
+  }
+},
+{
+  "type": "node",
+  "id": 6986518612,
+  "lat": -7.4460395,
+  "lon": 112.6991271,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Sidoarjo Entry Gate"
+  }
+},
+{
+  "type": "node",
+  "id": 7104054863,
+  "lat": -7.4242526,
+  "lon": 112.6929380,
+  "tags": {
+    "highway": "motorway_junction",
+    "noref": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192371710,
+  "lat": -7.2403369,
+  "lon": 112.7133632,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Dupak",
+    "ref": "4"
+  }
+},
+{
+  "type": "node",
+  "id": 7265797646,
+  "lat": -7.4464490,
+  "lon": 112.6972117,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Sidoarjo",
+    "ref": "756"
+  }
+},
+{
+  "type": "node",
+  "id": 7279169462,
+  "lat": -7.3393475,
+  "lon": 112.6803748,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Warugunung",
+    "operator": "PT Jasa Marga Surabaya-Mojokerto"
+  }
+},
+{
+  "type": "node",
+  "id": 7279169468,
+  "lat": -7.3400506,
+  "lon": 112.6777971,
+  "tags": {
+    "highway": "motorway_junction",
+    "noref": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7745650814,
+  "lat": -7.2413097,
+  "lon": 112.6850429,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Tandes Timur 1"
+  }
+},
+{
+  "type": "node",
+  "id": 7745664972,
+  "lat": -7.2014618,
+  "lon": 112.6462864,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Romokalisari"
+  }
+},
+{
+  "type": "node",
+  "id": 7763380384,
+  "lat": -7.4449115,
+  "lon": 112.6973167,
+  "tags": {
+    "barrier": "toll_booth"
+  }
+},
+{
+  "type": "node",
+  "id": 7763394496,
+  "lat": -7.4442756,
+  "lon": 112.6973911,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Sidoarjo 2"
+  }
+},
+{
+  "type": "node",
+  "id": 8012966096,
+  "lat": -7.2216674,
+  "lon": 112.5760225,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Cerme",
+    "ref": "23"
+  }
+},
+{
+  "type": "node",
+  "id": 8012966117,
+  "lat": -7.2151859,
+  "lon": 112.5794580,
+  "tags": {
+    "highway": "motorway_junction",
+    "name": "Cerme",
+    "ref": "23"
+  }
+},
+{
+  "type": "node",
+  "id": 8012966143,
+  "lat": -7.2167834,
+  "lon": 112.5751848,
+  "tags": {
+    "barrier": "toll_booth",
+    "fee": "yes",
+    "name": "Cerme"
+  }
+},
+{
+  "type": "node",
+  "id": 8348107486,
+  "lat": -7.2165822,
+  "lon": 112.5743029,
+  "tags": {
+    "barrier": "toll_booth",
+    "fee": "yes",
+    "name": "Cerme"
+  }
+},
+{
+  "type": "node",
+  "id": 9042150204,
+  "lat": -7.2199127,
+  "lon": 112.6400235,
+  "tags": {
+    "barrier": "toll_booth"
+  }
+},
+{
+  "type": "node",
+  "id": 9042166959,
+  "lat": -7.2199163,
+  "lon": 112.6401099,
+  "tags": {
+    "barrier": "toll_booth"
+  }
+},
+{
+  "type": "node",
+  "id": 9580286353,
+  "lat": -7.3415001,
+  "lon": 112.7125490,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Gerbang Tol Waru 6"
+  }
+},
+{
+  "type": "node",
+  "id": 11693463010,
+  "lat": -7.2389492,
+  "lon": 112.6780353,
+  "tags": {
+    "barrier": "toll_booth",
+    "name": "Tandes Barat"
+  }
+},
+{
+  "type": "node",
+  "id": 12816176569,
+  "lat": -7.3456957,
+  "lon": 112.7125381,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 1 dan Ramp",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12816176587,
+  "lat": -7.3456727,
+  "lon": 112.7134920,
+  "tags": {
+    "barrier": "toll_booth",
+    "currency:IDR": "yes",
+    "name": "Gerbang Tol Waru 1 dan Ramp",
+    "payment:electronic_purses": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 28716499,
+  "center": {
+    "lat": -7.2593875,
+    "lon": 112.7088389
+  },
+  "tags": {
+    "destination": "Pasar Turi;Tanjung Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 28773153,
+  "center": {
+    "lat": -7.2902193,
+    "lon": 112.6986525
+  },
+  "tags": {
+    "destination": "Banyu Urip;Gresik;Tanjung Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 28773154,
+  "center": {
+    "lat": -7.2910787,
+    "lon": 112.6985085
+  },
+  "tags": {
+    "destination": "Kota Satelit;Dukuh Kupang;Darmo",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 28773156,
+  "center": {
+    "lat": -7.2899433,
+    "lon": 112.7019464
+  },
+  "tags": {
+    "destination": "Banyu Urip;Gresik;Tanjung Perak;Gunung Sari;Malang;Pasuruan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 28773157,
+  "center": {
+    "lat": -7.2897066,
+    "lon": 112.7016303
+  },
+  "tags": {
+    "destination": "Kota Satelit;Dukuh Kupang;Darmo",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 29099933,
+  "center": {
+    "lat": -7.3476972,
+    "lon": 112.7163436
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Bungurasih;Mojokerto",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 29099940,
+  "center": {
+    "lat": -7.3483668,
+    "lon": 112.7162303
+  },
+  "tags": {
+    "destination": "Surabaya;Gresik;Pasuruan;Malang;Tj. Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 29099944,
+  "center": {
+    "lat": -7.3451227,
+    "lon": 112.7111586
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 29099961,
+  "center": {
+    "lat": -7.3462827,
+    "lon": 112.7103552
+  },
+  "tags": {
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35343236,
+  "center": {
+    "lat": -7.2904567,
+    "lon": 112.7001380
+  },
+  "tags": {
+    "destination": "Banyu Urip;Gresik;Tanjung Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35343237,
+  "center": {
+    "lat": -7.2900967,
+    "lon": 112.6993437
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Banyu Urip;Gresik;Tanjung Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35343238,
+  "center": {
+    "lat": -7.2900366,
+    "lon": 112.6994137
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Kota Satelit;Dukuh Kupang;Darmo",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35343239,
+  "center": {
+    "lat": -7.2903586,
+    "lon": 112.7001141
+  },
+  "tags": {
+    "destination": "Kota Satelit;Dukuh Kupang;Darmo",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601173,
+  "center": {
+    "lat": -7.2450053,
+    "lon": 112.7115701
+  },
+  "tags": {
+    "destination": "Banyu Urip;Kota Satelit;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601175,
+  "center": {
+    "lat": -7.2433954,
+    "lon": 112.7118718
+  },
+  "tags": {
+    "destination": "Kota Malang",
+    "destination:ref": "11",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601180,
+  "center": {
+    "lat": -7.2444500,
+    "lon": 112.7101349
+  },
+  "tags": {
+    "destination": "Pasar Turi",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601181,
+  "center": {
+    "lat": -7.2427313,
+    "lon": 112.7103314
+  },
+  "tags": {
+    "destination": "Pasar Turi",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601183,
+  "center": {
+    "lat": -7.2439362,
+    "lon": 112.7097470
+  },
+  "tags": {
+    "destination": "Tanjung Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601184,
+  "center": {
+    "lat": -7.2444670,
+    "lon": 112.7111462
+  },
+  "tags": {
+    "destination": "Gresik",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601185,
+  "center": {
+    "lat": -7.2442379,
+    "lon": 112.7087092
+  },
+  "tags": {
+    "destination": "Gresik",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35601186,
+  "center": {
+    "lat": -7.2421853,
+    "lon": 112.7096813
+  },
+  "tags": {
+    "destination": "Tanjung Perak, Kota Surabaya",
+    "destination:ref": "11",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35603364,
+  "center": {
+    "lat": -7.3454186,
+    "lon": 112.7105698
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 35603365,
+  "center": {
+    "lat": -7.3452018,
+    "lon": 112.7111464
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36001503,
+  "center": {
+    "lat": -7.3078514,
+    "lon": 112.7064320
+  },
+  "tags": {
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36001504,
+  "center": {
+    "lat": -7.3079028,
+    "lon": 112.7095671
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36001505,
+  "center": {
+    "lat": -7.3090381,
+    "lon": 112.7114648
+  },
+  "tags": {
+    "destination": "Karang Pilang",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36001509,
+  "center": {
+    "lat": -7.3079709,
+    "lon": 112.7094770
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Jambangan;Waru;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36001510,
+  "center": {
+    "lat": -7.3081200,
+    "lon": 112.7076260
+  },
+  "tags": {
+    "destination": "Jambangan;Waru;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36004048,
+  "center": {
+    "lat": -7.4430006,
+    "lon": 112.6981412
+  },
+  "tags": {
+    "destination": "Sidoarjo;Krian",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36005505,
+  "center": {
+    "lat": -7.4450030,
+    "lon": 112.6965819
+  },
+  "tags": {
+    "destination": "Sidoarjo;Krian",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36005506,
+  "center": {
+    "lat": -7.4436294,
+    "lon": 112.6973023
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Sidoarjo;Krian",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "layer": "1",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36005507,
+  "center": {
+    "lat": -7.4447856,
+    "lon": 112.6985061
+  },
+  "tags": {
+    "destination": "Sidoarjo;Krian",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36013032,
+  "center": {
+    "lat": -7.4465186,
+    "lon": 112.6998533
+  },
+  "tags": {
+    "destination": "Sidoarjo;Krian",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "source": "Bing",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36015896,
+  "center": {
+    "lat": -7.3089167,
+    "lon": 112.7073072
+  },
+  "tags": {
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "JI-150-12K",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36015901,
+  "center": {
+    "lat": -7.3101568,
+    "lon": 112.7107489
+  },
+  "tags": {
+    "destination": "Wonokromo",
+    "destination:ref": "JI-150-12K",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36015904,
+  "center": {
+    "lat": -7.3105153,
+    "lon": 112.7105950
+  },
+  "tags": {
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36015905,
+  "center": {
+    "lat": -7.3094150,
+    "lon": 112.7068951
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "JI-150-12K",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36015906,
+  "center": {
+    "lat": -7.3099114,
+    "lon": 112.7088022
+  },
+  "tags": {
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "JI-150-12K",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36015907,
+  "center": {
+    "lat": -7.3094803,
+    "lon": 112.7068097
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36015908,
+  "center": {
+    "lat": -7.3086532,
+    "lon": 112.7059665
+  },
+  "tags": {
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36978150,
+  "center": {
+    "lat": -7.2586825,
+    "lon": 112.7100417
+  },
+  "tags": {
+    "destination": "Banyu Urip;Pasar Kembang;Tandes",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36978151,
+  "center": {
+    "lat": -7.2599864,
+    "lon": 112.7094965
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Banyu Urip;Pasar Kembang;Tandes",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36978154,
+  "center": {
+    "lat": -7.2599212,
+    "lon": 112.7094700
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Kota Satelit;Gunung Sari;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 36978155,
+  "center": {
+    "lat": -7.2593048,
+    "lon": 112.7100123
+  },
+  "tags": {
+    "destination": "Kota Satelit;Gunung Sari;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 67814457,
+  "center": {
+    "lat": -7.3477277,
+    "lon": 112.7162772
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Surabaya;Gresik;Pasuruan;Malang;Tj. Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 68188865,
+  "center": {
+    "lat": -7.4456881,
+    "lon": 112.6985257
+  },
+  "tags": {
+    "destination": "Malang;Pasuruan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 75098653,
+  "center": {
+    "lat": -7.3092093,
+    "lon": 112.7113079
+  },
+  "tags": {
+    "destination": "Waru;Juanda;Malang;Pasuran",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 93865178,
+  "center": {
+    "lat": -7.2153327,
+    "lon": 112.6441778
+  },
+  "tags": {
+    "destination": "Romokalisari, Kota Surabaya",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes",
+    "source": "Bing",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 93865185,
+  "center": {
+    "lat": -7.2413860,
+    "lon": 112.6853574
+  },
+  "tags": {
+    "destination": "Tandes, Kota Surabaya",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Ramp Tandes",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 93865202,
+  "center": {
+    "lat": -7.2404909,
+    "lon": 112.6852801
+  },
+  "tags": {
+    "destination": "Kota Surabaya;Kota Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Ramp Tandes",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 93892110,
+  "center": {
+    "lat": -7.4452357,
+    "lon": 112.6986649
+  },
+  "tags": {
+    "destination": "Surabaya;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "source": "Bing",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 138428348,
+  "center": {
+    "lat": -7.3358407,
+    "lon": 112.7140250
+  },
+  "tags": {
+    "destination": "Jambangan;Menanggal",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 166644940,
+  "center": {
+    "lat": -7.3459445,
+    "lon": 112.7325191
+  },
+  "tags": {
+    "destination": "Waru;Sidoarjo",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 166646185,
+  "center": {
+    "lat": -7.2396194,
+    "lon": 112.6796772
+  },
+  "tags": {
+    "destination": "Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Ramp Tandes",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 166646194,
+  "center": {
+    "lat": -7.2426911,
+    "lon": 112.7117167
+  },
+  "tags": {
+    "destination": "Gresik;Banyu Urip;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 166646196,
+  "center": {
+    "lat": -7.2385607,
+    "lon": 112.6792827
+  },
+  "tags": {
+    "destination": "Tandes, Kota Surabaya",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Ramp Tandes",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 166646198,
+  "center": {
+    "lat": -7.2432871,
+    "lon": 112.7125614
+  },
+  "tags": {
+    "destination": "Pasar Turi",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "ref": "AH2",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 166646207,
+  "center": {
+    "lat": -7.2605317,
+    "lon": 112.7089310
+  },
+  "tags": {
+    "destination": "Banyu Urip;Pasar Kembang;Tandes",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 223146085,
+  "center": {
+    "lat": -7.3434022,
+    "lon": 112.7587319
+  },
+  "tags": {
+    "destination": "Rungkut",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 223146086,
+  "center": {
+    "lat": -7.3435603,
+    "lon": 112.7572648
+  },
+  "tags": {
+    "destination": "Rungkut",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 223148975,
+  "center": {
+    "lat": -7.3428303,
+    "lon": 112.7525448
+  },
+  "tags": {
+    "destination": "Rungkut",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 223148976,
+  "center": {
+    "lat": -7.3429034,
+    "lon": 112.7596750
+  },
+  "tags": {
+    "destination": "Juanda",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 223148980,
+  "center": {
+    "lat": -7.3429285,
+    "lon": 112.7563450
+  },
+  "tags": {
+    "destination": "Juanda",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256676008,
+  "center": {
+    "lat": -7.3475677,
+    "lon": 112.7914180
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Bandara;Sedati",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256676011,
+  "center": {
+    "lat": -7.3465464,
+    "lon": 112.7878132
+  },
+  "tags": {
+    "destination": "Bandara;Sedati",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256676017,
+  "center": {
+    "lat": -7.3442686,
+    "lon": 112.7769275
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Tambak Sumur;Kenjeran;Suramadu",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684607,
+  "center": {
+    "lat": -7.3486171,
+    "lon": 112.7154482
+  },
+  "tags": {
+    "destination": "Bungurasih;Mojokerto",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684609,
+  "center": {
+    "lat": -7.3458630,
+    "lon": 112.7126873
+  },
+  "tags": {
+    "destination": "Sidoarjo;Malang;Pasuruan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684611,
+  "center": {
+    "lat": -7.3471445,
+    "lon": 112.7158544
+  },
+  "tags": {
+    "destination": "Surabaya;Gresik;Pasuruan;Malang;Tj. Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684612,
+  "center": {
+    "lat": -7.3466134,
+    "lon": 112.7154096
+  },
+  "tags": {
+    "destination": "Surabaya;Gresik;Pasuruan;Malang;Tj. Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684613,
+  "center": {
+    "lat": -7.3454988,
+    "lon": 112.7121698
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684614,
+  "center": {
+    "lat": -7.3453988,
+    "lon": 112.7121873
+  },
+  "tags": {
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684615,
+  "center": {
+    "lat": -7.3460950,
+    "lon": 112.7143139
+  },
+  "tags": {
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684618,
+  "center": {
+    "lat": -7.3468897,
+    "lon": 112.7163137
+  },
+  "tags": {
+    "destination": "Waru;Bandara Juanda",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684619,
+  "center": {
+    "lat": -7.3473619,
+    "lon": 112.7155332
+  },
+  "tags": {
+    "destination": "Gresik;Gempol",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684621,
+  "center": {
+    "lat": -7.3470165,
+    "lon": 112.7158584
+  },
+  "tags": {
+    "destination": "Bungurasih;Mojokerto",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684634,
+  "center": {
+    "lat": -7.3464298,
+    "lon": 112.7178903
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684636,
+  "center": {
+    "lat": -7.3443168,
+    "lon": 112.7097136
+  },
+  "tags": {
+    "destination": "Waru;Juanda",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684637,
+  "center": {
+    "lat": -7.3456149,
+    "lon": 112.7154754
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684641,
+  "center": {
+    "lat": -7.3420332,
+    "lon": 112.7126964
+  },
+  "tags": {
+    "destination": "Waru;Sepanjang;Taman;Mojokerto;Menanggal;Juanda",
+    "destination:ref": "AH2;15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684642,
+  "center": {
+    "lat": -7.3447471,
+    "lon": 112.7131860
+  },
+  "tags": {
+    "destination": "Mojokerto;Solo;Semarang",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 256684643,
+  "center": {
+    "lat": -7.3454983,
+    "lon": 112.7147151
+  },
+  "tags": {
+    "destination": "Waru;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 262671949,
+  "center": {
+    "lat": -7.3439004,
+    "lon": 112.7137609
+  },
+  "tags": {
+    "destination": "Waru;Sepanjang;Taman;Mojokerto",
+    "destination:ref": "AH2;15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310662311,
+  "center": {
+    "lat": -7.3421499,
+    "lon": 112.7106203
+  },
+  "tags": {
+    "destination": "Surabaya;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310662327,
+  "center": {
+    "lat": -7.3453717,
+    "lon": 112.7335290
+  },
+  "tags": {
+    "destination": "Juanda",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310662334,
+  "center": {
+    "lat": -7.3432907,
+    "lon": 112.7101340
+  },
+  "tags": {
+    "destination": "Sidoarjo;Pasuruan;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310663075,
+  "center": {
+    "lat": -7.3090958,
+    "lon": 112.7113704
+  },
+  "tags": {
+    "destination": "Waru;Juanda;Malang;Pasuran",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310663076,
+  "center": {
+    "lat": -7.3101122,
+    "lon": 112.7096224
+  },
+  "tags": {
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310663077,
+  "center": {
+    "lat": -7.3089369,
+    "lon": 112.7115693
+  },
+  "tags": {
+    "destination": "Wonokromo",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310735945,
+  "center": {
+    "lat": -7.4468833,
+    "lon": 112.6997976
+  },
+  "tags": {
+    "destination": "Surabaya;Malang;Gresik;Pasuruan",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "source": "Bing",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310735946,
+  "center": {
+    "lat": -7.3623798,
+    "lon": 112.5778075
+  },
+  "tags": {
+    "destination": "Gresik;Krian;Mojosari",
+    "destination:ref": "17",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Simpang Susun Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310735952,
+  "center": {
+    "lat": -7.4199836,
+    "lon": 112.6936464
+  },
+  "tags": {
+    "destination": "Tempat Istirahat dan Pelayanan",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310735954,
+  "center": {
+    "lat": -7.3611581,
+    "lon": 112.5771175
+  },
+  "tags": {
+    "destination": "Gresik;Krian;Mojosari",
+    "destination:ref": "17",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Simpang Susun Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948632,
+  "center": {
+    "lat": -7.3463183,
+    "lon": 112.7164843
+  },
+  "tags": {
+    "destination": "Sidoarjo;Gempol;Pandaan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948634,
+  "center": {
+    "lat": -7.3434400,
+    "lon": 112.7122146
+  },
+  "tags": {
+    "destination": "Sidoarjo;Pasuruan;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948649,
+  "center": {
+    "lat": -7.3436934,
+    "lon": 112.7114508
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Sidoarjo;Pasuruan;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948651,
+  "center": {
+    "lat": -7.3468730,
+    "lon": 112.7090811
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948652,
+  "center": {
+    "lat": -7.3466153,
+    "lon": 112.7132610
+  },
+  "tags": {
+    "destination": "Sidoarjo;Gempol;Pandaan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948655,
+  "center": {
+    "lat": -7.3444257,
+    "lon": 112.7112686
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948656,
+  "center": {
+    "lat": -7.3450418,
+    "lon": 112.7090641
+  },
+  "tags": {
+    "destination": "Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948660,
+  "center": {
+    "lat": -7.3465947,
+    "lon": 112.7229594
+  },
+  "tags": {
+    "destination": "Taman;Bungurasih;Mojokerto",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948663,
+  "center": {
+    "lat": -7.3449733,
+    "lon": 112.7129396
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948670,
+  "center": {
+    "lat": -7.3461445,
+    "lon": 112.7203428
+  },
+  "tags": {
+    "destination": "Menanggal;Wonokromo;Wonocolo",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948674,
+  "center": {
+    "lat": -7.3448380,
+    "lon": 112.7144988
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Menanggal;Juanda;Lewat Jalan Tol",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948677,
+  "center": {
+    "lat": -7.3466096,
+    "lon": 112.7154858
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Sidoarjo;Gempol;Pandaan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948678,
+  "center": {
+    "lat": -7.3454070,
+    "lon": 112.7144150
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310948682,
+  "center": {
+    "lat": -7.3432918,
+    "lon": 112.7107699
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310952001,
+  "center": {
+    "lat": -7.3558265,
+    "lon": 112.6264285
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto;Kertosono",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310952005,
+  "center": {
+    "lat": -7.3594504,
+    "lon": 112.6280180
+  },
+  "tags": {
+    "destination": "Driyorejo;Krian",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310952007,
+  "center": {
+    "lat": -7.3591957,
+    "lon": 112.6280478
+  },
+  "tags": {
+    "destination": "Menganti;Lakarsantri;Benowo",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 310952008,
+  "center": {
+    "lat": -7.3549870,
+    "lon": 112.6281884
+  },
+  "tags": {
+    "destination": "Lakarsantri",
+    "highway": "motorway_link",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 314107177,
+  "center": {
+    "lat": -7.3567318,
+    "lon": 112.6311651
+  },
+  "tags": {
+    "destination": "Driyorejo;Lakarsantri;Benowo",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 327412185,
+  "center": {
+    "lat": -7.4474242,
+    "lon": 112.7001769
+  },
+  "tags": {
+    "destination": "Surabaya;Malang",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "source": "Bing",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 417663886,
+  "center": {
+    "lat": -7.3467467,
+    "lon": 112.7249669
+  },
+  "tags": {
+    "destination": "Kenjeran;Suramadu",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcar": "yes",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010110,
+  "center": {
+    "lat": -7.3089587,
+    "lon": 112.7112150
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Waru;Juanda;Malang;Pasuruan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010111,
+  "center": {
+    "lat": -7.3103514,
+    "lon": 112.7104963
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010112,
+  "center": {
+    "lat": -7.3089082,
+    "lon": 112.7112975
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010113,
+  "center": {
+    "lat": -7.3102589,
+    "lon": 112.7105265
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "JI-150-12K",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010114,
+  "center": {
+    "lat": -7.3084352,
+    "lon": 112.7105293
+  },
+  "tags": {
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010115,
+  "center": {
+    "lat": -7.3084902,
+    "lon": 112.7104409
+  },
+  "tags": {
+    "destination": "Waru;Juanda;Malang;Pasuran",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010116,
+  "center": {
+    "lat": -7.3103164,
+    "lon": 112.7106644
+  },
+  "tags": {
+    "destination": "Kerang Pilang",
+    "destination:ref": "JI-150-11K",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 455010117,
+  "center": {
+    "lat": -7.3104095,
+    "lon": 112.7106184
+  },
+  "tags": {
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 456293240,
+  "center": {
+    "lat": -7.3076035,
+    "lon": 112.7073561
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "layer": "1",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 456293241,
+  "center": {
+    "lat": -7.3076654,
+    "lon": 112.7074375
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Jambangan;Waru;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 456293242,
+  "center": {
+    "lat": -7.3076876,
+    "lon": 112.7083595
+  },
+  "tags": {
+    "destination": "Jambangan;Waru;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 456293243,
+  "center": {
+    "lat": -7.3076141,
+    "lon": 112.7083608
+  },
+  "tags": {
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 461306258,
+  "center": {
+    "lat": -7.3466703,
+    "lon": 112.7243189
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Kenjeran;Suramadu",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcar": "yes",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 461306259,
+  "center": {
+    "lat": -7.3465783,
+    "lon": 112.7239566
+  },
+  "tags": {
+    "destination": "Kenjeran;Suramadu",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcar": "yes",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 501090640,
+  "center": {
+    "lat": -7.3636705,
+    "lon": 112.5744205
+  },
+  "tags": {
+    "destination": "Mojokerto;Kertosono",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Simpang Susun Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 512368966,
+  "center": {
+    "lat": -7.3463174,
+    "lon": 112.7843450
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Waru;Gresik;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 512372029,
+  "center": {
+    "lat": -7.3457361,
+    "lon": 112.7822235
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Waru;Gresik;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "maxspeed": "60",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 535520187,
+  "center": {
+    "lat": -7.3417113,
+    "lon": 112.6911568
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto;Kertosono",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Karangpilang",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 535520203,
+  "center": {
+    "lat": -7.3404784,
+    "lon": 112.6910381
+  },
+  "tags": {
+    "destination": "Wonokromo;Wiyung;Karangpilang",
+    "destination:ref": "JI-150",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Karangpilang",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 561137026,
+  "center": {
+    "lat": -7.3499268,
+    "lon": 112.7095737
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Krian;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 561137027,
+  "center": {
+    "lat": -7.3503022,
+    "lon": 112.7092758
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 583396309,
+  "center": {
+    "lat": -7.2601104,
+    "lon": 112.7087469
+  },
+  "tags": {
+    "destination": "Kota Satelit;Gunung Sari;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 583396310,
+  "center": {
+    "lat": -7.2601578,
+    "lon": 112.7088414
+  },
+  "tags": {
+    "destination": "Banyu Urip;Pasar Kembang;Tandes",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Banyu Urip",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 636473737,
+  "center": {
+    "lat": -7.3414947,
+    "lon": 112.6928985
+  },
+  "tags": {
+    "destination": "Wonokromo;Wiyung;Karangpilang",
+    "destination:ref": "JI-150",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "-1",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Karangpilang",
+    "oneway": "yes",
+    "toll": "yes",
+    "tunnel": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 636473738,
+  "center": {
+    "lat": -7.3425022,
+    "lon": 112.6929993
+  },
+  "tags": {
+    "destination": "Wonokromo;Wiyung;Karangpilang",
+    "destination:ref": "JI-150",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Karangpilang",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637972806,
+  "center": {
+    "lat": -7.3620905,
+    "lon": 112.5761607
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Gresik;Krian;Mojosari",
+    "destination:ref": "17",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "name": "Simpang Susun Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637972809,
+  "center": {
+    "lat": -7.3685680,
+    "lon": 112.5741419
+  },
+  "tags": {
+    "destination": "Surabaya;Karangpilang;Mojokerto;Driyorejo",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Jalan Akses Tol Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 722128715,
+  "center": {
+    "lat": -7.3468142,
+    "lon": 112.7099954
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto;Waru;Juanda",
+    "destination:ref": "AH2",
+    "destination:symbol": "airport",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 730963750,
+  "center": {
+    "lat": -7.3557372,
+    "lon": 112.6281084
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto;Kertosono",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 730963752,
+  "center": {
+    "lat": -7.3550618,
+    "lon": 112.6228002
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto;Kertosono",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 730963753,
+  "center": {
+    "lat": -7.3553697,
+    "lon": 112.6245645
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Krian;Mojokerto;Kertosono",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "layer": "1",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 730963758,
+  "center": {
+    "lat": -7.3548336,
+    "lon": 112.6247066
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Driyorejo;Lakarsantri;Benowo",
+    "highway": "motorway_link",
+    "layer": "1",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 730963759,
+  "center": {
+    "lat": -7.3547400,
+    "lon": 112.6228421
+  },
+  "tags": {
+    "destination": "Driyorejo;Lakarsantri;Benowo",
+    "highway": "motorway_link",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 731468411,
+  "center": {
+    "lat": -7.3425194,
+    "lon": 112.7115710
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 732238549,
+  "center": {
+    "lat": -7.3667975,
+    "lon": 112.5750196
+  },
+  "tags": {
+    "destination": "Surabaya;Karangpilang;Mojokerto;Driyorejo",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "2",
+    "name": "Jalan Akses Tol Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 732238550,
+  "center": {
+    "lat": -7.3675841,
+    "lon": 112.5748411
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Surabaya;Karangpilang;Mojokerto;Driyorejo",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Jalan Akses Tol Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 732238552,
+  "center": {
+    "lat": -7.3631139,
+    "lon": 112.5759179
+  },
+  "tags": {
+    "destination": "Gresik;Krian;Mojosari",
+    "destination:ref": "17",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Simpang Susun Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 742745694,
+  "center": {
+    "lat": -7.3693318,
+    "lon": 112.5733854
+  },
+  "tags": {
+    "destination": "Surabaya;Karangpilang;Mojokerto;Driyorejo",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Jalan Akses Tol Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 746530824,
+  "center": {
+    "lat": -7.4464691,
+    "lon": 112.6999412
+  },
+  "tags": {
+    "destination": "Sidoarjo;Krian",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 754497290,
+  "center": {
+    "lat": -7.3433625,
+    "lon": 112.6931213
+  },
+  "tags": {
+    "destination": "Wonokromo;Wiyung;Karangpilang",
+    "destination:ref": "JI-150",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Jalan Akses Tol Karangpilang",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 778061171,
+  "center": {
+    "lat": -7.3333393,
+    "lon": 112.7144214
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Jambangan;Menanggal",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 778061172,
+  "center": {
+    "lat": -7.3309140,
+    "lon": 112.7147634
+  },
+  "tags": {
+    "destination": "Jambangan;Menanggal",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 800631681,
+  "center": {
+    "lat": -7.3749672,
+    "lon": 112.5538427
+  },
+  "tags": {
+    "destination": "Tempat Istirahat",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 804453702,
+  "center": {
+    "lat": -7.2412677,
+    "lon": 112.7127268
+  },
+  "tags": {
+    "destination": "Pasar Turi;Gresik",
+    "destination:ref": "AH2;8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 804455954,
+  "center": {
+    "lat": -7.2463993,
+    "lon": 112.7093902
+  },
+  "tags": {
+    "destination": "Gresik;Pasar Turi",
+    "destination:ref": "1;8",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 804455955,
+  "center": {
+    "lat": -7.2424818,
+    "lon": 112.7114040
+  },
+  "tags": {
+    "destination": "Tanjung Perak",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 804456682,
+  "center": {
+    "lat": -7.2453424,
+    "lon": 112.7101754
+  },
+  "tags": {
+    "destination": "Banyu Urip;Kota Satelit;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 804462405,
+  "center": {
+    "lat": -7.2914093,
+    "lon": 112.6994912
+  },
+  "tags": {
+    "destination": "Gunung Sari;Jambangan;Malang;Pasuruan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "note": "Simpang Susun Kota Satelit",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 808508712,
+  "center": {
+    "lat": -7.3459350,
+    "lon": 112.7097603
+  },
+  "tags": {
+    "destination": "Waru;Juanda",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 808508713,
+  "center": {
+    "lat": -7.3485593,
+    "lon": 112.7100980
+  },
+  "tags": {
+    "destination": "Waru;Bandara Juanda;Mojokerto",
+    "destination:ref": "AH2;15",
+    "destination:symbol": "airport",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 808512517,
+  "center": {
+    "lat": -7.3431236,
+    "lon": 112.7075961
+  },
+  "tags": {
+    "destination": "Surabaya;Gresik;Pasuran;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "2",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 808515603,
+  "center": {
+    "lat": -7.3428570,
+    "lon": 112.7133037
+  },
+  "tags": {
+    "destination": "Menanggal;Juanda;Lewat Jalan Tol",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 808570475,
+  "center": {
+    "lat": -7.3089699,
+    "lon": 112.7113844
+  },
+  "tags": {
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 809255592,
+  "center": {
+    "lat": -7.4457159,
+    "lon": 112.6992961
+  },
+  "tags": {
+    "destination": "Sidoarjo;Krian",
+    "destination:ref": "JI-154-11K",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 819406904,
+  "center": {
+    "lat": -7.3465180,
+    "lon": 112.7186400
+  },
+  "tags": {
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 831449885,
+  "center": {
+    "lat": -7.2472028,
+    "lon": 112.7095030
+  },
+  "tags": {
+    "destination": "Banyu Urip;Kota Satelit;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 831449886,
+  "center": {
+    "lat": -7.2465711,
+    "lon": 112.7096863
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Banyu Urip;Kota Satelit;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 836501593,
+  "center": {
+    "lat": -7.3461052,
+    "lon": 112.7834807
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Waru;Gresik;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 836501594,
+  "center": {
+    "lat": -7.3462128,
+    "lon": 112.7838412
+  },
+  "tags": {
+    "bridge": "yes",
+    "covered": "yes",
+    "destination": "Waru;Gresik;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "maxheight": "4.2",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 841345951,
+  "center": {
+    "lat": -7.3465289,
+    "lon": 112.7852661
+  },
+  "tags": {
+    "destination": "Waru;Gresik;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 847413239,
+  "center": {
+    "lat": -7.3456411,
+    "lon": 112.7095956
+  },
+  "tags": {
+    "destination": "Waru;Juanda",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 857670324,
+  "center": {
+    "lat": -7.2190024,
+    "lon": 112.6413718
+  },
+  "tags": {
+    "access": "no",
+    "destination": "Gresik;Kota Surabaya;Kota Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 859653151,
+  "center": {
+    "lat": -7.2175101,
+    "lon": 112.5763745
+  },
+  "tags": {
+    "destination": "Cerme;Benjeng;Boboh",
+    "highway": "motorway_link",
+    "name": "Simpang Susun Cerme",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 859653153,
+  "center": {
+    "lat": -7.2167616,
+    "lon": 112.5747293
+  },
+  "tags": {
+    "destination": "Cerme;Benjeng;Boboh",
+    "highway": "motorway_link",
+    "name": "Simpang Susun Cerme",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 859653159,
+  "center": {
+    "lat": -7.2172757,
+    "lon": 112.5785541
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Cerme;Benjeng;Boboh",
+    "highway": "motorway_link",
+    "layer": "1",
+    "name": "Simpang Susun Cerme",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 859653160,
+  "center": {
+    "lat": -7.2197881,
+    "lon": 112.5765250
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Cerme;Benjeng;Boboh",
+    "highway": "motorway_link",
+    "layer": "1",
+    "name": "Simpang Susun Cerme",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 905006951,
+  "center": {
+    "lat": -7.3104684,
+    "lon": 112.7107429
+  },
+  "tags": {
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 905006952,
+  "center": {
+    "lat": -7.3103730,
+    "lon": 112.7107794
+  },
+  "tags": {
+    "destination": "Kerang Pilang",
+    "destination:ref": "JI-150-11K",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 930196268,
+  "center": {
+    "lat": -7.3091267,
+    "lon": 112.7115601
+  },
+  "tags": {
+    "destination": "Karang Pilang",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 977107460,
+  "center": {
+    "lat": -7.2164628,
+    "lon": 112.6435731
+  },
+  "tags": {
+    "access": "no",
+    "destination": "Benowo, Kota Surabaya",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 977107462,
+  "center": {
+    "lat": -7.2240560,
+    "lon": 112.6393882
+  },
+  "tags": {
+    "access": "no",
+    "destination": "Gresik;Kota Surabaya;Kota Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motor_vehicle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 996552787,
+  "center": {
+    "lat": -7.3443850,
+    "lon": 112.7780982
+  },
+  "tags": {
+    "destination": "Tambak Sumur;Kenjeran;Suramadu",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1034158909,
+  "center": {
+    "lat": -7.3471172,
+    "lon": 112.7112077
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Sidoarjo;Gempol;Pandaan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1034158910,
+  "center": {
+    "lat": -7.3480349,
+    "lon": 112.7107659
+  },
+  "tags": {
+    "destination": "Sidoarjo;Gempol;Pandaan",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1113479200,
+  "center": {
+    "lat": -7.3538788,
+    "lon": 112.6345754
+  },
+  "tags": {
+    "destination": "Driyorejo;Lakarsantri;Benowo",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1113479201,
+  "center": {
+    "lat": -7.3527196,
+    "lon": 112.6362612
+  },
+  "tags": {
+    "destination": "Driyorejo;Lakarsantri;Benowo",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1113721872,
+  "center": {
+    "lat": -7.2011972,
+    "lon": 112.6458851
+  },
+  "tags": {
+    "destination": "Romokalisari, Gresik",
+    "destination:ref": "1",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 1114713594,
+  "center": {
+    "lat": -7.3471592,
+    "lon": 112.7897699
+  },
+  "tags": {
+    "destination": "Bandara;Sedati",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1114713595,
+  "center": {
+    "lat": -7.3476616,
+    "lon": 112.7905550
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Tambak Sumur",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1114925753,
+  "center": {
+    "lat": -7.3432135,
+    "lon": 112.7053299
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Surabaya;Gresik;Pasuran;Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "2",
+    "layer": "1",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1115256098,
+  "center": {
+    "lat": -7.3092137,
+    "lon": 112.7114916
+  },
+  "tags": {
+    "destination": "Waru;Juanda;Malang;Pasuran",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1115257556,
+  "center": {
+    "lat": -7.3102800,
+    "lon": 112.7105799
+  },
+  "tags": {
+    "destination": "Gunung Sari;Wonokromo;Karang Pilang",
+    "destination:ref": "JI-150-12K",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1116058832,
+  "center": {
+    "lat": -7.3097664,
+    "lon": 112.7078983
+  },
+  "tags": {
+    "destination": "Kota Satelit;Tj. Perak;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1116076317,
+  "center": {
+    "lat": -7.3401424,
+    "lon": 112.7125068
+  },
+  "tags": {
+    "destination": "Surabaya;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1116089637,
+  "center": {
+    "lat": -7.3398494,
+    "lon": 112.7130016
+  },
+  "tags": {
+    "destination": "Waru;Sepanjang;Taman;Mojokerto;Menanggal;Juanda",
+    "destination:ref": "AH2;15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1117877596,
+  "center": {
+    "lat": -7.3464314,
+    "lon": 112.7864398
+  },
+  "tags": {
+    "destination": "Bandara;Sedati",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "maxspeed": "40",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1119646221,
+  "center": {
+    "lat": -7.3694271,
+    "lon": 112.5734025
+  },
+  "tags": {
+    "destination": "Surabaya;Karangpilang;Mojokerto;Driyorejo",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "name": "Jalan Akses Tol Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1119650354,
+  "center": {
+    "lat": -7.3653545,
+    "lon": 112.5753374
+  },
+  "tags": {
+    "destination": "Surabaya;Karangpilang;Mojokerto;Driyorejo",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "2",
+    "name": "Jalan Akses Tol Krian",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1119967604,
+  "center": {
+    "lat": -7.3437606,
+    "lon": 112.7074317
+  },
+  "tags": {
+    "destination": "Krian;Mojokerto",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1119979520,
+  "center": {
+    "lat": -7.3463070,
+    "lon": 112.7148219
+  },
+  "tags": {
+    "destination": "Sidoarjo;Malang;Pasuruan;Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1120221160,
+  "center": {
+    "lat": -7.3549992,
+    "lon": 112.6263582
+  },
+  "tags": {
+    "destination": "Driyorejo;Lakarsantri;Benowo",
+    "highway": "motorway_link",
+    "name": "Jalan Akses Tol Driyorejo",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1216412427,
+  "center": {
+    "lat": -7.2203096,
+    "lon": 112.6403400
+  },
+  "tags": {
+    "access": "no",
+    "destination": "Benowo, Kota Surabaya",
+    "highway": "motorway_link",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242028,
+  "center": {
+    "lat": -7.3459111,
+    "lon": 112.7134308
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242030,
+  "center": {
+    "lat": -7.3459621,
+    "lon": 112.7137395
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242031,
+  "center": {
+    "lat": -7.3457421,
+    "lon": 112.7130049
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242032,
+  "center": {
+    "lat": -7.3456215,
+    "lon": 112.7130378
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242034,
+  "center": {
+    "lat": -7.3455503,
+    "lon": 112.7121868
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242035,
+  "center": {
+    "lat": -7.3456957,
+    "lon": 112.7125382
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242036,
+  "center": {
+    "lat": -7.3457594,
+    "lon": 112.7127620
+  },
+  "tags": {
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242037,
+  "center": {
+    "lat": -7.3458209,
+    "lon": 112.7129834
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Gunung Sari;Kota Satelit;Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242038,
+  "center": {
+    "lat": -7.3458467,
+    "lon": 112.7138653
+  },
+  "tags": {
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242039,
+  "center": {
+    "lat": -7.3454682,
+    "lon": 112.7125636
+  },
+  "tags": {
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242040,
+  "center": {
+    "lat": -7.3455449,
+    "lon": 112.7130587
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242042,
+  "center": {
+    "lat": -7.3456064,
+    "lon": 112.7132750
+  },
+  "tags": {
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242043,
+  "center": {
+    "lat": -7.3456740,
+    "lon": 112.7134920
+  },
+  "tags": {
+    "covered": "yes",
+    "destination": "Waru;Wonokromo;Taman",
+    "destination:ref": "15",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1384242045,
+  "center": {
+    "lat": -7.3439865,
+    "lon": 112.7113310
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Waru;Juanda",
+    "destination:ref": "AH2",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "layer": "1",
+    "motorcycle": "no",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1492343131,
+  "center": {
+    "lat": -7.2004909,
+    "lon": 112.6464942
+  },
+  "tags": {
+    "destination": "Gresik;Kota Surabaya;Kota Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "2",
+    "motorcycle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 1493049311,
+  "center": {
+    "lat": -7.2166017,
+    "lon": 112.6458687
+  },
+  "tags": {
+    "destination": "Kota Surabaya;Kota Malang",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "lanes": "1",
+    "motorcycle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes",
+    "source": "Bing",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1493049312,
+  "center": {
+    "lat": -7.2104335,
+    "lon": 112.6409769
+  },
+  "tags": {
+    "destination": "Gresik",
+    "destination:ref": "8",
+    "highway": "motorway_link",
+    "motorcycle": "no",
+    "name": "Simpang Susun Romokalisari",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1493049313,
+  "center": {
+    "lat": -7.2412266,
+    "lon": 112.7124614
+  },
+  "tags": {
+    "destination": "Tanjung Perak, Kota Surabaya",
+    "destination:ref": "11",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1493049314,
+  "center": {
+    "lat": -7.2436790,
+    "lon": 112.7109977
+  },
+  "tags": {
+    "destination": "Kota Malang",
+    "destination:ref": "11",
+    "highway": "motorway_link",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Simpang Susun Dupak",
+    "oneway": "yes",
+    "toll": "yes"
+  }
+}
+
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-28T20:36:08Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 669548771,
+  "bounds": {
+    "minlat": -7.3474772,
+    "minlon": 112.7990154,
+    "maxlat": -7.3472112,
+    "maxlon": 112.7994981
+  },
+  "geometry": [
+    { "lat": -7.3474772, "lon": 112.7994727 },
+    { "lat": -7.3474232, "lon": 112.7990154 },
+    { "lat": -7.3472112, "lon": 112.7990409 },
+    { "lat": -7.3472652, "lon": 112.7994981 },
+    { "lat": -7.3474772, "lon": 112.7994727 }
+  ],
+  "tags": {
+    "building": "commercial",
+    "building:levels": "7"
+  }
+},
+{
+  "type": "way",
+  "id": 669548772,
+  "bounds": {
+    "minlat": -7.3478283,
+    "minlon": 112.7989833,
+    "maxlat": -7.3475555,
+    "maxlon": 112.7994996
+  },
+  "geometry": [
+    { "lat": -7.3477704, "lon": 112.7989833 },
+    { "lat": -7.3475555, "lon": 112.7990091 },
+    { "lat": -7.3476134, "lon": 112.7994996 },
+    { "lat": -7.3478283, "lon": 112.7994738 },
+    { "lat": -7.3477704, "lon": 112.7989833 }
+  ],
+  "tags": {
+    "building": "commercial",
+    "building:levels": "7"
+  }
+},
+{
+  "type": "way",
+  "id": 669548774,
+  "bounds": {
+    "minlat": -7.3483961,
+    "minlon": 112.7989110,
+    "maxlat": -7.3478986,
+    "maxlon": 112.7994889
+  },
+  "geometry": [
+    { "lat": -7.3483961, "lon": 112.7994367 },
+    { "lat": -7.3483340, "lon": 112.7989110 },
+    { "lat": -7.3478986, "lon": 112.7989633 },
+    { "lat": -7.3479607, "lon": 112.7994889 },
+    { "lat": -7.3483961, "lon": 112.7994367 }
+  ],
+  "tags": {
+    "building": "commercial",
+    "building:levels": "10"
+  }
+},
+{
+  "type": "way",
+  "id": 669548775,
+  "bounds": {
+    "minlat": -7.3487818,
+    "minlon": 112.7988446,
+    "maxlat": -7.3484706,
+    "maxlon": 112.7994534
+  },
+  "geometry": [
+    { "lat": -7.3487133, "lon": 112.7988446 },
+    { "lat": -7.3484706, "lon": 112.7988737 },
+    { "lat": -7.3485391, "lon": 112.7994534 },
+    { "lat": -7.3487818, "lon": 112.7994243 },
+    { "lat": -7.3487133, "lon": 112.7988446 }
+  ],
+  "tags": {
+    "building": "commercial",
+    "building:levels": "7"
+  }
+},
+{
+  "type": "way",
+  "id": 669548777,
+  "bounds": {
+    "minlat": -7.3486310,
+    "minlon": 112.7985916,
+    "maxlat": -7.3477721,
+    "maxlon": 112.7989038
+  },
+  "geometry": [
+    { "lat": -7.3477995, "lon": 112.7989038 },
+    { "lat": -7.3486310, "lon": 112.7987940 },
+    { "lat": -7.3486093, "lon": 112.7985916 },
+    { "lat": -7.3477721, "lon": 112.7986922 },
+    { "lat": -7.3477995, "lon": 112.7989038 }
+  ],
+  "tags": {
+    "building": "commercial",
+    "building:levels": "7"
+  }
+},
+{
+  "type": "way",
+  "id": 669548778,
+  "bounds": {
+    "minlat": -7.3477574,
+    "minlon": 112.7986857,
+    "maxlat": -7.3468041,
+    "maxlon": 112.7990194
+  },
+  "geometry": [
+    { "lat": -7.3468041, "lon": 112.7987970 },
+    { "lat": -7.3468303, "lon": 112.7990194 },
+    { "lat": -7.3477574, "lon": 112.7989081 },
+    { "lat": -7.3477311, "lon": 112.7986857 },
+    { "lat": -7.3468041, "lon": 112.7987970 }
+  ],
+  "tags": {
+    "building": "commercial",
+    "building:levels": "7"
+  }
+}
+
+  ]
+}

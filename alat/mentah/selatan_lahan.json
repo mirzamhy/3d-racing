@@ -1,0 +1,2665 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-30T02:45:50Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4701174490,
+  "lat": -7.3095330,
+  "lon": 112.7683067,
+  "tags": {
+    "addr:housenumber": "B-14",
+    "addr:street": "Jalan Panjang Jiwo Permai",
+    "amenity": "place_of_worship",
+    "name": "GBI Blessing Center",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 4785469497,
+  "lat": -7.3181922,
+  "lon": 112.7514758,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Pertamina",
+    "brand:wikidata": "Q1641044",
+    "brand:wikipedia": "en:Pertamina",
+    "name": "Pertamina",
+    "operator": "PT Pertamina",
+    "payment:cash": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4785469501,
+  "lat": -7.3200616,
+  "lon": 112.7465797,
+  "tags": {
+    "addr:full": "Jalan Jemursari",
+    "amenity": "fuel",
+    "brand": "Pertamina",
+    "brand:wikidata": "Q1641044",
+    "brand:wikipedia": "en:Pertamina",
+    "name": "Pertamina",
+    "operator": "PT Pertamina",
+    "payment:cash": "yes",
+    "ref": "SPBU 51.601.65"
+  }
+},
+{
+  "type": "node",
+  "id": 4785469832,
+  "lat": -7.3063757,
+  "lon": 112.7601073,
+  "tags": {
+    "addr:full": "Jalan Jagir Wonokromo",
+    "amenity": "fuel",
+    "brand": "Pertamina",
+    "brand:wikidata": "Q1641044",
+    "brand:wikipedia": "en:Pertamina",
+    "name": "Pertamina",
+    "opening_hours": "24/7",
+    "operator": "PT Pertamina",
+    "payment:cash": "yes",
+    "ref": "54.602.48"
+  }
+},
+{
+  "type": "node",
+  "id": 4795165703,
+  "lat": -7.3086169,
+  "lon": 112.7678717,
+  "tags": {
+    "addr:full": "Jalan Panjang Jiwo",
+    "amenity": "fuel",
+    "brand": "Pertamina",
+    "brand:wikidata": "Q1641044",
+    "brand:wikipedia": "en:Pertamina",
+    "name": "Pertamina",
+    "operator": "PT Pertamina",
+    "payment:cash": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 185058082,
+  "bounds": {
+    "minlat": -7.3126471,
+    "minlon": 112.7695194,
+    "maxlat": -7.3088577,
+    "maxlon": 112.7724801
+  },
+  "geometry": [
+    { "lat": -7.3089661, "lon": 112.7697594 },
+    { "lat": -7.3088577, "lon": 112.7698627 },
+    { "lat": -7.3096022, "lon": 112.7724801 },
+    { "lat": -7.3111107, "lon": 112.7716647 },
+    { "lat": -7.3113342, "lon": 112.7715187 },
+    { "lat": -7.3126471, "lon": 112.7714664 },
+    { "lat": -7.3125770, "lon": 112.7705480 },
+    { "lat": -7.3125317, "lon": 112.7695194 },
+    { "lat": -7.3089661, "lon": 112.7697594 }
+  ],
+  "tags": {
+    "landuse": "commercial",
+    "name": "Rungkut Megah Raya"
+  }
+},
+{
+  "type": "way",
+  "id": 421777880,
+  "bounds": {
+    "minlat": -7.3217338,
+    "minlon": 112.7811875,
+    "maxlat": -7.3197378,
+    "maxlon": 112.7825091
+  },
+  "geometry": [
+    { "lat": -7.3199370, "lon": 112.7811875 },
+    { "lat": -7.3198397, "lon": 112.7813370 },
+    { "lat": -7.3198582, "lon": 112.7816265 },
+    { "lat": -7.3197378, "lon": 112.7817106 },
+    { "lat": -7.3198165, "lon": 112.7825091 },
+    { "lat": -7.3200250, "lon": 112.7824438 },
+    { "lat": -7.3200315, "lon": 112.7820300 },
+    { "lat": -7.3201767, "lon": 112.7819559 },
+    { "lat": -7.3203341, "lon": 112.7818724 },
+    { "lat": -7.3203417, "lon": 112.7821236 },
+    { "lat": -7.3203546, "lon": 112.7823704 },
+    { "lat": -7.3212849, "lon": 112.7820515 },
+    { "lat": -7.3216935, "lon": 112.7819228 },
+    { "lat": -7.3217338, "lon": 112.7812355 },
+    { "lat": -7.3199370, "lon": 112.7811875 }
+  ],
+  "tags": {
+    "landuse": "farmland"
+  }
+},
+{
+  "type": "way",
+  "id": 421777881,
+  "bounds": {
+    "minlat": -7.3170341,
+    "minlon": 112.7824406,
+    "maxlat": -7.3146242,
+    "maxlon": 112.7834996
+  },
+  "geometry": [
+    { "lat": -7.3169600, "lon": 112.7828076 },
+    { "lat": -7.3170142, "lon": 112.7828108 },
+    { "lat": -7.3170341, "lon": 112.7826525 },
+    { "lat": -7.3169450, "lon": 112.7824406 },
+    { "lat": -7.3168745, "lon": 112.7824460 },
+    { "lat": -7.3167428, "lon": 112.7824983 },
+    { "lat": -7.3166324, "lon": 112.7825452 },
+    { "lat": -7.3165207, "lon": 112.7825600 },
+    { "lat": -7.3163810, "lon": 112.7826136 },
+    { "lat": -7.3163118, "lon": 112.7826257 },
+    { "lat": -7.3162826, "lon": 112.7825935 },
+    { "lat": -7.3162471, "lon": 112.7826024 },
+    { "lat": -7.3149807, "lon": 112.7830490 },
+    { "lat": -7.3146242, "lon": 112.7832529 },
+    { "lat": -7.3146562, "lon": 112.7834996 },
+    { "lat": -7.3151510, "lon": 112.7833548 },
+    { "lat": -7.3155669, "lon": 112.7832466 },
+    { "lat": -7.3158968, "lon": 112.7832413 },
+    { "lat": -7.3159420, "lon": 112.7830616 },
+    { "lat": -7.3161815, "lon": 112.7829838 },
+    { "lat": -7.3162666, "lon": 112.7831152 },
+    { "lat": -7.3163437, "lon": 112.7830428 },
+    { "lat": -7.3163933, "lon": 112.7828559 },
+    { "lat": -7.3167180, "lon": 112.7827808 },
+    { "lat": -7.3169600, "lon": 112.7828076 }
+  ],
+  "tags": {
+    "landuse": "farmland"
+  }
+},
+{
+  "type": "way",
+  "id": 447127828,
+  "bounds": {
+    "minlat": -7.3081481,
+    "minlon": 112.7724763,
+    "maxlat": -7.3078212,
+    "maxlon": 112.7729278
+  },
+  "geometry": [
+    { "lat": -7.3080507, "lon": 112.7724763 },
+    { "lat": -7.3078212, "lon": 112.7725340 },
+    { "lat": -7.3079186, "lon": 112.7729278 },
+    { "lat": -7.3081481, "lon": 112.7728701 },
+    { "lat": -7.3080507, "lon": 112.7724763 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Nginden Intan Timur 1",
+    "backup_generator": "no",
+    "building": "yes",
+    "building:condition": "good",
+    "building:floor": "cement",
+    "building:levels": "1",
+    "building:roof": "asbestos",
+    "building:structure": "steel_frame",
+    "building:walls": "brick",
+    "leisure": "pitch",
+    "name": "AWS Futsal",
+    "sport": "futsal"
+  }
+},
+{
+  "type": "way",
+  "id": 447147509,
+  "bounds": {
+    "minlat": -7.3091094,
+    "minlon": 112.7772549,
+    "maxlat": -7.3089733,
+    "maxlon": 112.7773912
+  },
+  "geometry": [
+    { "lat": -7.3091094, "lon": 112.7773214 },
+    { "lat": -7.3090498, "lon": 112.7772549 },
+    { "lat": -7.3089733, "lon": 112.7773247 },
+    { "lat": -7.3090329, "lon": 112.7773912 },
+    { "lat": -7.3091094, "lon": 112.7773214 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Semampir Selatan 1/20",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Masjid Al-Hidayah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 447610317,
+  "bounds": {
+    "minlat": -7.3051680,
+    "minlon": 112.7631089,
+    "maxlat": -7.3050165,
+    "maxlon": 112.7632720
+  },
+  "geometry": [
+    { "lat": -7.3050165, "lon": 112.7631479 },
+    { "lat": -7.3050610, "lon": 112.7632720 },
+    { "lat": -7.3051680, "lon": 112.7632330 },
+    { "lat": -7.3051234, "lon": 112.7631089 },
+    { "lat": -7.3050165, "lon": 112.7631479 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Jangkungan I No 19",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "50-100",
+    "name": "Masjid At Taqwa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 448262915,
+  "bounds": {
+    "minlat": -7.3100407,
+    "minlon": 112.7721266,
+    "maxlat": -7.3098704,
+    "maxlon": 112.7723032
+  },
+  "geometry": [
+    { "lat": -7.3099895, "lon": 112.7721266 },
+    { "lat": -7.3098704, "lon": 112.7721749 },
+    { "lat": -7.3099216, "lon": 112.7723032 },
+    { "lat": -7.3100407, "lon": 112.7722550 },
+    { "lat": -7.3099895, "lon": 112.7721266 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Rungkut Megah Raya",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Nurul Islam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 451515084,
+  "bounds": {
+    "minlat": -7.3100385,
+    "minlon": 112.7563764,
+    "maxlat": -7.3097845,
+    "maxlon": 112.7566612
+  },
+  "geometry": [
+    { "lat": -7.3098373, "lon": 112.7566214 },
+    { "lat": -7.3098472, "lon": 112.7566612 },
+    { "lat": -7.3099036, "lon": 112.7566470 },
+    { "lat": -7.3098939, "lon": 112.7566078 },
+    { "lat": -7.3099099, "lon": 112.7566038 },
+    { "lat": -7.3099201, "lon": 112.7566449 },
+    { "lat": -7.3099807, "lon": 112.7566296 },
+    { "lat": -7.3099708, "lon": 112.7565894 },
+    { "lat": -7.3100385, "lon": 112.7565724 },
+    { "lat": -7.3099900, "lon": 112.7563764 },
+    { "lat": -7.3097845, "lon": 112.7564281 },
+    { "lat": -7.3098326, "lon": 112.7566225 },
+    { "lat": -7.3098373, "lon": 112.7566214 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Sidosermo indah III/13",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "name": "Masjid baiturrahman",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 451551527,
+  "bounds": {
+    "minlat": -7.3243533,
+    "minlon": 112.7799033,
+    "maxlat": -7.3241153,
+    "maxlon": 112.7803837
+  },
+  "geometry": [
+    { "lat": -7.3241299, "lon": 112.7799033 },
+    { "lat": -7.3241153, "lon": 112.7803767 },
+    { "lat": -7.3243387, "lon": 112.7803837 },
+    { "lat": -7.3243533, "lon": 112.7799103 },
+    { "lat": -7.3241299, "lon": 112.7799033 }
+  ],
+  "tags": {
+    "addr:full": "Jala Rungkut Harapan",
+    "leisure": "pitch",
+    "sport": "badminton"
+  }
+},
+{
+  "type": "way",
+  "id": 451579352,
+  "bounds": {
+    "minlat": -7.3311864,
+    "minlon": 112.7787691,
+    "maxlat": -7.3310069,
+    "maxlon": 112.7789948
+  },
+  "geometry": [
+    { "lat": -7.3310069, "lon": 112.7787851 },
+    { "lat": -7.3310088, "lon": 112.7789948 },
+    { "lat": -7.3311864, "lon": 112.7789858 },
+    { "lat": -7.3311811, "lon": 112.7787691 },
+    { "lat": -7.3310069, "lon": 112.7787851 }
+  ],
+  "tags": {
+    "natural": "grassland"
+  }
+},
+{
+  "type": "way",
+  "id": 451592008,
+  "bounds": {
+    "minlat": -7.3192984,
+    "minlon": 112.7792324,
+    "maxlat": -7.3191308,
+    "maxlon": 112.7795021
+  },
+  "geometry": [
+    { "lat": -7.3191308, "lon": 112.7794973 },
+    { "lat": -7.3192906, "lon": 112.7795021 },
+    { "lat": -7.3192984, "lon": 112.7792372 },
+    { "lat": -7.3191386, "lon": 112.7792324 },
+    { "lat": -7.3191308, "lon": 112.7794973 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Wisma Kedung Asem Indah",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid Baiturrahim",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 451669964,
+  "bounds": {
+    "minlat": -7.3216337,
+    "minlon": 112.7802154,
+    "maxlat": -7.3215473,
+    "maxlon": 112.7803688
+  },
+  "geometry": [
+    { "lat": -7.3216243, "lon": 112.7802190 },
+    { "lat": -7.3215473, "lon": 112.7802154 },
+    { "lat": -7.3215548, "lon": 112.7803673 },
+    { "lat": -7.3216337, "lon": 112.7803688 },
+    { "lat": -7.3216243, "lon": 112.7802190 }
+  ],
+  "tags": {
+    "addr:city": "Rungkut, Surabaya",
+    "addr:housenumber": "1",
+    "addr:postcode": "60298",
+    "addr:street": "Jalan Wisma Kedung Asem Indah",
+    "building:levels": "6",
+    "height": "3",
+    "landuse": "residential",
+    "name": "PENDOPO FKPM RW.05 KEDUNG BARUK",
+    "residential": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 451670023,
+  "bounds": {
+    "minlat": -7.3196493,
+    "minlon": 112.7823043,
+    "maxlat": -7.3194506,
+    "maxlon": 112.7825156
+  },
+  "geometry": [
+    { "lat": -7.3194506, "lon": 112.7823660 },
+    { "lat": -7.3195216, "lon": 112.7825156 },
+    { "lat": -7.3196493, "lon": 112.7824539 },
+    { "lat": -7.3195783, "lon": 112.7823043 },
+    { "lat": -7.3194506, "lon": 112.7823660 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Penjaringan Sari",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid At Taqwa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 451803844,
+  "bounds": {
+    "minlat": -7.3223758,
+    "minlon": 112.7792783,
+    "maxlat": -7.3223026,
+    "maxlon": 112.7793481
+  },
+  "geometry": [
+    { "lat": -7.3223026, "lon": 112.7792783 },
+    { "lat": -7.3223026, "lon": 112.7793481 },
+    { "lat": -7.3223758, "lon": 112.7793481 },
+    { "lat": -7.3223758, "lon": 112.7792783 },
+    { "lat": -7.3223026, "lon": 112.7792783 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Mushola Madrasah Ibtidaiyah Al Bukhori",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 454830868,
+  "bounds": {
+    "minlat": -7.3091524,
+    "minlon": 112.7614412,
+    "maxlat": -7.3089445,
+    "maxlon": 112.7616491
+  },
+  "geometry": [
+    { "lat": -7.3089445, "lon": 112.7614693 },
+    { "lat": -7.3089722, "lon": 112.7616491 },
+    { "lat": -7.3091524, "lon": 112.7616209 },
+    { "lat": -7.3091248, "lon": 112.7614412 },
+    { "lat": -7.3089445, "lon": 112.7614693 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Panjang Jiwo Besar No.32",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Nurul Islam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 454830898,
+  "bounds": {
+    "minlat": -7.3096226,
+    "minlon": 112.7605377,
+    "maxlat": -7.3095039,
+    "maxlon": 112.7606517
+  },
+  "geometry": [
+    { "lat": -7.3095039, "lon": 112.7605538 },
+    { "lat": -7.3095188, "lon": 112.7606517 },
+    { "lat": -7.3096226, "lon": 112.7606357 },
+    { "lat": -7.3096077, "lon": 112.7605377 },
+    { "lat": -7.3095039, "lon": 112.7605538 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 454830927,
+  "bounds": {
+    "minlat": -7.3096336,
+    "minlon": 112.7595706,
+    "maxlat": -7.3094241,
+    "maxlon": 112.7597679
+  },
+  "geometry": [
+    { "lat": -7.3094241, "lon": 112.7596298 },
+    { "lat": -7.3094746, "lon": 112.7597679 },
+    { "lat": -7.3096336, "lon": 112.7597088 },
+    { "lat": -7.3095830, "lon": 112.7595706 },
+    { "lat": -7.3094241, "lon": 112.7596298 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 454831107,
+  "bounds": {
+    "minlat": -7.3104129,
+    "minlon": 112.7590316,
+    "maxlat": -7.3100945,
+    "maxlon": 112.7592884
+  },
+  "geometry": [
+    { "lat": -7.3100945, "lon": 112.7590866 },
+    { "lat": -7.3101336, "lon": 112.7592884 },
+    { "lat": -7.3104129, "lon": 112.7592334 },
+    { "lat": -7.3103738, "lon": 112.7590316 },
+    { "lat": -7.3100945, "lon": 112.7590866 }
+  ],
+  "tags": {
+    "building": "sports_centre",
+    "leisure": "sports_centre",
+    "name": "GOR SMA Negeri 16 Surabaya"
+  }
+},
+{
+  "type": "way",
+  "id": 455667359,
+  "bounds": {
+    "minlat": -7.3131346,
+    "minlon": 112.7549378,
+    "maxlat": -7.3130103,
+    "maxlon": 112.7550457
+  },
+  "geometry": [
+    { "lat": -7.3130103, "lon": 112.7549615 },
+    { "lat": -7.3130288, "lon": 112.7550457 },
+    { "lat": -7.3131346, "lon": 112.7550220 },
+    { "lat": -7.3131161, "lon": 112.7549378 },
+    { "lat": -7.3130103, "lon": 112.7549615 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 456312860,
+  "bounds": {
+    "minlat": -7.3246818,
+    "minlon": 112.7431340,
+    "maxlat": -7.3244031,
+    "maxlon": 112.7434735
+  },
+  "geometry": [
+    { "lat": -7.3244031, "lon": 112.7432051 },
+    { "lat": -7.3245169, "lon": 112.7434735 },
+    { "lat": -7.3246818, "lon": 112.7434024 },
+    { "lat": -7.3245680, "lon": 112.7431340 },
+    { "lat": -7.3244031, "lon": 112.7432051 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Jemursari Timur K-1",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid Arofah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 456500181,
+  "bounds": {
+    "minlat": -7.3198636,
+    "minlon": 112.7455786,
+    "maxlat": -7.3196577,
+    "maxlon": 112.7457875
+  },
+  "geometry": [
+    { "lat": -7.3196577, "lon": 112.7456416 },
+    { "lat": -7.3197213, "lon": 112.7457875 },
+    { "lat": -7.3198636, "lon": 112.7457244 },
+    { "lat": -7.3198001, "lon": 112.7455786 },
+    { "lat": -7.3196577, "lon": 112.7456416 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Jemursari XVIII",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tin",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "Masjid Baitul Mukminin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 456527681,
+  "bounds": {
+    "minlat": -7.3170571,
+    "minlon": 112.7514137,
+    "maxlat": -7.3169611,
+    "maxlon": 112.7515503
+  },
+  "geometry": [
+    { "lat": -7.3169611, "lon": 112.7514299 },
+    { "lat": -7.3170288, "lon": 112.7514137 },
+    { "lat": -7.3170571, "lon": 112.7515342 },
+    { "lat": -7.3169895, "lon": 112.7515503 },
+    { "lat": -7.3169611, "lon": 112.7514299 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 456689382,
+  "bounds": {
+    "minlat": -7.3162083,
+    "minlon": 112.7540801,
+    "maxlat": -7.3159629,
+    "maxlon": 112.7543649
+  },
+  "geometry": [
+    { "lat": -7.3159629, "lon": 112.7541485 },
+    { "lat": -7.3160633, "lon": 112.7543649 },
+    { "lat": -7.3162083, "lon": 112.7542965 },
+    { "lat": -7.3161079, "lon": 112.7540801 },
+    { "lat": -7.3159629, "lon": 112.7541485 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Al Aziz",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 458024849,
+  "bounds": {
+    "minlat": -7.3135074,
+    "minlon": 112.7577055,
+    "maxlat": -7.3132911,
+    "maxlon": 112.7579458
+  },
+  "geometry": [
+    { "lat": -7.3133327, "lon": 112.7578564 },
+    { "lat": -7.3133206, "lon": 112.7578614 },
+    { "lat": -7.3133544, "lon": 112.7579458 },
+    { "lat": -7.3135074, "lon": 112.7578835 },
+    { "lat": -7.3134736, "lon": 112.7577990 },
+    { "lat": -7.3134483, "lon": 112.7578093 },
+    { "lat": -7.3134067, "lon": 112.7577055 },
+    { "lat": -7.3132911, "lon": 112.7577526 },
+    { "lat": -7.3133327, "lon": 112.7578564 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Prapen Indah I",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "50-100",
+    "name": "Masjid An-Nur",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 459306517,
+  "bounds": {
+    "minlat": -7.3133878,
+    "minlon": 112.7538671,
+    "maxlat": -7.3132288,
+    "maxlon": 112.7539547
+  },
+  "geometry": [
+    { "lat": -7.3132302, "lon": 112.7538671 },
+    { "lat": -7.3132288, "lon": 112.7539520 },
+    { "lat": -7.3133864, "lon": 112.7539547 },
+    { "lat": -7.3133878, "lon": 112.7538698 },
+    { "lat": -7.3132302, "lon": 112.7538671 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "Jalan Masjid",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "concrete",
+    "building:structure": "confined_masonry",
+    "building:walls": "concrete",
+    "capacity:persons": "50-100",
+    "name": "Masjid Al Istiqomah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 459472143,
+  "bounds": {
+    "minlat": -7.3303471,
+    "minlon": 112.7800509,
+    "maxlat": -7.3301615,
+    "maxlon": 112.7802540
+  },
+  "geometry": [
+    { "lat": -7.3301615, "lon": 112.7800703 },
+    { "lat": -7.3301828, "lon": 112.7802540 },
+    { "lat": -7.3303471, "lon": 112.7802346 },
+    { "lat": -7.3303258, "lon": 112.7800509 },
+    { "lat": -7.3301615, "lon": 112.7800703 }
+  ],
+  "tags": {
+    "addr:full": "jalan rungkut asri timur II/6",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Al Muttaqiin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 459917619,
+  "bounds": {
+    "minlat": -7.3262731,
+    "minlon": 112.7814117,
+    "maxlat": -7.3258940,
+    "maxlon": 112.7818569
+  },
+  "geometry": [
+    { "lat": -7.3258940, "lon": 112.7814117 },
+    { "lat": -7.3259193, "lon": 112.7818569 },
+    { "lat": -7.3262731, "lon": 112.7818395 },
+    { "lat": -7.3262638, "lon": 112.7814372 },
+    { "lat": -7.3258940, "lon": 112.7814117 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Pandugo I",
+    "landuse": "cemetery",
+    "name": "Makam Pandugo"
+  }
+},
+{
+  "type": "way",
+  "id": 459920245,
+  "bounds": {
+    "minlat": -7.3289768,
+    "minlon": 112.7821871,
+    "maxlat": -7.3271731,
+    "maxlon": 112.7846930
+  },
+  "geometry": [
+    { "lat": -7.3289768, "lon": 112.7846842 },
+    { "lat": -7.3289396, "lon": 112.7830052 },
+    { "lat": -7.3289316, "lon": 112.7821871 },
+    { "lat": -7.3278169, "lon": 112.7822139 },
+    { "lat": -7.3278143, "lon": 112.7824419 },
+    { "lat": -7.3271731, "lon": 112.7824392 },
+    { "lat": -7.3271785, "lon": 112.7829381 },
+    { "lat": -7.3276919, "lon": 112.7829220 },
+    { "lat": -7.3276249, "lon": 112.7836260 },
+    { "lat": -7.3281285, "lon": 112.7836092 },
+    { "lat": -7.3280781, "lon": 112.7846930 },
+    { "lat": -7.3282718, "lon": 112.7846923 },
+    { "lat": -7.3289768, "lon": 112.7846842 }
+  ],
+  "tags": {
+    "landuse": "farmland"
+  }
+},
+{
+  "type": "way",
+  "id": 459920246,
+  "bounds": {
+    "minlat": -7.3294806,
+    "minlon": 112.7816185,
+    "maxlat": -7.3291055,
+    "maxlon": 112.7846588
+  },
+  "geometry": [
+    { "lat": -7.3294806, "lon": 112.7846520 },
+    { "lat": -7.3292452, "lon": 112.7846588 },
+    { "lat": -7.3291880, "lon": 112.7837776 },
+    { "lat": -7.3291242, "lon": 112.7823105 },
+    { "lat": -7.3291055, "lon": 112.7816453 },
+    { "lat": -7.3293822, "lon": 112.7816185 },
+    { "lat": -7.3294004, "lon": 112.7821232 },
+    { "lat": -7.3294141, "lon": 112.7825036 },
+    { "lat": -7.3294474, "lon": 112.7832721 },
+    { "lat": -7.3294800, "lon": 112.7843141 },
+    { "lat": -7.3294806, "lon": 112.7846520 }
+  ],
+  "tags": {
+    "landuse": "farmland"
+  }
+},
+{
+  "type": "way",
+  "id": 459923783,
+  "bounds": {
+    "minlat": -7.3285646,
+    "minlon": 112.7808456,
+    "maxlat": -7.3284181,
+    "maxlon": 112.7811977
+  },
+  "geometry": [
+    { "lat": -7.3285504, "lon": 112.7810020 },
+    { "lat": -7.3285384, "lon": 112.7808456 },
+    { "lat": -7.3285096, "lon": 112.7808478 },
+    { "lat": -7.3285213, "lon": 112.7810008 },
+    { "lat": -7.3284657, "lon": 112.7810051 },
+    { "lat": -7.3284535, "lon": 112.7808464 },
+    { "lat": -7.3284181, "lon": 112.7808492 },
+    { "lat": -7.3284302, "lon": 112.7810077 },
+    { "lat": -7.3284447, "lon": 112.7811977 },
+    { "lat": -7.3285646, "lon": 112.7811884 },
+    { "lat": -7.3285504, "lon": 112.7810020 }
+  ],
+  "tags": {
+    "access:roof": "yes",
+    "addr:full": "jalan Dr. Ir. H Soekarno nomor 16",
+    "amenity": "place_of_worship",
+    "building": "church",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "asbestos",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "100-250",
+    "name": "GKI Rungkut Asri",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 460437617,
+  "bounds": {
+    "minlat": -7.3265070,
+    "minlon": 112.7815044,
+    "maxlat": -7.3259510,
+    "maxlon": 112.7830755
+  },
+  "geometry": [
+    { "lat": -7.3259510, "lon": 112.7830299 },
+    { "lat": -7.3259756, "lon": 112.7822427 },
+    { "lat": -7.3262722, "lon": 112.7822561 },
+    { "lat": -7.3263228, "lon": 112.7822212 },
+    { "lat": -7.3263467, "lon": 112.7816794 },
+    { "lat": -7.3264965, "lon": 112.7815044 },
+    { "lat": -7.3265070, "lon": 112.7818940 },
+    { "lat": -7.3263740, "lon": 112.7830755 },
+    { "lat": -7.3259510, "lon": 112.7830299 }
+  ],
+  "tags": {
+    "landuse": "brownfield"
+  }
+},
+{
+  "type": "way",
+  "id": 460438684,
+  "bounds": {
+    "minlat": -7.3251200,
+    "minlon": 112.7830583,
+    "maxlat": -7.3248407,
+    "maxlon": 112.7835465
+  },
+  "geometry": [
+    { "lat": -7.3248700, "lon": 112.7830583 },
+    { "lat": -7.3251200, "lon": 112.7830771 },
+    { "lat": -7.3250748, "lon": 112.7834030 },
+    { "lat": -7.3249977, "lon": 112.7834057 },
+    { "lat": -7.3250010, "lon": 112.7834955 },
+    { "lat": -7.3250781, "lon": 112.7834962 },
+    { "lat": -7.3250701, "lon": 112.7835465 },
+    { "lat": -7.3248407, "lon": 112.7835398 },
+    { "lat": -7.3248540, "lon": 112.7832373 },
+    { "lat": -7.3248700, "lon": 112.7830583 }
+  ],
+  "tags": {
+    "landuse": "brownfield"
+  }
+},
+{
+  "type": "way",
+  "id": 460438690,
+  "bounds": {
+    "minlat": -7.3258130,
+    "minlon": 112.7830845,
+    "maxlat": -7.3250815,
+    "maxlon": 112.7835619
+  },
+  "geometry": [
+    { "lat": -7.3257572, "lon": 112.7835378 },
+    { "lat": -7.3258130, "lon": 112.7831327 },
+    { "lat": -7.3251320, "lon": 112.7830845 },
+    { "lat": -7.3250815, "lon": 112.7835619 },
+    { "lat": -7.3257572, "lon": 112.7835378 }
+  ],
+  "tags": {
+    "landuse": "brownfield"
+  }
+},
+{
+  "type": "way",
+  "id": 460662930,
+  "bounds": {
+    "minlat": -7.3320448,
+    "minlon": 112.7805748,
+    "maxlat": -7.3318995,
+    "maxlon": 112.7807198
+  },
+  "geometry": [
+    { "lat": -7.3318995, "lon": 112.7806171 },
+    { "lat": -7.3319404, "lon": 112.7807198 },
+    { "lat": -7.3320448, "lon": 112.7806775 },
+    { "lat": -7.3320039, "lon": 112.7805748 },
+    { "lat": -7.3318995, "lon": 112.7806171 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Rungkut Mapan Timur XI",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "<50",
+    "name": "Masjid Al Qodar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 461037719,
+  "bounds": {
+    "minlat": -7.3177069,
+    "minlon": 112.7544642,
+    "maxlat": -7.3175398,
+    "maxlon": 112.7545651
+  },
+  "geometry": [
+    { "lat": -7.3175398, "lon": 112.7544738 },
+    { "lat": -7.3175451, "lon": 112.7545651 },
+    { "lat": -7.3177069, "lon": 112.7545555 },
+    { "lat": -7.3177015, "lon": 112.7544642 },
+    { "lat": -7.3175398, "lon": 112.7544738 }
+  ],
+  "tags": {
+    "leisure": "pitch",
+    "sport": "badminton"
+  }
+},
+{
+  "type": "way",
+  "id": 461105010,
+  "bounds": {
+    "minlat": -7.3315209,
+    "minlon": 112.7814884,
+    "maxlat": -7.3312875,
+    "maxlon": 112.7817768
+  },
+  "geometry": [
+    { "lat": -7.3312875, "lon": 112.7814998 },
+    { "lat": -7.3315036, "lon": 112.7814884 },
+    { "lat": -7.3315209, "lon": 112.7817721 },
+    { "lat": -7.3313034, "lon": 112.7817768 },
+    { "lat": -7.3312875, "lon": 112.7814998 }
+  ],
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 461342101,
+  "bounds": {
+    "minlat": -7.3238661,
+    "minlon": 112.7811557,
+    "maxlat": -7.3235143,
+    "maxlon": 112.7817008
+  },
+  "geometry": [
+    { "lat": -7.3238555, "lon": 112.7811604 },
+    { "lat": -7.3238661, "lon": 112.7816921 },
+    { "lat": -7.3235788, "lon": 112.7817008 },
+    { "lat": -7.3235555, "lon": 112.7814755 },
+    { "lat": -7.3235143, "lon": 112.7813568 },
+    { "lat": -7.3235575, "lon": 112.7813354 },
+    { "lat": -7.3235209, "lon": 112.7811557 },
+    { "lat": -7.3238555, "lon": 112.7811604 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Dr Ir Soekarno",
+    "amenity": "place_of_worship",
+    "name": "Masjid At Tanwir",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 462034719,
+  "bounds": {
+    "minlat": -7.3223734,
+    "minlon": 112.7472742,
+    "maxlat": -7.3220795,
+    "maxlon": 112.7475317
+  },
+  "geometry": [
+    { "lat": -7.3222218, "lon": 112.7472742 },
+    { "lat": -7.3220795, "lon": 112.7474861 },
+    { "lat": -7.3223734, "lon": 112.7475317 },
+    { "lat": -7.3223242, "lon": 112.7473091 },
+    { "lat": -7.3222218, "lon": 112.7472742 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 462034720,
+  "bounds": {
+    "minlat": -7.3227259,
+    "minlon": 112.7464977,
+    "maxlat": -7.3223974,
+    "maxlon": 112.7468316
+  },
+  "geometry": [
+    { "lat": -7.3225823, "lon": 112.7464977 },
+    { "lat": -7.3223974, "lon": 112.7468316 },
+    { "lat": -7.3227259, "lon": 112.7467968 },
+    { "lat": -7.3226674, "lon": 112.7465205 },
+    { "lat": -7.3225823, "lon": 112.7464977 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 462035609,
+  "bounds": {
+    "minlat": -7.3237753,
+    "minlon": 112.7440744,
+    "maxlat": -7.3235927,
+    "maxlon": 112.7443209
+  },
+  "geometry": [
+    { "lat": -7.3235927, "lon": 112.7440933 },
+    { "lat": -7.3236199, "lon": 112.7443209 },
+    { "lat": -7.3237753, "lon": 112.7443020 },
+    { "lat": -7.3237481, "lon": 112.7440744 },
+    { "lat": -7.3235927, "lon": 112.7440933 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 462047498,
+  "bounds": {
+    "minlat": -7.3217487,
+    "minlon": 112.7791817,
+    "maxlat": -7.3216336,
+    "maxlon": 112.7793733
+  },
+  "geometry": [
+    { "lat": -7.3217487, "lon": 112.7793712 },
+    { "lat": -7.3217457, "lon": 112.7792118 },
+    { "lat": -7.3217452, "lon": 112.7791817 },
+    { "lat": -7.3216336, "lon": 112.7791838 },
+    { "lat": -7.3216371, "lon": 112.7793733 },
+    { "lat": -7.3217487, "lon": 112.7793712 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Al Burhan",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 462681741,
+  "bounds": {
+    "minlat": -7.3344451,
+    "minlon": 112.7804799,
+    "maxlat": -7.3341726,
+    "maxlon": 112.7807791
+  },
+  "geometry": [
+    { "lat": -7.3342564, "lon": 112.7807791 },
+    { "lat": -7.3344146, "lon": 112.7807240 },
+    { "lat": -7.3344053, "lon": 112.7806969 },
+    { "lat": -7.3344451, "lon": 112.7806859 },
+    { "lat": -7.3344172, "lon": 112.7804854 },
+    { "lat": -7.3343788, "lon": 112.7804908 },
+    { "lat": -7.3343308, "lon": 112.7804799 },
+    { "lat": -7.3341726, "lon": 112.7805351 },
+    { "lat": -7.3342084, "lon": 112.7806393 },
+    { "lat": -7.3342205, "lon": 112.7807642 },
+    { "lat": -7.3342564, "lon": 112.7807791 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:full": "Jalan Gunung Anyar Lor No 62",
+    "amenity": "place_of_worship",
+    "backup_generator": "yes",
+    "building": "mosque",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "1",
+    "building:roof": "tile",
+    "building:structure": "confined_masonry",
+    "building:walls": "brick",
+    "capacity:persons": "50-100",
+    "name": "Masjid Baiturrohman",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 463560650,
+  "bounds": {
+    "minlat": -7.3093277,
+    "minlon": 112.7672009,
+    "maxlat": -7.3081531,
+    "maxlon": 112.7676958
+  },
+  "geometry": [
+    { "lat": -7.3093277, "lon": 112.7672009 },
+    { "lat": -7.3093171, "lon": 112.7676367 },
+    { "lat": -7.3082715, "lon": 112.7676958 },
+    { "lat": -7.3081531, "lon": 112.7672720 },
+    { "lat": -7.3093277, "lon": 112.7672009 }
+  ],
+  "tags": {
+    "landuse": "retail",
+    "name": "Carrefour Panjang Jiwo"
+  }
+},
+{
+  "type": "way",
+  "id": 463571121,
+  "bounds": {
+    "minlat": -7.3184764,
+    "minlon": 112.7470700,
+    "maxlat": -7.3181636,
+    "maxlon": 112.7472579
+  },
+  "geometry": [
+    { "lat": -7.3181636, "lon": 112.7471395 },
+    { "lat": -7.3184479, "lon": 112.7470700 },
+    { "lat": -7.3184764, "lon": 112.7471884 },
+    { "lat": -7.3181921, "lon": 112.7472579 },
+    { "lat": -7.3181636, "lon": 112.7471395 }
+  ],
+  "tags": {
+    "leisure": "pitch",
+    "sport": "tennis"
+  }
+},
+{
+  "type": "way",
+  "id": 463994501,
+  "bounds": {
+    "minlat": -7.3277582,
+    "minlon": 112.7794443,
+    "maxlat": -7.3276009,
+    "maxlon": 112.7796861
+  },
+  "geometry": [
+    { "lat": -7.3276009, "lon": 112.7794460 },
+    { "lat": -7.3276036, "lon": 112.7796861 },
+    { "lat": -7.3277582, "lon": 112.7796843 },
+    { "lat": -7.3277556, "lon": 112.7794443 },
+    { "lat": -7.3276009, "lon": 112.7794460 }
+  ],
+  "tags": {
+    "addr:full": "Jalan Rungkut Asri Timur VIII",
+    "leisure": "pitch",
+    "name": "Lapangan Futsal Polsek Rungkut",
+    "sport": "futsal"
+  }
+},
+{
+  "type": "way",
+  "id": 468216807,
+  "bounds": {
+    "minlat": -7.3160143,
+    "minlon": 112.7529555,
+    "maxlat": -7.3158366,
+    "maxlon": 112.7531230
+  },
+  "geometry": [
+    { "lat": -7.3159181, "lon": 112.7529578 },
+    { "lat": -7.3158709, "lon": 112.7529810 },
+    { "lat": -7.3158803, "lon": 112.7530005 },
+    { "lat": -7.3158366, "lon": 112.7530215 },
+    { "lat": -7.3158547, "lon": 112.7531230 },
+    { "lat": -7.3160143, "lon": 112.7530412 },
+    { "lat": -7.3159736, "lon": 112.7529555 },
+    { "lat": -7.3159276, "lon": 112.7529776 },
+    { "lat": -7.3159181, "lon": 112.7529578 }
+  ],
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Al Ikhlas",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 468216872,
+  "bounds": {
+    "minlat": -7.3070549,
+    "minlon": 112.7579614,
+    "maxlat": -7.3055598,
+    "maxlon": 112.7588233
+  },
+  "geometry": [
+    { "lat": -7.3055598, "lon": 112.7581196 },
+    { "lat": -7.3070012, "lon": 112.7579614 },
+    { "lat": -7.3070459, "lon": 112.7584400 },
+    { "lat": -7.3070549, "lon": 112.7585778 },
+    { "lat": -7.3069113, "lon": 112.7585852 },
+    { "lat": -7.3069113, "lon": 112.7586710 },
+    { "lat": -7.3057772, "lon": 112.7588233 },
+    { "lat": -7.3056176, "lon": 112.7583163 },
+    { "lat": -7.3055598, "lon": 112.7581196 }
+  ],
+  "tags": {
+    "landuse": "commercial"
+  }
+},
+{
+  "type": "way",
+  "id": 471346307,
+  "bounds": {
+    "minlat": -7.3257175,
+    "minlon": 112.7417029,
+    "maxlat": -7.3256334,
+    "maxlon": 112.7418132
+  },
+  "geometry": [
+    { "lat": -7.3257028, "lon": 112.7417029 },
+    { "lat": -7.3256334, "lon": 112.7417132 },
+    { "lat": -7.3256481, "lon": 112.7418132 },
+    { "lat": -7.3257175, "lon": 112.7418028 },
+    { "lat": -7.3257028, "lon": 112.7417029 }
+  ],
+  "tags": {
+    "leisure": "swimming_pool"
+  }
+},
+{
+  "type": "way",
+  "id": 471346308,
+  "bounds": {
+    "minlat": -7.3275125,
+    "minlon": 112.7354212,
+    "maxlat": -7.3268661,
+    "maxlon": 112.7356901
+  },
+  "geometry": [
+    { "lat": -7.3274314, "lon": 112.7355355 },
+    { "lat": -7.3274739, "lon": 112.7355596 },
+    { "lat": -7.3275012, "lon": 112.7355868 },
+    { "lat": -7.3275125, "lon": 112.7356217 },
+    { "lat": -7.3274979, "lon": 112.7356512 },
+    { "lat": -7.3274626, "lon": 112.7356713 },
+    { "lat": -7.3274221, "lon": 112.7356874 },
+    { "lat": -7.3273649, "lon": 112.7356901 },
+    { "lat": -7.3273250, "lon": 112.7356847 },
+    { "lat": -7.3272771, "lon": 112.7356572 },
+    { "lat": -7.3272292, "lon": 112.7356203 },
+    { "lat": -7.3271860, "lon": 112.7355948 },
+    { "lat": -7.3271467, "lon": 112.7355761 },
+    { "lat": -7.3270895, "lon": 112.7355466 },
+    { "lat": -7.3270642, "lon": 112.7355365 },
+    { "lat": -7.3270297, "lon": 112.7355231 },
+    { "lat": -7.3269957, "lon": 112.7355177 },
+    { "lat": -7.3269665, "lon": 112.7355151 },
+    { "lat": -7.3269346, "lon": 112.7355151 },
+    { "lat": -7.3269053, "lon": 112.7355191 },
+    { "lat": -7.3268940, "lon": 112.7355197 },
+    { "lat": -7.3268913, "lon": 112.7354909 },
+    { "lat": -7.3268820, "lon": 112.7354661 },
+    { "lat": -7.3268767, "lon": 112.7354507 },
+    { "lat": -7.3268661, "lon": 112.7354359 },
+    { "lat": -7.3269106, "lon": 112.7354259 },
+    { "lat": -7.3269392, "lon": 112.7354239 },
+    { "lat": -7.3269638, "lon": 112.7354225 },
+    { "lat": -7.3269931, "lon": 112.7354212 },
+    { "lat": -7.3270177, "lon": 112.7354218 },
+    { "lat": -7.3270483, "lon": 112.7354245 },
+    { "lat": -7.3271201, "lon": 112.7354359 },
+    { "lat": -7.3271520, "lon": 112.7354446 },
+    { "lat": -7.3271727, "lon": 112.7354500 },
+    { "lat": -7.3271953, "lon": 112.7354574 },
+    { "lat": -7.3272405, "lon": 112.7354735 },
+    { "lat": -7.3272824, "lon": 112.7354849 },
+    { "lat": -7.3273210, "lon": 112.7354969 },
+    { "lat": -7.3273768, "lon": 112.7355124 },
+    { "lat": -7.3274041, "lon": 112.7355218 },
+    { "lat": -7.3274314, "lon": 112.7355355 }
+  ],
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 471346310,
+  "bounds": {
+    "minlat": -7.3275816,
+    "minlon": 112.7385195,
+    "maxlat": -7.3270828,
+    "maxlon": 112.7391821
+  },
+  "geometry": [
+    { "lat": -7.3274739, "lon": 112.7385236 },
+    { "lat": -7.3275816, "lon": 112.7390667 },
+    { "lat": -7.3271240, "lon": 112.7391821 },
+    { "lat": -7.3270921, "lon": 112.7391660 },
+    { "lat": -7.3270828, "lon": 112.7391378 },
+    { "lat": -7.3270828, "lon": 112.7391230 },
+    { "lat": -7.3274406, "lon": 112.7385343 },
+    { "lat": -7.3274566, "lon": 112.7385195 },
+    { "lat": -7.3274739, "lon": 112.7385236 }
+  ],
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 487270450,
+  "bounds": {
+    "minlat": -7.3164854,
+    "minlon": 112.7558177,
+    "maxlat": -7.3159866,
+    "maxlon": 112.7570139
+  },
+  "geometry": [
+    { "lat": -7.3159866, "lon": 112.7561811 },
+    { "lat": -7.3162739, "lon": 112.7567806 },
+    { "lat": -7.3163883, "lon": 112.7570139 },
+    { "lat": -7.3164854, "lon": 112.7569938 },
+    { "lat": -7.3164030, "lon": 112.7562079 },
+    { "lat": -7.3163644, "lon": 112.7558177 },
+    { "lat": -7.3159866, "lon": 112.7561811 }
+  ],
+  "tags": {
+    "addr:city": "Tenggilis Mejoyo Surabaya Jawa Timur Indonesia",
+    "addr:postcode": "60292",
+    "addr:street": "Jalan Prapen",
+    "leisure": "pitch",
+    "name": "Lapangan Tenggilis Utara",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 618293815,
+  "bounds": {
+    "minlat": -7.3114220,
+    "minlon": 112.7727860,
+    "maxlat": -7.3097540,
+    "maxlon": 112.7740252
+  },
+  "geometry": [
+    { "lat": -7.3100120, "lon": 112.7740252 },
+    { "lat": -7.3114220, "lon": 112.7738160 },
+    { "lat": -7.3112358, "lon": 112.7727860 },
+    { "lat": -7.3103540, "lon": 112.7729424 },
+    { "lat": -7.3097540, "lon": 112.7730489 },
+    { "lat": -7.3100120, "lon": 112.7740252 }
+  ],
+  "tags": {
+    "landuse": "commercial",
+    "name": "The Samator"
+  }
+},
+{
+  "type": "way",
+  "id": 618295278,
+  "bounds": {
+    "minlat": -7.3113050,
+    "minlon": 112.7717802,
+    "maxlat": -7.3102648,
+    "maxlon": 112.7729424
+  },
+  "geometry": [
+    { "lat": -7.3103540, "lon": 112.7729424 },
+    { "lat": -7.3102648, "lon": 112.7721611 },
+    { "lat": -7.3111187, "lon": 112.7717802 },
+    { "lat": -7.3112651, "lon": 112.7718016 },
+    { "lat": -7.3113050, "lon": 112.7719331 },
+    { "lat": -7.3112704, "lon": 112.7722362 },
+    { "lat": -7.3112358, "lon": 112.7727860 },
+    { "lat": -7.3103540, "lon": 112.7729424 }
+  ],
+  "tags": {
+    "landuse": "industrial",
+    "name": "Nyata Corp"
+  }
+},
+{
+  "type": "way",
+  "id": 618295280,
+  "bounds": {
+    "minlat": -7.3127895,
+    "minlon": 112.7714664,
+    "maxlat": -7.3113342,
+    "maxlon": 112.7743739
+  },
+  "geometry": [
+    { "lat": -7.3126471, "lon": 112.7714664 },
+    { "lat": -7.3113342, "lon": 112.7715187 },
+    { "lat": -7.3114367, "lon": 112.7716555 },
+    { "lat": -7.3114819, "lon": 112.7717802 },
+    { "lat": -7.3114699, "lon": 112.7719250 },
+    { "lat": -7.3114087, "lon": 112.7721772 },
+    { "lat": -7.3114087, "lon": 112.7724668 },
+    { "lat": -7.3114407, "lon": 112.7728450 },
+    { "lat": -7.3115018, "lon": 112.7731910 },
+    { "lat": -7.3116854, "lon": 112.7741083 },
+    { "lat": -7.3116960, "lon": 112.7743739 },
+    { "lat": -7.3127895, "lon": 112.7743337 },
+    { "lat": -7.3127714, "lon": 112.7739687 },
+    { "lat": -7.3126471, "lon": 112.7714664 }
+  ],
+  "tags": {
+    "landuse": "industrial",
+    "name": "Nisso Bahari"
+  }
+},
+{
+  "type": "way",
+  "id": 618295281,
+  "bounds": {
+    "minlat": -7.3115072,
+    "minlon": 112.7738160,
+    "maxlat": -7.3100120,
+    "maxlon": 112.7748004
+  },
+  "geometry": [
+    { "lat": -7.3114220, "lon": 112.7738160 },
+    { "lat": -7.3115072, "lon": 112.7746367 },
+    { "lat": -7.3102275, "lon": 112.7748004 },
+    { "lat": -7.3100120, "lon": 112.7740252 },
+    { "lat": -7.3114220, "lon": 112.7738160 }
+  ],
+  "tags": {
+    "landuse": "industrial",
+    "name": "Samator Gas Industri"
+  }
+},
+{
+  "type": "way",
+  "id": 639466319,
+  "bounds": {
+    "minlat": -7.3160405,
+    "minlon": 112.7761334,
+    "maxlat": -7.3120073,
+    "maxlon": 112.7806288
+  },
+  "geometry": [
+    { "lat": -7.3123239, "lon": 112.7805081 },
+    { "lat": -7.3160139, "lon": 112.7806288 },
+    { "lat": -7.3160405, "lon": 112.7799904 },
+    { "lat": -7.3157585, "lon": 112.7799717 },
+    { "lat": -7.3157079, "lon": 112.7799180 },
+    { "lat": -7.3157531, "lon": 112.7787513 },
+    { "lat": -7.3155004, "lon": 112.7787405 },
+    { "lat": -7.3155616, "lon": 112.7770266 },
+    { "lat": -7.3154791, "lon": 112.7770293 },
+    { "lat": -7.3154871, "lon": 112.7768871 },
+    { "lat": -7.3147209, "lon": 112.7768522 },
+    { "lat": -7.3141276, "lon": 112.7768201 },
+    { "lat": -7.3140957, "lon": 112.7762648 },
+    { "lat": -7.3134147, "lon": 112.7763212 },
+    { "lat": -7.3132098, "lon": 112.7763587 },
+    { "lat": -7.3125740, "lon": 112.7764204 },
+    { "lat": -7.3125580, "lon": 112.7762166 },
+    { "lat": -7.3123532, "lon": 112.7762648 },
+    { "lat": -7.3123319, "lon": 112.7761334 },
+    { "lat": -7.3120073, "lon": 112.7761978 },
+    { "lat": -7.3121297, "lon": 112.7765867 },
+    { "lat": -7.3121989, "lon": 112.7773672 },
+    { "lat": -7.3123239, "lon": 112.7805081 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Pondok Nirwana"
+  }
+},
+{
+  "type": "way",
+  "id": 639466320,
+  "bounds": {
+    "minlat": -7.3195468,
+    "minlon": 112.7812564,
+    "maxlat": -7.3173919,
+    "maxlon": 112.7826941
+  },
+  "geometry": [
+    { "lat": -7.3173919, "lon": 112.7812564 },
+    { "lat": -7.3195468, "lon": 112.7813315 },
+    { "lat": -7.3195335, "lon": 112.7817473 },
+    { "lat": -7.3193074, "lon": 112.7817500 },
+    { "lat": -7.3193526, "lon": 112.7825868 },
+    { "lat": -7.3190919, "lon": 112.7826539 },
+    { "lat": -7.3189722, "lon": 112.7825949 },
+    { "lat": -7.3188126, "lon": 112.7825627 },
+    { "lat": -7.3185891, "lon": 112.7826378 },
+    { "lat": -7.3182698, "lon": 112.7826941 },
+    { "lat": -7.3182353, "lon": 112.7826405 },
+    { "lat": -7.3178202, "lon": 112.7826512 },
+    { "lat": -7.3174717, "lon": 112.7826887 },
+    { "lat": -7.3174460, "lon": 112.7822275 },
+    { "lat": -7.3174073, "lon": 112.7815323 },
+    { "lat": -7.3173919, "lon": 112.7812564 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Wisma Kedung Asem Indah"
+  }
+},
+{
+  "type": "way",
+  "id": 639466321,
+  "bounds": {
+    "minlat": -7.3174460,
+    "minlon": 112.7811331,
+    "maxlat": -7.3122068,
+    "maxlon": 112.7835497
+  },
+  "geometry": [
+    { "lat": -7.3169450, "lon": 112.7824406 },
+    { "lat": -7.3169902, "lon": 112.7823830 },
+    { "lat": -7.3169982, "lon": 112.7823293 },
+    { "lat": -7.3172536, "lon": 112.7822462 },
+    { "lat": -7.3174460, "lon": 112.7822275 },
+    { "lat": -7.3174073, "lon": 112.7815323 },
+    { "lat": -7.3162670, "lon": 112.7814981 },
+    { "lat": -7.3162852, "lon": 112.7812725 },
+    { "lat": -7.3147133, "lon": 112.7812169 },
+    { "lat": -7.3145578, "lon": 112.7812134 },
+    { "lat": -7.3124601, "lon": 112.7811372 },
+    { "lat": -7.3123452, "lon": 112.7811331 },
+    { "lat": -7.3124303, "lon": 112.7823964 },
+    { "lat": -7.3124303, "lon": 112.7826834 },
+    { "lat": -7.3122068, "lon": 112.7835363 },
+    { "lat": -7.3122468, "lon": 112.7835497 },
+    { "lat": -7.3125181, "lon": 112.7833432 },
+    { "lat": -7.3127549, "lon": 112.7832761 },
+    { "lat": -7.3138190, "lon": 112.7832413 },
+    { "lat": -7.3139042, "lon": 112.7831769 },
+    { "lat": -7.3139946, "lon": 112.7831769 },
+    { "lat": -7.3141090, "lon": 112.7832708 },
+    { "lat": -7.3142527, "lon": 112.7833325 },
+    { "lat": -7.3142953, "lon": 112.7834532 },
+    { "lat": -7.3143511, "lon": 112.7834988 },
+    { "lat": -7.3144416, "lon": 112.7834988 },
+    { "lat": -7.3145107, "lon": 112.7834451 },
+    { "lat": -7.3146242, "lon": 112.7832529 },
+    { "lat": -7.3149807, "lon": 112.7830490 },
+    { "lat": -7.3162471, "lon": 112.7826024 },
+    { "lat": -7.3162826, "lon": 112.7825935 },
+    { "lat": -7.3163118, "lon": 112.7826257 },
+    { "lat": -7.3163810, "lon": 112.7826136 },
+    { "lat": -7.3165207, "lon": 112.7825600 },
+    { "lat": -7.3166324, "lon": 112.7825452 },
+    { "lat": -7.3167428, "lon": 112.7824983 },
+    { "lat": -7.3168745, "lon": 112.7824460 },
+    { "lat": -7.3169450, "lon": 112.7824406 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Pondok Nirwana"
+  }
+},
+{
+  "type": "way",
+  "id": 672437310,
+  "bounds": {
+    "minlat": -7.3221965,
+    "minlon": 112.7767932,
+    "maxlat": -7.3154791,
+    "maxlon": 112.7806744
+  },
+  "geometry": [
+    { "lat": -7.3164209, "lon": 112.7767932 },
+    { "lat": -7.3163650, "lon": 112.7769515 },
+    { "lat": -7.3162426, "lon": 112.7769917 },
+    { "lat": -7.3160644, "lon": 112.7769810 },
+    { "lat": -7.3158010, "lon": 112.7769086 },
+    { "lat": -7.3154871, "lon": 112.7768871 },
+    { "lat": -7.3154791, "lon": 112.7770293 },
+    { "lat": -7.3155616, "lon": 112.7770266 },
+    { "lat": -7.3155004, "lon": 112.7787405 },
+    { "lat": -7.3157531, "lon": 112.7787513 },
+    { "lat": -7.3157079, "lon": 112.7799180 },
+    { "lat": -7.3157585, "lon": 112.7799717 },
+    { "lat": -7.3160405, "lon": 112.7799904 },
+    { "lat": -7.3160139, "lon": 112.7806288 },
+    { "lat": -7.3173866, "lon": 112.7806744 },
+    { "lat": -7.3173813, "lon": 112.7804357 },
+    { "lat": -7.3221859, "lon": 112.7806315 },
+    { "lat": -7.3221965, "lon": 112.7803525 },
+    { "lat": -7.3220635, "lon": 112.7781236 },
+    { "lat": -7.3214942, "lon": 112.7780861 },
+    { "lat": -7.3194244, "lon": 112.7778661 },
+    { "lat": -7.3194537, "lon": 112.7771017 },
+    { "lat": -7.3188152, "lon": 112.7770373 },
+    { "lat": -7.3172616, "lon": 112.7768952 },
+    { "lat": -7.3171977, "lon": 112.7769327 },
+    { "lat": -7.3164209, "lon": 112.7767932 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Pondok Nirwana"
+  }
+},
+{
+  "type": "way",
+  "id": 672437312,
+  "bounds": {
+    "minlat": -7.3174073,
+    "minlon": 112.7809780,
+    "maxlat": -7.3162670,
+    "maxlon": 112.7815323
+  },
+  "geometry": [
+    { "lat": -7.3162852, "lon": 112.7812725 },
+    { "lat": -7.3162670, "lon": 112.7814981 },
+    { "lat": -7.3174073, "lon": 112.7815323 },
+    { "lat": -7.3173919, "lon": 112.7812564 },
+    { "lat": -7.3173776, "lon": 112.7810259 },
+    { "lat": -7.3163017, "lon": 112.7809780 },
+    { "lat": -7.3162852, "lon": 112.7812725 }
+  ],
+  "tags": {
+    "landuse": "commercial"
+  }
+},
+{
+  "type": "way",
+  "id": 680823062,
+  "bounds": {
+    "minlat": -7.3354129,
+    "minlon": 112.7789390,
+    "maxlat": -7.3317018,
+    "maxlon": 112.7807441
+  },
+  "geometry": [
+    { "lat": -7.3317018, "lon": 112.7792662 },
+    { "lat": -7.3317390, "lon": 112.7807441 },
+    { "lat": -7.3324813, "lon": 112.7806798 },
+    { "lat": -7.3327553, "lon": 112.7805725 },
+    { "lat": -7.3329335, "lon": 112.7805081 },
+    { "lat": -7.3340003, "lon": 112.7803847 },
+    { "lat": -7.3341679, "lon": 112.7803954 },
+    { "lat": -7.3343168, "lon": 112.7804437 },
+    { "lat": -7.3344552, "lon": 112.7804571 },
+    { "lat": -7.3350910, "lon": 112.7803928 },
+    { "lat": -7.3350857, "lon": 112.7802801 },
+    { "lat": -7.3354129, "lon": 112.7802479 },
+    { "lat": -7.3353118, "lon": 112.7789390 },
+    { "lat": -7.3317018, "lon": 112.7792662 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Rungkut Mapan Timur"
+  }
+},
+{
+  "type": "way",
+  "id": 680823063,
+  "bounds": {
+    "minlat": -7.3353118,
+    "minlon": 112.7784549,
+    "maxlat": -7.3316832,
+    "maxlon": 112.7792662
+  },
+  "geometry": [
+    { "lat": -7.3352719, "lon": 112.7784549 },
+    { "lat": -7.3317530, "lon": 112.7787746 },
+    { "lat": -7.3316832, "lon": 112.7787808 },
+    { "lat": -7.3317018, "lon": 112.7792662 },
+    { "lat": -7.3353118, "lon": 112.7789390 },
+    { "lat": -7.3352719, "lon": 112.7784549 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Grand City Regency"
+  }
+},
+{
+  "type": "way",
+  "id": 681430928,
+  "bounds": {
+    "minlat": -7.3183842,
+    "minlon": 112.7521759,
+    "maxlat": -7.3126006,
+    "maxlon": 112.7644792
+  },
+  "geometry": [
+    { "lat": -7.3163677, "lon": 112.7599865 },
+    { "lat": -7.3163437, "lon": 112.7598470 },
+    { "lat": -7.3164103, "lon": 112.7595440 },
+    { "lat": -7.3165805, "lon": 112.7589270 },
+    { "lat": -7.3160644, "lon": 112.7579775 },
+    { "lat": -7.3159476, "lon": 112.7577522 },
+    { "lat": -7.3160511, "lon": 112.7576959 },
+    { "lat": -7.3171152, "lon": 112.7575457 },
+    { "lat": -7.3170833, "lon": 112.7572051 },
+    { "lat": -7.3171924, "lon": 112.7572158 },
+    { "lat": -7.3171844, "lon": 112.7569959 },
+    { "lat": -7.3183789, "lon": 112.7568698 },
+    { "lat": -7.3181022, "lon": 112.7538201 },
+    { "lat": -7.3183842, "lon": 112.7538094 },
+    { "lat": -7.3182193, "lon": 112.7521759 },
+    { "lat": -7.3178256, "lon": 112.7521974 },
+    { "lat": -7.3171365, "lon": 112.7529967 },
+    { "lat": -7.3173520, "lon": 112.7531898 },
+    { "lat": -7.3158941, "lon": 112.7548313 },
+    { "lat": -7.3157106, "lon": 112.7546167 },
+    { "lat": -7.3145959, "lon": 112.7556923 },
+    { "lat": -7.3136062, "lon": 112.7566016 },
+    { "lat": -7.3138057, "lon": 112.7568108 },
+    { "lat": -7.3135796, "lon": 112.7570146 },
+    { "lat": -7.3133748, "lon": 112.7567786 },
+    { "lat": -7.3129677, "lon": 112.7571085 },
+    { "lat": -7.3129278, "lon": 112.7580526 },
+    { "lat": -7.3126006, "lon": 112.7584067 },
+    { "lat": -7.3126272, "lon": 112.7586615 },
+    { "lat": -7.3127416, "lon": 112.7587876 },
+    { "lat": -7.3126538, "lon": 112.7588895 },
+    { "lat": -7.3128001, "lon": 112.7600187 },
+    { "lat": -7.3129438, "lon": 112.7609923 },
+    { "lat": -7.3130289, "lon": 112.7616629 },
+    { "lat": -7.3131513, "lon": 112.7622905 },
+    { "lat": -7.3134572, "lon": 112.7637684 },
+    { "lat": -7.3135234, "lon": 112.7639059 },
+    { "lat": -7.3135424, "lon": 112.7639669 },
+    { "lat": -7.3138909, "lon": 112.7638838 },
+    { "lat": -7.3139920, "lon": 112.7639267 },
+    { "lat": -7.3143245, "lon": 112.7644658 },
+    { "lat": -7.3143697, "lon": 112.7644792 },
+    { "lat": -7.3149657, "lon": 112.7641734 },
+    { "lat": -7.3149816, "lon": 112.7641252 },
+    { "lat": -7.3150162, "lon": 112.7638301 },
+    { "lat": -7.3148726, "lon": 112.7633259 },
+    { "lat": -7.3146704, "lon": 112.7631354 },
+    { "lat": -7.3145427, "lon": 112.7629289 },
+    { "lat": -7.3143591, "lon": 112.7625078 },
+    { "lat": -7.3143697, "lon": 112.7624086 },
+    { "lat": -7.3144655, "lon": 112.7622771 },
+    { "lat": -7.3145799, "lon": 112.7621725 },
+    { "lat": -7.3146943, "lon": 112.7620921 },
+    { "lat": -7.3146996, "lon": 112.7620223 },
+    { "lat": -7.3146464, "lon": 112.7618614 },
+    { "lat": -7.3146704, "lon": 112.7617997 },
+    { "lat": -7.3147981, "lon": 112.7617782 },
+    { "lat": -7.3152823, "lon": 112.7617675 },
+    { "lat": -7.3152024, "lon": 112.7610835 },
+    { "lat": -7.3151439, "lon": 112.7607590 },
+    { "lat": -7.3150375, "lon": 112.7602386 },
+    { "lat": -7.3163677, "lon": 112.7599865 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Prapen Indah"
+  }
+},
+{
+  "type": "way",
+  "id": 681430933,
+  "bounds": {
+    "minlat": -7.3117785,
+    "minlon": 112.7549547,
+    "maxlat": -7.3069738,
+    "maxlon": 112.7593160
+  },
+  "geometry": [
+    { "lat": -7.3112810, "lon": 112.7559230 },
+    { "lat": -7.3113342, "lon": 112.7559417 },
+    { "lat": -7.3113529, "lon": 112.7559900 },
+    { "lat": -7.3115284, "lon": 112.7559793 },
+    { "lat": -7.3115896, "lon": 112.7560115 },
+    { "lat": -7.3116269, "lon": 112.7561322 },
+    { "lat": -7.3117785, "lon": 112.7563119 },
+    { "lat": -7.3107356, "lon": 112.7570951 },
+    { "lat": -7.3105680, "lon": 112.7572346 },
+    { "lat": -7.3107303, "lon": 112.7574411 },
+    { "lat": -7.3097566, "lon": 112.7582028 },
+    { "lat": -7.3096316, "lon": 112.7580312 },
+    { "lat": -7.3093602, "lon": 112.7582377 },
+    { "lat": -7.3094906, "lon": 112.7584067 },
+    { "lat": -7.3089745, "lon": 112.7587742 },
+    { "lat": -7.3089931, "lon": 112.7588868 },
+    { "lat": -7.3090676, "lon": 112.7590209 },
+    { "lat": -7.3091687, "lon": 112.7591094 },
+    { "lat": -7.3089319, "lon": 112.7593160 },
+    { "lat": -7.3089212, "lon": 112.7591282 },
+    { "lat": -7.3089212, "lon": 112.7590075 },
+    { "lat": -7.3087776, "lon": 112.7587929 },
+    { "lat": -7.3078411, "lon": 112.7589431 },
+    { "lat": -7.3071707, "lon": 112.7590665 },
+    { "lat": -7.3069738, "lon": 112.7570146 },
+    { "lat": -7.3075311, "lon": 112.7569129 },
+    { "lat": -7.3085812, "lon": 112.7567774 },
+    { "lat": -7.3085259, "lon": 112.7562628 },
+    { "lat": -7.3077766, "lon": 112.7563287 },
+    { "lat": -7.3076948, "lon": 112.7556521 },
+    { "lat": -7.3077507, "lon": 112.7556440 },
+    { "lat": -7.3077241, "lon": 112.7553463 },
+    { "lat": -7.3085914, "lon": 112.7552310 },
+    { "lat": -7.3086153, "lon": 112.7553838 },
+    { "lat": -7.3086765, "lon": 112.7554375 },
+    { "lat": -7.3088601, "lon": 112.7554348 },
+    { "lat": -7.3088308, "lon": 112.7551827 },
+    { "lat": -7.3105867, "lon": 112.7550217 },
+    { "lat": -7.3110682, "lon": 112.7549547 },
+    { "lat": -7.3112810, "lon": 112.7559230 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Sidosermo Indah"
+  }
+},
+{
+  "type": "way",
+  "id": 681434088,
+  "bounds": {
+    "minlat": -7.3192435,
+    "minlon": 112.7389500,
+    "maxlat": -7.3122760,
+    "maxlon": 112.7534956
+  },
+  "geometry": [
+    { "lat": -7.3157664, "lon": 112.7533990 },
+    { "lat": -7.3156760, "lon": 112.7534956 },
+    { "lat": -7.3154339, "lon": 112.7531871 },
+    { "lat": -7.3153700, "lon": 112.7530450 },
+    { "lat": -7.3147608, "lon": 112.7493408 },
+    { "lat": -7.3145107, "lon": 112.7493569 },
+    { "lat": -7.3143697, "lon": 112.7483538 },
+    { "lat": -7.3140984, "lon": 112.7483350 },
+    { "lat": -7.3140292, "lon": 112.7480292 },
+    { "lat": -7.3137898, "lon": 112.7480721 },
+    { "lat": -7.3135450, "lon": 112.7465406 },
+    { "lat": -7.3128932, "lon": 112.7429894 },
+    { "lat": -7.3123478, "lon": 112.7430859 },
+    { "lat": -7.3123212, "lon": 112.7429196 },
+    { "lat": -7.3122760, "lon": 112.7423751 },
+    { "lat": -7.3124968, "lon": 112.7423590 },
+    { "lat": -7.3124915, "lon": 112.7418414 },
+    { "lat": -7.3126777, "lon": 112.7418521 },
+    { "lat": -7.3126804, "lon": 112.7416885 },
+    { "lat": -7.3132710, "lon": 112.7416322 },
+    { "lat": -7.3133136, "lon": 112.7417529 },
+    { "lat": -7.3133003, "lon": 112.7421498 },
+    { "lat": -7.3135636, "lon": 112.7421525 },
+    { "lat": -7.3138323, "lon": 112.7420559 },
+    { "lat": -7.3137446, "lon": 112.7418226 },
+    { "lat": -7.3157930, "lon": 112.7412245 },
+    { "lat": -7.3161682, "lon": 112.7420050 },
+    { "lat": -7.3162480, "lon": 112.7420184 },
+    { "lat": -7.3170727, "lon": 112.7418065 },
+    { "lat": -7.3171206, "lon": 112.7417341 },
+    { "lat": -7.3168865, "lon": 112.7401704 },
+    { "lat": -7.3167295, "lon": 112.7392316 },
+    { "lat": -7.3172749, "lon": 112.7390894 },
+    { "lat": -7.3177271, "lon": 112.7389500 },
+    { "lat": -7.3178309, "lon": 112.7390733 },
+    { "lat": -7.3179852, "lon": 112.7397278 },
+    { "lat": -7.3181927, "lon": 112.7396849 },
+    { "lat": -7.3187115, "lon": 112.7436009 },
+    { "lat": -7.3189669, "lon": 112.7456018 },
+    { "lat": -7.3192435, "lon": 112.7474204 },
+    { "lat": -7.3192090, "lon": 112.7474633 },
+    { "lat": -7.3174398, "lon": 112.7479219 },
+    { "lat": -7.3173653, "lon": 112.7479970 },
+    { "lat": -7.3173015, "lon": 112.7481553 },
+    { "lat": -7.3174717, "lon": 112.7490324 },
+    { "lat": -7.3175648, "lon": 112.7494320 },
+    { "lat": -7.3178495, "lon": 112.7501214 },
+    { "lat": -7.3179027, "lon": 112.7508885 },
+    { "lat": -7.3174771, "lon": 112.7514517 },
+    { "lat": -7.3169210, "lon": 112.7521116 },
+    { "lat": -7.3167481, "lon": 112.7513444 },
+    { "lat": -7.3166523, "lon": 112.7513820 },
+    { "lat": -7.3159952, "lon": 112.7521169 },
+    { "lat": -7.3161442, "lon": 112.7529591 },
+    { "lat": -7.3157664, "lon": 112.7533990 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Perumahan Margorejo Indah"
+  }
+},
+{
+  "type": "way",
+  "id": 685122902,
+  "bounds": {
+    "minlat": -7.3145586,
+    "minlon": 112.7807978,
+    "maxlat": -7.3124489,
+    "maxlon": 112.7812134
+  },
+  "geometry": [
+    { "lat": -7.3145578, "lon": 112.7812134 },
+    { "lat": -7.3145586, "lon": 112.7809346 },
+    { "lat": -7.3144921, "lon": 112.7808675 },
+    { "lat": -7.3124489, "lon": 112.7807978 },
+    { "lat": -7.3124601, "lon": 112.7811372 },
+    { "lat": -7.3145578, "lon": 112.7812134 }
+  ],
+  "tags": {
+    "landuse": "commercial"
+  }
+},
+{
+  "type": "way",
+  "id": 685122903,
+  "bounds": {
+    "minlat": -7.3163017,
+    "minlon": 112.7809077,
+    "maxlat": -7.3147133,
+    "maxlon": 112.7812725
+  },
+  "geometry": [
+    { "lat": -7.3162852, "lon": 112.7812725 },
+    { "lat": -7.3163017, "lon": 112.7809780 },
+    { "lat": -7.3147236, "lon": 112.7809077 },
+    { "lat": -7.3147133, "lon": 112.7812169 },
+    { "lat": -7.3162852, "lon": 112.7812725 }
+  ],
+  "tags": {
+    "landuse": "commercial",
+    "name": "Komplek Ruko Promenade"
+  }
+},
+{
+  "type": "way",
+  "id": 689382180,
+  "bounds": {
+    "minlat": -7.3076615,
+    "minlon": 112.7712783,
+    "maxlat": -7.3063777,
+    "maxlon": 112.7733331
+  },
+  "geometry": [
+    { "lat": -7.3064374, "lon": 112.7718796 },
+    { "lat": -7.3064421, "lon": 112.7719035 },
+    { "lat": -7.3064075, "lon": 112.7719105 },
+    { "lat": -7.3064139, "lon": 112.7719429 },
+    { "lat": -7.3063777, "lon": 112.7719502 },
+    { "lat": -7.3064400, "lon": 112.7722670 },
+    { "lat": -7.3064014, "lon": 112.7722747 },
+    { "lat": -7.3064085, "lon": 112.7723108 },
+    { "lat": -7.3063790, "lon": 112.7723167 },
+    { "lat": -7.3063944, "lon": 112.7723945 },
+    { "lat": -7.3063788, "lon": 112.7723976 },
+    { "lat": -7.3064769, "lon": 112.7728964 },
+    { "lat": -7.3064897, "lon": 112.7728939 },
+    { "lat": -7.3065059, "lon": 112.7729761 },
+    { "lat": -7.3065382, "lon": 112.7729697 },
+    { "lat": -7.3065457, "lon": 112.7730079 },
+    { "lat": -7.3065789, "lon": 112.7730013 },
+    { "lat": -7.3065915, "lon": 112.7730651 },
+    { "lat": -7.3066269, "lon": 112.7730580 },
+    { "lat": -7.3066351, "lon": 112.7730998 },
+    { "lat": -7.3067051, "lon": 112.7730858 },
+    { "lat": -7.3067251, "lon": 112.7731874 },
+    { "lat": -7.3067582, "lon": 112.7731808 },
+    { "lat": -7.3067654, "lon": 112.7732172 },
+    { "lat": -7.3068407, "lon": 112.7732021 },
+    { "lat": -7.3068665, "lon": 112.7733331 },
+    { "lat": -7.3071062, "lon": 112.7732851 },
+    { "lat": -7.3070948, "lon": 112.7732272 },
+    { "lat": -7.3071820, "lon": 112.7732097 },
+    { "lat": -7.3071942, "lon": 112.7732717 },
+    { "lat": -7.3074368, "lon": 112.7732232 },
+    { "lat": -7.3074098, "lon": 112.7730862 },
+    { "lat": -7.3074902, "lon": 112.7730701 },
+    { "lat": -7.3074837, "lon": 112.7730374 },
+    { "lat": -7.3075209, "lon": 112.7730299 },
+    { "lat": -7.3075018, "lon": 112.7729331 },
+    { "lat": -7.3075723, "lon": 112.7729190 },
+    { "lat": -7.3075639, "lon": 112.7728762 },
+    { "lat": -7.3076077, "lon": 112.7728675 },
+    { "lat": -7.3075948, "lon": 112.7728019 },
+    { "lat": -7.3076276, "lon": 112.7727953 },
+    { "lat": -7.3076203, "lon": 112.7727585 },
+    { "lat": -7.3076519, "lon": 112.7727522 },
+    { "lat": -7.3076389, "lon": 112.7726863 },
+    { "lat": -7.3076615, "lon": 112.7726817 },
+    { "lat": -7.3075597, "lon": 112.7721646 },
+    { "lat": -7.3075435, "lon": 112.7721678 },
+    { "lat": -7.3075300, "lon": 112.7720992 },
+    { "lat": -7.3075012, "lon": 112.7721050 },
+    { "lat": -7.3074938, "lon": 112.7720677 },
+    { "lat": -7.3074579, "lon": 112.7720748 },
+    { "lat": -7.3073947, "lon": 112.7717535 },
+    { "lat": -7.3073522, "lon": 112.7717620 },
+    { "lat": -7.3073465, "lon": 112.7717327 },
+    { "lat": -7.3073152, "lon": 112.7717390 },
+    { "lat": -7.3073076, "lon": 112.7717001 },
+    { "lat": -7.3069752, "lon": 112.7717666 },
+    { "lat": -7.3068791, "lon": 112.7712783 },
+    { "lat": -7.3066763, "lon": 112.7713189 },
+    { "lat": -7.3067734, "lon": 112.7718124 },
+    { "lat": -7.3064374, "lon": 112.7718796 }
+  ],
+  "tags": {
+    "access:roof": "no",
+    "addr:city": "Surabaya",
+    "addr:full": "Jalan Nginden Intan Timur V dan I",
+    "addr:housenumber": "29",
+    "addr:postcode": "60119",
+    "addr:street": "Jalan Nginden Intan Timur I",
+    "amenity": "place_of_worship",
+    "backup_generator": "no",
+    "building": "church",
+    "building:condition": "good",
+    "building:floor": "ceramics",
+    "building:levels": "2",
+    "building:roof": "asbestos",
+    "building:structure": "steel_frame",
+    "building:walls": "brick",
+    "capacity:persons": "250-500",
+    "denomination": "evangelical",
+    "name": "Graha Bethany Nginden",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 689385045,
+  "bounds": {
+    "minlat": -7.3087723,
+    "minlon": 112.7646375,
+    "maxlat": -7.3019403,
+    "maxlon": 112.7753153
+  },
+  "geometry": [
+    { "lat": -7.3039038, "lon": 112.7696264 },
+    { "lat": -7.3039063, "lon": 112.7695191 },
+    { "lat": -7.3039888, "lon": 112.7663729 },
+    { "lat": -7.3059309, "lon": 112.7646375 },
+    { "lat": -7.3066253, "lon": 112.7646536 },
+    { "lat": -7.3087723, "lon": 112.7728450 },
+    { "lat": -7.3084969, "lon": 112.7729094 },
+    { "lat": -7.3085076, "lon": 112.7730415 },
+    { "lat": -7.3085029, "lon": 112.7731736 },
+    { "lat": -7.3084058, "lon": 112.7734264 },
+    { "lat": -7.3082428, "lon": 112.7744678 },
+    { "lat": -7.3081072, "lon": 112.7748942 },
+    { "lat": -7.3080167, "lon": 112.7751008 },
+    { "lat": -7.3073968, "lon": 112.7753153 },
+    { "lat": -7.3073995, "lon": 112.7751276 },
+    { "lat": -7.3072877, "lon": 112.7749935 },
+    { "lat": -7.3071441, "lon": 112.7748674 },
+    { "lat": -7.3070563, "lon": 112.7747413 },
+    { "lat": -7.3069499, "lon": 112.7743658 },
+    { "lat": -7.3068887, "lon": 112.7742854 },
+    { "lat": -7.3066280, "lon": 112.7740842 },
+    { "lat": -7.3066147, "lon": 112.7734217 },
+    { "lat": -7.3057846, "lon": 112.7727860 },
+    { "lat": -7.3038398, "lon": 112.7723837 },
+    { "lat": -7.3027224, "lon": 112.7721584 },
+    { "lat": -7.3019695, "lon": 112.7723730 },
+    { "lat": -7.3019403, "lon": 112.7696934 },
+    { "lat": -7.3039038, "lon": 112.7696264 }
+  ],
+  "tags": {
+    "landuse": "residential",
+    "name": "Taman Intan Nginden"
+  }
+},
+{
+  "type": "way",
+  "id": 689536048,
+  "bounds": {
+    "minlat": -7.3115830,
+    "minlon": 112.7747481,
+    "maxlat": -7.3110057,
+    "maxlon": 112.7752724
+  },
+  "geometry": [
+    { "lat": -7.3112371, "lon": 112.7752697 },
+    { "lat": -7.3111586, "lon": 112.7751490 },
+    { "lat": -7.3110057, "lon": 112.7749103 },
+    { "lat": -7.3113728, "lon": 112.7747695 },
+    { "lat": -7.3115391, "lon": 112.7747481 },
+    { "lat": -7.3115830, "lon": 112.7750458 },
+    { "lat": -7.3114061, "lon": 112.7751759 },
+    { "lat": -7.3113369, "lon": 112.7752724 },
+    { "lat": -7.3112371, "lon": 112.7752697 }
+  ],
+  "tags": {
+    "landuse": "cemetery"
+  }
+},
+{
+  "type": "way",
+  "id": 689536050,
+  "bounds": {
+    "minlat": -7.3120824,
+    "minlon": 112.7763537,
+    "maxlat": -7.3106971,
+    "maxlon": 112.7776851
+  },
+  "geometry": [
+    { "lat": -7.3110137, "lon": 112.7776851 },
+    { "lat": -7.3106971, "lon": 112.7764606 },
+    { "lat": -7.3118943, "lon": 112.7763537 },
+    { "lat": -7.3120153, "lon": 112.7767755 },
+    { "lat": -7.3120824, "lon": 112.7772246 },
+    { "lat": -7.3120824, "lon": 112.7773954 },
+    { "lat": -7.3110137, "lon": 112.7776851 }
+  ],
+  "tags": {
+    "landuse": "construction"
+  }
+},
+{
+  "type": "way",
+  "id": 721790986,
+  "bounds": {
+    "minlat": -7.3073570,
+    "minlon": 112.7684166,
+    "maxlat": -7.3063074,
+    "maxlon": 112.7686900
+  },
+  "geometry": [
+    { "lat": -7.3063074, "lon": 112.7685653 },
+    { "lat": -7.3063304, "lon": 112.7686900 },
+    { "lat": -7.3073570, "lon": 112.7685553 },
+    { "lat": -7.3073303, "lon": 112.7684166 },
+    { "lat": -7.3063074, "lon": 112.7685653 }
+  ],
+  "tags": {
+    "leisure": "park",
+    "name": "Taman Nginden Intan"
+  }
+},
+{
+  "type": "way",
+  "id": 750328247,
+  "bounds": {
+    "minlat": -7.3104989,
+    "minlon": 112.7636692,
+    "maxlat": -7.3072319,
+    "maxlon": 112.7650532
+  },
+  "geometry": [
+    { "lat": -7.3072319, "lon": 112.7638543 },
+    { "lat": -7.3075298, "lon": 112.7650532 },
+    { "lat": -7.3104989, "lon": 112.7649111 },
+    { "lat": -7.3104403, "lon": 112.7636692 },
+    { "lat": -7.3072319, "lon": 112.7638543 }
+  ],
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 824064083,
+  "bounds": {
+    "minlat": -7.3089266,
+    "minlon": 112.7590137,
+    "maxlat": -7.3078415,
+    "maxlon": 112.7597499
+  },
+  "geometry": [
+    { "lat": -7.3078415, "lon": 112.7590271 },
+    { "lat": -7.3079109, "lon": 112.7594544 },
+    { "lat": -7.3080522, "lon": 112.7595502 },
+    { "lat": -7.3084019, "lon": 112.7597499 },
+    { "lat": -7.3089266, "lon": 112.7593539 },
+    { "lat": -7.3088459, "lon": 112.7590137 },
+    { "lat": -7.3078415, "lon": 112.7590271 }
+  ],
+  "tags": {
+    "name": "Ex Lapangan Bola Niac Mitra",
+    "natural": "grassland"
+  }
+},
+{
+  "type": "way",
+  "id": 1002615583,
+  "bounds": {
+    "minlat": -7.3152396,
+    "minlon": 112.7524558,
+    "maxlat": -7.3150763,
+    "maxlon": 112.7525345
+  },
+  "geometry": [
+    { "lat": -7.3150763, "lon": 112.7524797 },
+    { "lat": -7.3150842, "lon": 112.7525345 },
+    { "lat": -7.3152396, "lon": 112.7525080 },
+    { "lat": -7.3152299, "lon": 112.7524558 },
+    { "lat": -7.3150763, "lon": 112.7524797 }
+  ],
+  "tags": {
+    "addr:city": "Wonocolo, East Java, Surabaya",
+    "addr:housenumber": "10A",
+    "addr:postcode": "60239",
+    "addr:street": "Jalan Sidosermo Airdas",
+    "landuse": "commercial",
+    "name": "New Look Dental Care Surabaya"
+  }
+},
+{
+  "type": "way",
+  "id": 1075025325,
+  "bounds": {
+    "minlat": -7.3214468,
+    "minlon": 112.7802642,
+    "maxlat": -7.3212916,
+    "maxlon": 112.7803272
+  },
+  "geometry": [
+    { "lat": -7.3212916, "lon": 112.7802723 },
+    { "lat": -7.3212936, "lon": 112.7803272 },
+    { "lat": -7.3214468, "lon": 112.7803231 },
+    { "lat": -7.3214448, "lon": 112.7802642 },
+    { "lat": -7.3212916, "lon": 112.7802723 }
+  ],
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 1075027933,
+  "bounds": {
+    "minlat": -7.3212390,
+    "minlon": 112.7802655,
+    "maxlat": -7.3211534,
+    "maxlon": 112.7803317
+  },
+  "geometry": [
+    { "lat": -7.3211534, "lon": 112.7802685 },
+    { "lat": -7.3211549, "lon": 112.7803317 },
+    { "lat": -7.3212390, "lon": 112.7803286 },
+    { "lat": -7.3212359, "lon": 112.7802655 },
+    { "lat": -7.3211534, "lon": 112.7802685 }
+  ],
+  "tags": {
+    "addr:city": "Rungkut, Surabaya",
+    "addr:housenumber": "1",
+    "addr:postcode": "60298",
+    "addr:street": "WISMA KEDUNG ASEM INDAH",
+    "leisure": "park",
+    "name": "GREEN SCHOOL",
+    "opening_hours": "24/7",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 1076285762,
+  "bounds": {
+    "minlat": -7.3123405,
+    "minlon": 112.7806905,
+    "maxlat": -7.3102300,
+    "maxlon": 112.7837133
+  },
+  "geometry": [
+    { "lat": -7.3113245, "lon": 112.7806905 },
+    { "lat": -7.3113995, "lon": 112.7806932 },
+    { "lat": -7.3121633, "lon": 112.7807207 },
+    { "lat": -7.3122601, "lon": 112.7808969 },
+    { "lat": -7.3122714, "lon": 112.7811385 },
+    { "lat": -7.3122648, "lon": 112.7820425 },
+    { "lat": -7.3123405, "lon": 112.7826522 },
+    { "lat": -7.3121040, "lon": 112.7835721 },
+    { "lat": -7.3119342, "lon": 112.7835826 },
+    { "lat": -7.3114333, "lon": 112.7836152 },
+    { "lat": -7.3111700, "lon": 112.7836100 },
+    { "lat": -7.3102300, "lon": 112.7837133 },
+    { "lat": -7.3103007, "lon": 112.7834867 },
+    { "lat": -7.3104161, "lon": 112.7830911 },
+    { "lat": -7.3104735, "lon": 112.7828838 },
+    { "lat": -7.3102807, "lon": 112.7828202 },
+    { "lat": -7.3109493, "lon": 112.7807990 },
+    { "lat": -7.3113245, "lon": 112.7806905 }
+  ],
+  "tags": {
+    "landuse": "farmland",
+    "name": "Gunawagsa Merr Site Farmland Test Type"
+  }
+},
+{
+  "type": "way",
+  "id": 1150705434,
+  "bounds": {
+    "minlat": -7.3223417,
+    "minlon": 112.7821397,
+    "maxlat": -7.3222319,
+    "maxlon": 112.7822718
+  },
+  "geometry": [
+    { "lat": -7.3222319, "lon": 112.7821529 },
+    { "lat": -7.3223266, "lon": 112.7821397 },
+    { "lat": -7.3223417, "lon": 112.7822596 },
+    { "lat": -7.3222510, "lon": 112.7822718 },
+    { "lat": -7.3222319, "lon": 112.7821529 }
+  ],
+  "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+  }
+},
+{
+  "type": "way",
+  "id": 1160321551,
+  "bounds": {
+    "minlat": -7.3277945,
+    "minlon": 112.7800571,
+    "maxlat": -7.3275974,
+    "maxlon": 112.7801758
+  },
+  "geometry": [
+    { "lat": -7.3275974, "lon": 112.7800571 },
+    { "lat": -7.3277899, "lon": 112.7800571 },
+    { "lat": -7.3277945, "lon": 112.7801696 },
+    { "lat": -7.3276005, "lon": 112.7801758 },
+    { "lat": -7.3275974, "lon": 112.7800571 }
+  ],
+  "tags": {
+    "leisure": "pitch",
+    "name": "Lapangan Voli RW09 Rungkut Kidul",
+    "sport": "volleyball"
+  }
+},
+{
+  "type": "way",
+  "id": 1160321552,
+  "bounds": {
+    "minlat": -7.3278513,
+    "minlon": 112.7801857,
+    "maxlat": -7.3275798,
+    "maxlon": 112.7806252
+  },
+  "geometry": [
+    { "lat": -7.3275798, "lon": 112.7801969 },
+    { "lat": -7.3278337, "lon": 112.7801857 },
+    { "lat": -7.3278513, "lon": 112.7805496 },
+    { "lat": -7.3278402, "lon": 112.7805791 },
+    { "lat": -7.3278179, "lon": 112.7806009 },
+    { "lat": -7.3277828, "lon": 112.7806186 },
+    { "lat": -7.3275985, "lon": 112.7806252 },
+    { "lat": -7.3275798, "lon": 112.7801969 }
+  ],
+  "tags": {
+    "leisure": "park",
+    "name": "Taman Prestasi Rungkut Kidul"
+  }
+},
+{
+  "type": "way",
+  "id": 1160321553,
+  "bounds": {
+    "minlat": -7.3301002,
+    "minlon": 112.7800344,
+    "maxlat": -7.3298014,
+    "maxlon": 112.7804057
+  },
+  "geometry": [
+    { "lat": -7.3300817, "lon": 112.7800344 },
+    { "lat": -7.3301002, "lon": 112.7803883 },
+    { "lat": -7.3298570, "lon": 112.7804057 },
+    { "lat": -7.3298281, "lon": 112.7803964 },
+    { "lat": -7.3298165, "lon": 112.7803742 },
+    { "lat": -7.3298095, "lon": 112.7803473 },
+    { "lat": -7.3298014, "lon": 112.7800870 },
+    { "lat": -7.3298107, "lon": 112.7800566 },
+    { "lat": -7.3298466, "lon": 112.7800449 },
+    { "lat": -7.3300817, "lon": 112.7800344 }
+  ],
+  "tags": {
+    "natural": "grassland"
+  }
+},
+{
+  "type": "way",
+  "id": 1248951457,
+  "bounds": {
+    "minlat": -7.3232679,
+    "minlon": 112.7407754,
+    "maxlat": -7.3228997,
+    "maxlon": 112.7410530
+  },
+  "geometry": [
+    { "lat": -7.3228997, "lon": 112.7408947 },
+    { "lat": -7.3229728, "lon": 112.7407754 },
+    { "lat": -7.3232679, "lon": 112.7409404 },
+    { "lat": -7.3231883, "lon": 112.7410530 },
+    { "lat": -7.3228997, "lon": 112.7408947 }
+  ],
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:housenumber": "51-57",
+    "addr:postcode": "60237",
+    "addr:street": "Jalan Raya Jemursari",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid RSI Jemursari",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1248990823,
+  "bounds": {
+    "minlat": -7.3220058,
+    "minlon": 112.7423885,
+    "maxlat": -7.3215695,
+    "maxlon": 112.7430228
+  },
+  "geometry": [
+    { "lat": -7.3215695, "lon": 112.7424542 },
+    { "lat": -7.3220058, "lon": 112.7423885 },
+    { "lat": -7.3216573, "lon": 112.7430228 },
+    { "lat": -7.3215695, "lon": 112.7424542 }
+  ],
+  "tags": {
+    "addr:city": "Surabaya",
+    "addr:postcode": "60237",
+    "addr:street": "Jalan Jemursari III",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al Muthmainnah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1249513256,
+  "bounds": {
+    "minlat": -7.3201854,
+    "minlon": 112.7432907,
+    "maxlat": -7.3187701,
+    "maxlon": 112.7442027
+  },
+  "geometry": [
+    { "lat": -7.3187701, "lon": 112.7434463 },
+    { "lat": -7.3188765, "lon": 112.7442027 },
+    { "lat": -7.3201854, "lon": 112.7439881 },
+    { "lat": -7.3200843, "lon": 112.7432907 },
+    { "lat": -7.3187701, "lon": 112.7434463 }
+  ],
+  "tags": {
+    "landuse": "grass",
+    "name": "Lapangan Rumput"
+  }
+},
+{
+  "type": "way",
+  "id": 1475438163,
+  "bounds": {
+    "minlat": -7.3121060,
+    "minlon": 112.7552010,
+    "maxlat": -7.3109736,
+    "maxlon": 112.7565710
+  },
+  "geometry": [
+    { "lat": -7.3110710, "lon": 112.7557295 },
+    { "lat": -7.3111557, "lon": 112.7565710 },
+    { "lat": -7.3116840, "lon": 112.7562568 },
+    { "lat": -7.3116476, "lon": 112.7560100 },
+    { "lat": -7.3118735, "lon": 112.7559937 },
+    { "lat": -7.3119622, "lon": 112.7557580 },
+    { "lat": -7.3121060, "lon": 112.7555105 },
+    { "lat": -7.3118210, "lon": 112.7552010 },
+    { "lat": -7.3116194, "lon": 112.7552579 },
+    { "lat": -7.3116114, "lon": 112.7554368 },
+    { "lat": -7.3112202, "lon": 112.7554571 },
+    { "lat": -7.3111171, "lon": 112.7552646 },
+    { "lat": -7.3109736, "lon": 112.7552890 },
+    { "lat": -7.3110710, "lon": 112.7557295 }
+  ],
+  "tags": {
+    "addr:housenumber": "20",
+    "addr:street": "Jalan Sidosermo Indah VIII",
+    "leisure": "park",
+    "name": "Taman Lansia Sidosermo",
+    "opening_hours": "24/7",
+    "operator": "Pemerintah Kota Surabaya"
+  }
+}
+
+  ]
+}
