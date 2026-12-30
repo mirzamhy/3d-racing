@@ -1,0 +1,6 @@
+// Mencari benda apa yang ada di titik layar: node uji/tebak.mjs <rute> <s> <x> <y> (x,y -1..1)
+import { buka } from './peramban.mjs';
+const [rute, s, x, y] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8096/?uji&trackId=${rute}&kualitas=rendah`);
+try { await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
+  console.log(JSON.stringify(await b.js(`const T=await import('three'); __apex.manual(true); await __apex.mulaiBalapan(); __apex.manual(true); __apex.lewati(); __apex.langkah(5); __apex.pindah(${s},50,3); __apex.langkah(5); const r=new T.Raycaster(); r.camera=__apex.camera; r.setFromCamera(new T.Vector2(${x},${y}),__apex.camera); r.far=20000; const h=r.intersectObjects(__apex.scene.children,true).slice(0,5); return h.map(i=>{const g=i.object.geometry,f=i.face,p=g.attributes.position,q=[f.a,f.b,f.c].map(k=>[p.getX(k),p.getY(k),p.getZ(k)].map(Math.round)); return {d:Math.round(i.distance),p:i.point.toArray().map(Math.round),dd:g.attributes.aDd?[0,1,2,3].map(k=>g.attributes.aDd.getComponent(f.a,k)):null,q,m:i.object.material.type,t:i.object.type}})`), null, 1).slice(0, 2500));
+} catch (e) { console.log('GALAT', e.message.slice(0, 600)); } await b.tutup(); process.exit(0);

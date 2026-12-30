@@ -1,0 +1,8 @@
+// Kelancaran nyata (terkunci 60 Hz, ukuran layar asli): menu, start, lalu jalan. DPR=1.5 node uji/lancar.mjs <rute:waktu,...>
+import { buka } from './peramban.mjs';
+const b = await buka('http://127.0.0.1:8096/?kualitas=auto&laps=3&kamera=0', { h: 740 });
+try { await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
+  await b.js(`await __apex.audio.init().catch(()=>{}); window.fps=(d)=>new Promise(ok=>{const T=[];let l=performance.now(),t0=l;const f=()=>{const n=performance.now();T.push(n-l);l=n;n-t0<d?requestAnimationFrame(f):ok((T.shift(),T.sort((a,b)=>a-b),(1000*T.length/(l-t0)).toFixed(1)+' fps, p99 '+T[Math.floor(T.length*.99)].toFixed(0)+' ms, terburuk '+T.at(-1).toFixed(0)+' ms, skala '+__apex.s.skala.toFixed(2)))};requestAnimationFrame(f)});`);
+  for (const x of (process.argv[2] || 'waru_dupak:sunset,waru_juanda:day,warugunung_krian:night').split(',')) { const [r, w] = x.split(':'); await b.js(`if(__apex.s.mode!=='menu') await __apex.masukMenu(); if(__apex.s.config.trackId!=='${r}') await __apex.ubah('trackId','${r}'); if(__apex.s.config.timeId!=='${w}') await __apex.ubah('timeId','${w}');`); await b.tidur(700);
+    const m = await b.js('return await fps(2000)'); await b.js("__apex.otomatis('pro'); await __apex.mulaiBalapan();"); await b.tidur(500); const s = await b.js('return await fps(7000)'), j = await b.js('return await fps(8000)'); console.log(`${r} ${w}\n  menu  ${m}\n  start ${s}\n  jalan ${j}`); }
+} catch (e) { console.log('GALAT', e.message.slice(0, 600)); } console.log(b.galat.filter((x) => !/X3595/.test(x)).join('\n').slice(0, 600)); await b.tutup(); process.exit(0);

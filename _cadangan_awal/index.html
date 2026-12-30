@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APEX GT3 — 3D Racing Championship</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="overlay visible">
+    <div class="loading-box">
+      <div class="brand-tag">3D STUDIO LAB · MOTORSPORT</div>
+      <h1 class="brand-title">APEX <span>GT3</span></h1>
+      <div class="progress-track">
+        <div id="loading-bar" class="progress-fill"></div>
+      </div>
+      <div id="loading-text" class="loading-text">Memuat garasi &amp; model GT3…</div>
+    </div>
+  </div>
+
+  <!-- Garage / Main Menu Overlay -->
+  <div id="garage-overlay" class="overlay">
+    <header class="garage-header">
+      <div>
+        <div class="brand-tag">GT3 WORLD CHALLENGE · 4 CUSTOM 3D MODELS</div>
+        <h1 class="brand-title">APEX <span>GT3</span></h1>
+      </div>
+      <div class="header-controls">
+        <button id="btn-rev-garage" class="pill-btn" title="Tahan untuk tes suara mesin">🔥 Tahan: Tes Suara Mesin</button>
+        <button id="btn-sound-garage" class="pill-btn" title="Suara (M)">🔊 Audio: ON</button>
+        <div class="drag-hint">🖱️ Geser untuk putar kamera garasi</div>
+      </div>
+    </header>
+
+    <aside class="garage-left">
+      <div class="section-label">PILIH MOBIL GT3</div>
+      <div id="car-list" class="car-list"></div>
+
+      <div class="section-label" style="margin-top:16px;">RUTE TOL TRANS JAWA</div>
+      <div id="track-list" class="option-grid"></div>
+
+      <div class="inline-row">
+        <div class="inline-col">
+          <div class="section-label">WAKTU</div>
+          <div id="time-list" class="chip-row"></div>
+        </div>
+        <div class="inline-col">
+          <div class="section-label">LAP</div>
+          <div id="lap-list" class="chip-row"></div>
+        </div>
+      </div>
+
+      <div class="inline-row">
+        <div class="inline-col">
+          <div class="section-label">LEVEL AI</div>
+          <div id="diff-list" class="chip-row"></div>
+        </div>
+        <div class="inline-col">
+          <div class="section-label">TRANSMISI</div>
+          <div id="trans-list" class="chip-row"></div>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="garage-right">
+      <div class="car-spec-card">
+        <div class="spec-top">
+          <span id="spec-number" class="spec-num">#07</span>
+          <div>
+            <div id="spec-brand" class="spec-brand">BMW MOTORSPORT</div>
+            <h2 id="spec-name" class="spec-name">M4 GT3 EVO</h2>
+          </div>
+        </div>
+        <p id="spec-desc" class="spec-desc"></p>
+        <div class="spec-engine" id="spec-engine">3.0L Inline-6 Twin-Turbo · 590 HP</div>
+
+        <div class="stat-rows">
+          <div class="stat-row">
+            <span>TOP SPEED</span>
+            <div class="stat-bar"><div id="stat-speed" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>AKSELERASI</span>
+            <div class="stat-bar"><div id="stat-accel" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>HANDLING</span>
+            <div class="stat-bar"><div id="stat-grip" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>PENGEREMAN</span>
+            <div class="stat-bar"><div id="stat-brake" class="stat-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="best-lap-badge" id="garage-best-lap">Rekor Sirkuit: --:--.---</div>
+      </div>
+
+      <div class="controls-card">
+        <div class="section-label">KONTROL</div>
+        <div class="key-grid">
+          <div><kbd>W</kbd>/<kbd>↑</kbd> Gas</div>
+          <div><kbd>S</kbd>/<kbd>↓</kbd> Rem / Mundur</div>
+          <div><kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Belok</div>
+          <div><kbd>Space</kbd> Drift / Handbrake</div>
+          <div><kbd>Shift</kbd> ERS Boost</div>
+          <div><kbd>C</kbd> Ganti Kamera</div>
+          <div><kbd>R</kbd> Reset ke Trek</div>
+          <div><kbd>Esc</kbd> Pause · <kbd>M</kbd> Mute</div>
+        </div>
+      </div>
+
+      <button id="btn-start-race" class="start-btn">
+        <span>MULAI BALAPAN TOL</span>
+        <small>4 GT3 + Lalu Lintas Tol Trans Jawa</small>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Race HUD -->
+  <div id="race-hud" class="hud hidden">
+    <!-- Top Left: Position & Standings -->
+    <div class="hud-top-left">
+      <div class="pos-panel">
+        <div class="pos-label">POS</div>
+        <div class="pos-val"><span id="hud-pos">1</span><small>/4</small></div>
+        <div class="lap-box">
+          <div class="pos-label">LAP</div>
+          <div class="lap-val"><span id="hud-lap">1</span><small id="hud-lap-total">/3</small></div>
+        </div>
+      </div>
+      <div id="hud-standings" class="standings-list"></div>
+    </div>
+
+    <!-- Top Center: Timer & Notifications -->
+    <div class="hud-top-center">
+      <div class="timer-pill">
+        <div><span>RACE</span><strong id="hud-race-time">00:00.000</strong></div>
+        <div class="divider"></div>
+        <div><span>LAP</span><strong id="hud-lap-time">00:00.000</strong></div>
+        <div class="divider"></div>
+        <div><span>BEST</span><strong id="hud-best-time">--:--.---</strong></div>
+      </div>
+      <div id="hud-banner" class="hud-banner hidden"></div>
+      <div id="wrong-way" class="wrong-way hidden">⚠ ARAH SALAH — PUTAR BALIK!</div>
+    </div>
+
+    <!-- Top Right: Minimap & Quick Buttons -->
+    <div class="hud-top-right">
+      <div class="minimap-wrap">
+        <canvas id="minimap-canvas" width="180" height="180"></canvas>
+        <div id="hud-track-name" class="minimap-label">MANDALIKA GP</div>
+      </div>
+      <div class="hud-quick-btns">
+        <button id="btn-cam" class="hud-icon-btn" title="Kamera (C)">🎥 <span id="hud-cam-name">CHASE</span></button>
+        <button id="btn-mute" class="hud-icon-btn" title="Audio (M)">🔊</button>
+        <button id="btn-pause" class="hud-icon-btn" title="Pause (Esc)">⏸</button>
+      </div>
+    </div>
+
+    <!-- Bottom Left: ERS & Traction Info -->
+    <div class="hud-bottom-left">
+      <div class="ers-panel">
+        <div class="ers-header">
+          <span>⚡ ERS BOOST <small>[SHIFT]</small></span>
+          <span id="hud-ers-pct">100%</span>
+        </div>
+        <div class="ers-track">
+          <div id="hud-ers-bar" class="ers-fill"></div>
+        </div>
+        <div class="assist-row">
+          <span id="hud-surface" class="tag">ASPHALT</span>
+          <span id="hud-drift" class="tag hidden">DRIFT</span>
+          <span id="hud-slipstream" class="tag slip hidden">SLIPSTREAM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Tachometer / Speedometer -->
+    <div class="hud-bottom-right">
+      <div class="cluster">
+        <div class="shift-lights" id="shift-lights">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="rpm-bar-track">
+          <div id="hud-rpm-bar" class="rpm-bar-fill"></div>
+        </div>
+        <div class="cluster-main">
+          <div class="gear-box">
+            <div class="gear-label" id="hud-trans-mode">AUTO</div>
+            <div id="hud-gear" class="gear-val">N</div>
+          </div>
+          <div class="speed-box">
+            <div id="hud-speed" class="speed-val">0</div>
+            <div class="speed-unit">KM/H</div>
+          </div>
+          <div class="pedal-bars">
+            <div class="pedal-col">
+              <div class="pedal-track"><div id="hud-throttle-bar" class="pedal-fill throttle"></div></div>
+              <span>G</span>
+            </div>
+            <div class="pedal-col">
+              <div class="pedal-track"><div id="hud-brake-bar" class="pedal-fill brake"></div></div>
+              <span>B</span>
+            </div>
+          </div>
+        </div>
+        <div class="rpm-readout"><span id="hud-rpm">1200</span> RPM</div>
+      </div>
+    </div>
+
+    <!-- Countdown Lights -->
+    <div id="countdown-box" class="countdown-box hidden">
+      <div class="start-lights" id="start-lights">
+        <div class="light-pod"></div>
+        <div class="light-pod"></div>
+        <div class="light-pod"></div>
+        <div class="light-pod"></div>
+        <div class="light-pod"></div>
+      </div>
+      <div id="countdown-text" class="countdown-text">READY</div>
+    </div>
+
+    <!-- Touch controls for mobile / tablet -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button data-key="left" class="touch-btn">◀</button>
+        <button data-key="right" class="touch-btn">▶</button>
+      </div>
+      <div class="touch-right">
+        <button data-key="boost" class="touch-btn boost">⚡</button>
+        <button data-key="brake" class="touch-btn brake">REM</button>
+        <button data-key="gas" class="touch-btn gas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pause-overlay" class="overlay modal-backdrop">
+    <div class="modal-card">
+      <div class="brand-tag">PAUSED</div>
+      <h2>BALAPAN DIJEDA</h2>
+      <div class="modal-actions">
+        <button id="btn-resume" class="start-btn">LANJUTKAN</button>
+        <button id="btn-restart-pause" class="secondary-btn">ULANGI BALAPAN</button>
+        <button id="btn-to-garage-pause" class="secondary-btn">KEMBALI KE GARASI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finish Results Modal -->
+  <div id="finish-overlay" class="overlay modal-backdrop">
+    <div class="modal-card finish-card">
+      <div class="brand-tag">CHECKERED FLAG</div>
+      <h2 id="finish-headline">FINISH P1 — JUARA!</h2>
+      <div class="finish-summary">
+        <div><span>TOTAL WAKTU</span><strong id="res-total-time">00:00.000</strong></div>
+        <div><span>BEST LAP</span><strong id="res-best-lap">00:00.000</strong></div>
+        <div><span>TOP SPEED</span><strong id="res-top-speed">0 km/h</strong></div>
+      </div>
+      <div id="finish-table" class="finish-table"></div>
+      <div class="modal-actions row">
+        <button id="btn-race-again" class="start-btn">BALAP LAGI</button>
+        <button id="btn-to-garage-finish" class="secondary-btn">PILIH MOBIL / SIRKUIT</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

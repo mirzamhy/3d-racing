@@ -1,0 +1,103 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/** Pemuat bersama. Model kota digabung menjadi satu geometri berwarna per titik: satu panggilan gambar per kelas bahan. */
+
+const TEKSTUR = ['aspal', 'rumput', 'tanah', 'beton'];
+const gltf = new GLTFLoader();
+/** Server bawaan Python menolak sebagian koneksi bila diminta serentak: paling banyak 3 berkas sekaligus, gagal dicoba lagi. */
+let jalan = 0; const antre = [];
+export async function ambil(pemuat, url) {
+  if (jalan >= 3) await new Promise((r) => antre.push(r)); else jalan++;
+  try {
+    for (let i = 0; ; i++) try { return await pemuat.loadAsync(url); } catch (e) { if (i >= 4) throw e; await new Promise((r) => setTimeout(r, 200 * 2 ** i)); }
+  } finally { const n = antre.shift(); if (n) n(); else jalan--; }
+}
+export const loader = { loadAsync: (url) => ambil(gltf, url) };
+
+export async function muatTekstur(renderer) {
+  const L = new THREE.TextureLoader(), T = {}, an = Math.min(12, renderer.capabilities.getMaxAnisotropy());
+  await Promise.all(TEKSTUR.flatMap((n) => ['d', 'n'].map(async (k) => {
+    const t = await ambil(L, `./assets/tekstur/${n}_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; t.userData.awet = true;
+    if (k === 'd') t.colorSpace = THREE.SRGBColorSpace; T[`${n}_${k}`] = t;
+  })));
+  T.beton_ulang = T.beton_d.clone(); T.beton_ulang.repeat.set(1, 1); T.beton_ulang.userData.awet = true;
+  return T;
+}
+
+const bahanBersama = {};
+/** Bahan dengan kekasaran, logam, dan cahaya per titik (atribut aSifat). */
+export function bahanSifat(kunci, opsi = {}) {
+  if (bahanBersama[kunci]) return bahanBersama[kunci];
+  const { nyala = { value: 0 }, jendela = false, ...o } = opsi;
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, ...o }); m.userData.awet = true; m.userData.nyala = nyala;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uNyala = nyala;
+    sh.vertexShader = 'attribute vec3 aSifat; varying vec3 vSifat; varying vec3 vPd;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSifat = aSifat; vPd = position;\n #ifdef USE_INSTANCING\n vPd += instanceMatrix[3].xyz;\n #endif');
+    sh.fragmentShader = 'varying vec3 vSifat; varying vec3 vPd; uniform float uNyala;\n' + sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vSifat.x;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vSifat.y;')
+      .replace('#include <emissivemap_fragment>', jendela
+        ? `vec3 sel = floor(vPd / vec3(2.9, 3.3, 2.9)); float acak = fract(sin(dot(sel, vec3(12.98, 78.23, 37.7))) * 43758.5);
+           totalEmissiveRadiance += (vSifat.z * 0.6 + step(0.66, acak) * (0.35 + 0.65 * fract(acak * 7.3))) * uNyala * mix(vec3(1.0, 0.72, 0.42), vec3(0.8, 0.9, 1.0), step(0.93, acak));`
+        : 'totalEmissiveRadiance += diffuseColor.rgb * vSifat.z * uNyala;');
+  };
+  m.customProgramCacheKey = () => 'sifat' + (jendela ? 'J' : '');
+  return (bahanBersama[kunci] = m);
+}
+
+const kaca = (n) => /Kaca|Lensa/.test(n) && !/Lampu/.test(n);
+
+/** Menggabung satu pohon model. pilih(namaNode) = false untuk bagian yang tidak ikut (roda). */
+export function rampingkan(akar, { warna = (c) => c, lewati = () => false, acuan = akar, lampuNilai = (n) => (/Lampu|LED|Suar/.test(n) ? 1 : 0), kacaUji = kaca } = {}) {
+  acuan.updateMatrixWorld(true); const balik = acuan.matrixWorld.clone().invert(), wadah = { opak: [], kaca: [] };
+  const jalan = (o) => {
+    if (o !== akar && lewati(o)) return;
+    if (o.isMesh) {
+      for (const m of [o.material].flat()) {
+        const g = new THREE.BufferGeometry(), s = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+        g.setAttribute('position', s.attributes.position.clone()); g.setAttribute('normal', s.attributes.normal.clone());
+        const M = balik.clone().multiply(o.matrixWorld); g.applyMatrix4(M);
+        if (M.determinant() < 0) { const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) { [p[i + k], p[i + 3 + k]] = [p[i + 3 + k], p[i + k]]; [n[i + k], n[i + 3 + k]] = [n[i + 3 + k], n[i + k]]; } }
+        const n = g.attributes.position.count, C = new Float32Array(n * 3), S = new Float32Array(n * 3), c = warna(m.color.clone(), m.name);
+        const lampu = lampuNilai(m.name);
+        for (let i = 0; i < n; i++) { C.set([c.r, c.g, c.b], i * 3); S.set([Math.max(0.06, m.roughness ?? 0.8), m.metalness ?? 0, lampu], i * 3); }
+        g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aSifat', new THREE.BufferAttribute(S, 3));
+        wadah[kacaUji(m.name) ? 'kaca' : 'opak'].push(g);
+      }
+    }
+    o.children.forEach(jalan);
+  };
+  jalan(akar);
+  const jadi = {}; for (const k of ['opak', 'kaca']) if (wadah[k].length) { jadi[k] = mergeGeometries(wadah[k]); jadi[k].userData.awet = true; }
+  return jadi;
+}
+
+/** Versi ringan untuk jarak jauh: titik yang jatuh di sel kisi yang sama dilebur, segitiga yang menciut dibuang. */
+export function sederhanakan(g, sel) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, S = g.attributes.aSifat.array, n = P.length / 3, peta = new Map(), id = new Uint32Array(n), jml = [], p = [], nn = [], c = [], s = [];
+  for (let i = 0; i < n; i++) {
+    const a = i * 3, k = `${Math.round(P[a] / sel)},${Math.round(P[a + 1] / sel)},${Math.round(P[a + 2] / sel)},${Math.round(N[a] * 1.2)},${Math.round(N[a + 1] * 1.2)},${Math.round(N[a + 2] * 1.2)}`; let j = peta.get(k);
+    if (j === undefined) { j = jml.length; peta.set(k, j); jml.push(0); p.push(0, 0, 0); nn.push(0, 0, 0); c.push(C[a], C[a + 1], C[a + 2]); s.push(S[a], S[a + 1], S[a + 2]); }
+    jml[j]++; for (let q = 0; q < 3; q++) { p[j * 3 + q] += P[a + q]; nn[j * 3 + q] += N[a + q]; } id[i] = j;
+  }
+  for (let j = 0; j < jml.length; j++) { const l = Math.hypot(nn[j * 3], nn[j * 3 + 1], nn[j * 3 + 2]) || 1; for (let q = 0; q < 3; q++) { p[j * 3 + q] /= jml[j]; nn[j * 3 + q] /= l; } }
+  const I = [], ada = new Set(); for (let i = 0; i < n; i += 3) { const a = id[i], b = id[i + 1], d = id[i + 2]; if (a === b || b === d || a === d) continue; const k = [a, b, d].sort((x, y) => x - y).join(); if (ada.has(k)) continue; ada.add(k); I.push(a, b, d); }
+  const o = new THREE.BufferGeometry(), at = (k, v) => o.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); at('position', p); at('normal', nn); at('color', c); at('aSifat', s); o.setIndex(I); o.userData.awet = true; return o;
+}
+
+const DUNIA = ['pisang_semi', 'gubuk_semi', 'rumah_kampung_semi', 'rumah_joglo_semi', 'rumah_tipe36_semi', 'masjid_sederhana', 'spbu_semi', 'gudang_semi', 'minimarket_semi', 'ruko_semi', 'menara_kaca_sederhana', 'menara_setback_sederhana', 'gedung_kantor_sederhana', 'apartemen_sederhana', 'hotel_sederhana', 'papan_iklan_semi', 'tiang_listrik_semi'];
+
+// Warna model dibuat untuk maket cerah; di luar ruang ia dikusamkan sedikit agar sejalan dengan tanah dan daun.
+const luar = (c, nama) => {
+  const h = {}; c.getHSL(h);
+  const daun = /Daun|Pisang|Rumput|Palem/.test(nama), atap = /Genteng|Bubungan/.test(nama);
+  c.setHSL(h.h, h.s * (daun ? 0.72 : atap ? 0.70 : 0.78), h.l * (daun ? 0.50 : atap ? 0.62 : h.l > 0.75 ? 0.80 : 0.86)); return c;
+};
+
+export async function muatDunia() {
+  const H = {};
+  await Promise.all(DUNIA.map(async (n) => { const g = await loader.loadAsync(`./assets/dunia/${n}.glb`); H[n.replace(/_(semi|sederhana)$/, '')] = rampingkan(g.scene, { warna: luar }); }));
+  return H;
+}

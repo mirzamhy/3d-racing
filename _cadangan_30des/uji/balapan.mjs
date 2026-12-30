@@ -1,0 +1,13 @@
+// Balapan penuh tanpa gambar: node uji/balapan.mjs <rute> [tingkat pemain otomatis] ; mencatat waktu putaran, tabrakan, macet, NaN
+import { buka } from './peramban.mjs';
+const [daftar = 'waru_dupak', tingkat = 'pro', lap = '3'] = process.argv.slice(2), b = await buka('http://127.0.0.1:8096/?kualitas=rendah');
+try {
+  await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
+  for (const rute of daftar.split(',')) {
+    const r = await b.js(`__apex.manual(false); if(__apex.s.mode!=='menu') await __apex.masukMenu(); if(__apex.s.config.trackId!=='${rute}') await __apex.ubah('trackId','${rute}'); __apex.s.config.laps=${lap}; __apex.s.config.difficulty='${tingkat}'; __apex.otomatis('${tingkat}'); await __apex.mulaiBalapan(); __apex.manual(true); __apex.lewati();
+      const C=__apex.s.racers.map(r=>({id:r.state.spec.shortName,dinding:0,mobil:0,maks:0,latMaks:0,bahu:0,drift:0,laps:[],minV:999})), t0=performance.now(); let n=0; const L=C.map(()=>1), pw=C.map(()=>0), pm=C.map(()=>0);
+      for(;n<60*60*6;n++){ __apex.simulasi(1); let semua=true; __apex.s.racers.forEach((r,i)=>{ const s=r.state,c=C[i]; if(!s.finished)semua=false; if(!Number.isFinite(s.pos.x+s.speed+s.yaw)) throw new Error('NaN '+c.id+' @'+n); if(s.wallHitIntensity>.15&&pw[i]<=.15)c.dinding++; pw[i]=s.wallHitIntensity; if(s.carHitIntensity>.15&&pm[i]<=.15)c.mobil++; pm[i]=s.carHitIntensity; c.maks=Math.max(c.maks,s.speed*3.6); c.latMaks=Math.max(c.latMaks,Math.abs(s.latG)); if(s.surface!=='ASPAL')c.bahu++; if(s.slipR>1.12&&s.speed>10)c.drift++; if(n>600&&!s.finished)c.minV=Math.min(c.minV,s.speed*3.6); if(s.lap!==L[i]||(s.finished&&!c.f)){L[i]=s.lap; c.f=s.finished; c.laps.push(+s.lastLapTime.toFixed(1));} }); if(semua)break; } for(let i=0;i<60*22;i++) __apex.simulasi(1); C.forEach((c,i)=>{ const s=__apex.s.racers[i].state; c.akhir=Math.round(__apex.s.track.length-s.trackS)+' m sisa, '+Math.round(s.speed*3.6)+' km/j'; });
+      return {n,ms:Math.round(performance.now()-t0),C:C.map(c=>[c.id,'waktu '+c.laps.join('/'),'dinding '+c.dinding,'mobil '+c.mobil,'maks '+Math.round(c.maks),'g '+c.latMaks.toFixed(2),'bahu '+(c.bahu/60).toFixed(1)+'s','selip '+(c.drift/60).toFixed(1)+'s','minV '+Math.round(c.minV),'berhenti '+c.akhir].join('  '))};`);
+    console.log(`== ${rute} ${tingkat}: ${(r.n / 60).toFixed(0)} s balapan, dihitung ${r.ms} ms\n` + r.C.join('\n'));
+  }
+} catch (e) { console.log('GALAT', e.message.slice(0, 900)); } const g = b.galat.filter((x) => !/X3595/.test(x)); if (g.length) console.log(g.join('\n').slice(0, 1200)); await b.tutup(); process.exit(0);
