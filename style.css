@@ -1,0 +1,65 @@
+/* Satu huruf (Bahnschrift, sama dengan rambu di jalan), satu warna aksen, panel gelap datar. */
+:root { --aksen: #f5b51c; --panel: rgba(13, 15, 17, .74); --garis: rgba(255, 255, 255, .14); --redup: rgba(255, 255, 255, .68); --huruf: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #0b0d0f; color: #fff; font: 400 14px/1.45 var(--huruf); user-select: none; }
+#game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.layar { position: fixed; inset: 0; display: none; pointer-events: none; }
+.layar.tampil { display: block; }
+.layar button, .kolom { pointer-events: auto; }
+button { font: 500 14px var(--huruf); color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid var(--garis); border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+button:hover { background: rgba(255, 255, 255, .17); }
+button:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--aksen); border-color: var(--aksen); color: #15120a; }
+button.utama { background: var(--aksen); border-color: var(--aksen); color: #15120a; font-weight: 700; font-size: 17px; padding: 12px; width: 100%; }
+button.utama:hover { background: #ffc638; }
+h1 { font: 700 30px/1 var(--huruf); letter-spacing: -.01em; } h1 span { color: var(--aksen); }
+h2 { font: 500 13px var(--huruf); color: var(--redup); margin: 18px 0 6px; } h3 { font: 700 26px/1.1 var(--huruf); }
+dt, .ket, .merek { color: var(--redup); } dd { font-variant-numeric: tabular-nums; }
+kbd { font: 600 12px var(--huruf); border: 1px solid var(--garis); border-radius: 3px; padding: 1px 6px; margin: 0 2px 0 8px; background: rgba(0, 0, 0, .35); } kbd + kbd { margin-left: 0; }
+
+.kolom { position: absolute; top: 24px; background: rgba(10, 12, 16, .68); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, .10); border-radius: 10px; padding: 20px; width: 292px; max-height: calc(100% - 84px); overflow-y: auto; scrollbar-width: thin; }
+.kiri { left: 24px; } .kanan { right: 24px; width: 356px; }
+.daftar { display: grid; gap: 4px; } .daftar button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 11px; background: transparent; border-color: transparent; }
+.daftar button:hover { background: rgba(255, 255, 255, .1); } .daftar button[aria-pressed="true"] { background: rgba(255, 255, 255, .14); border-color: var(--aksen); color: #fff; }
+.daftar i { width: 5px; height: 20px; border-radius: 1px; } .daftar b { font-weight: 600; flex: 1; } .daftar small { color: var(--redup); font-size: 13px; }
+.kiri .ket { margin-top: 12px; font-size: 13px; } .kiri .ket b { color: #fff; } #spec-desc { margin: 8px 0 14px; }
+.angka { display: flex; gap: 18px; } .angka dt { font-size: 12.5px; } .angka dd { font-size: 17px; font-weight: 600; }
+.stat { display: grid; grid-template-columns: 92px 1fr; gap: 7px 10px; align-items: center; margin: 16px 0; font-size: 13px; color: var(--redup); }
+.stat div, .batang div, .muat { height: 5px; background: rgba(255, 255, 255, .16); overflow: hidden; border-radius: 1px; } .stat i, .batang i, .muat i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); } .stat i { transition: transform .35s ease-out; }
+.opsi { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: 13px; color: var(--redup); padding: 14px 0 16px; border-top: 1px solid var(--garis); }
+.opsi div { display: flex; gap: 3px; } .opsi button { flex: 1 1 auto; min-width: 0; padding: 6px 3px; font-size: 12.5px; }
+.baris { display: flex; gap: 6px; margin-top: 8px; } .baris button { flex: 1; } .baris .utama { width: auto; }
+.tombol { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; text-shadow: 0 1px 3px #000; }
+
+#hud b, #hud dd, #hud em { font-variant-numeric: tabular-nums; }
+.pojok { position: absolute; top: 18px; } .ka { left: 24px; width: 204px; } .kn-alat { right: 24px; }
+.posisi { display: flex; align-items: baseline; text-shadow: 0 2px 10px rgba(0, 0, 0, .75); } .posisi > span { font: 700 48px/.9 var(--huruf); letter-spacing: -.02em; } .posisi small { font-size: 17px; color: rgba(255, 255, 255, .78); } .posisi div { margin-left: 12px; font-size: 13px; } .posisi em { font-style: normal; color: rgba(255, 255, 255, .72); display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; } .posisi b { font-size: 17px; font-weight: 600; }
+.waktu dd.kombo { color: #ff6a2b; text-shadow: 0 0 14px rgba(255, 92, 34, .65); }
+.klasemen { list-style: none; padding: 0; margin-top: 6px; background: transparent; border-radius: 6px; overflow: hidden; } .klasemen li { display: flex; align-items: center; gap: 7px; padding: 3px 6px; font-size: 12px; color: rgba(255, 255, 255, .82); text-shadow: 0 1px 6px rgba(0, 0, 0, .85); } .klasemen span { width: 10px; color: rgba(255, 255, 255, .6); } .klasemen i { width: 3px; height: 12px; border-radius: 2px; } .klasemen b { font-weight: 500; flex: 1; } .klasemen em { font-style: normal; color: rgba(255, 255, 255, .62); } .klasemen .saya { background: linear-gradient(90deg, rgba(255, 118, 40, .42), transparent); color: #fff; font-weight: 700; } .klasemen .saya :is(span, em) { color: #fff; }
+.tengah-atas { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; }
+.waktu { display: flex; gap: 20px; background: transparent; text-shadow: 0 2px 10px rgba(0, 0, 0, .82); } .waktu div { padding: 2px 6px; text-align: center; min-width: 96px; } .waktu div + div { border-left: 1px solid rgba(255, 255, 255, .18); padding-left: 20px; } .waktu dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: rgba(255, 255, 255, .68); line-height: 1.1; } .waktu dd { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.lampu, .pesan, .salah, .portal { display: none; } .lampu.tampil { display: flex; gap: 9px; background: rgba(8, 9, 10, .84); backdrop-filter: blur(8px); padding: 10px 14px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .12); } .lampu i { width: 28px; height: 28px; border-radius: 50%; background: #25282b; } .lampu .merah { background: #ff3624; box-shadow: 0 0 14px #ff3624; } .lampu .hijau { background: #23e66a; box-shadow: 0 0 14px #23e66a; }
+.pesan.tampil { display: grid; text-align: center; text-shadow: 0 2px 16px rgba(0, 0, 0, .88); } .pesan b { font-size: 32px; line-height: 1.05; color: #ff7a2e; letter-spacing: .02em; } .pesan span { font-size: 14px; color: rgba(255, 255, 255, .92); } .salah.tampil { display: block; background: rgba(216, 50, 31, .9); padding: 7px 18px; border-radius: 99px; font-size: 16px; font-weight: 700; }
+.portal.tampil { display: flex; align-items: center; gap: 12px; background: rgba(10, 22, 42, .82); backdrop-filter: blur(10px); border: 1.5px solid var(--aksen); border-radius: 99px; padding: 7px 12px 7px 18px; box-shadow: 0 6px 24px rgba(0, 0, 0, .55); pointer-events: auto; }
+.portal-info { display: grid; text-align: left; } .portal-info span { font-size: 10.5px; color: #8ee4ff; letter-spacing: .06em; font-weight: 600; } .portal-info b { font-size: 15px; line-height: 1.2; color: #fff; white-space: nowrap; }
+#btn-portal { background: var(--aksen); border-color: var(--aksen); color: #15120a; font-weight: 700; font-size: 12.5px; padding: 5px 12px; border-radius: 99px; white-space: nowrap; } #btn-portal:hover { background: #ffc638; } #btn-portal kbd { margin: 0 5px 0 0; background: rgba(0, 0, 0, .18); border-color: rgba(0, 0, 0, .28); color: #15120a; }
+.alat { display: flex; gap: 6px; } .alat button { font-size: 12px; padding: 5px 10px; background: rgba(10, 12, 16, .38); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, .14); border-radius: 99px; opacity: .78; transition: opacity .15s; } .alat button:hover { opacity: 1; background: rgba(255, 255, 255, .18); }
+.peta-bawah { position: absolute; left: 22px; bottom: 18px; width: 156px; text-align: left; }
+#peta { width: 148px; height: 148px; display: block; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .75)); }
+.peta-bawah p { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .75); text-shadow: 0 1px 6px #000; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Floating Circular Tachometer Dial ala Oversteer & Soundergames (tanpa kotak hitam!) */
+.panel { position: absolute; right: 24px; bottom: 18px; width: 192px; height: 192px; background: transparent; padding: 0; }
+#tacho { width: 192px; height: 192px; display: block; filter: drop-shadow(0 2px 12px rgba(0, 0, 0, .72)); }
+.utama-panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 26px; pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, .88); }
+.laju { text-align: center; } .laju b { font-size: 46px; line-height: .9; font-weight: 700; letter-spacing: -.02em; display: block; } .laju span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .72); display: block; margin-top: 1px; }
+.gigi { display: flex; align-items: center; gap: 6px; margin-top: 10px; } .gigi b { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 6px; border-radius: 4px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .32); font-size: 15px; line-height: 1; font-weight: 700; } .gigi span { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: rgba(255, 255, 255, .64); white-space: nowrap; }
+.batang { position: absolute; right: 198px; bottom: 26px; width: 92px; display: grid; grid-template-columns: 24px 1fr; gap: 5px 6px; align-items: center; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 4px #000; } .batang div { height: 4px; background: rgba(255, 255, 255, .18); border-radius: 99px; } .ers i { background: #ff7a2e; }
+.tag { position: absolute; right: 6px; bottom: calc(100% + 4px); display: flex; gap: 5px; } .tag span { opacity: 0; font-size: 11px; font-weight: 700; background: #ff6a2b; color: #fff; padding: 2px 8px; border-radius: 99px; box-shadow: 0 0 12px rgba(255, 106, 43, .55); } .tag .nyala { opacity: 1; }
+.tirai { background: rgba(8, 10, 12, .55); } .tirai.tampil { display: grid; place-items: center; } .kartu { background: rgba(13, 15, 17, .93); border-radius: 6px; padding: 26px; width: 320px; display: grid; gap: 8px; } .kartu h3 { margin-bottom: 8px; } .kartu.lebar { width: 460px; } .kartu .angka { justify-content: space-between; } .besar { background: none; margin: 8px 0; } .besar li { font-size: 15px; padding: 8px 10px; }
+#loading { background: #0b0d0f; } #loading.tampil { display: grid; place-content: center; gap: 14px; justify-items: start; } #loading h1 { font-size: 46px; } .muat { width: min(420px, 80vw); } .muat i { background: var(--aksen); transition: transform .3s; } #loading p { color: var(--redup); min-height: 20px; }
+.sentuh { display: none; } .sentuh.tampil { position: absolute; inset: auto 16px 20px; display: flex; justify-content: space-between; z-index: 2; } .sentuh button { min-width: 72px; height: 72px; font-size: 20px; margin: 0 4px; background: rgba(13, 15, 17, .55); touch-action: none; } .sentuh.tampil ~ .panel, #hud:has(.sentuh.tampil) .panel { bottom: 112px; }
+@media (max-width: 1080px) { .kolom { padding: 14px; } .kiri { width: 240px; left: 12px; } .kanan { width: 324px; right: 12px; } .opsi { grid-template-columns: 82px minmax(0, 1fr); column-gap: 8px; } .opsi button { font-size: 12px; padding: 6px 1px; } .tombol { display: none; } .waktu div { min-width: 92px; padding: 6px 10px; } }
+@media (max-width: 720px) { .kolom { position: static; width: auto; max-height: none; margin: 8px; } #menu.tampil { overflow-y: auto; pointer-events: auto; padding-top: 38vh; } .klasemen, .waktu div:not(:first-child), .batang { display: none; } #finish .klasemen { display: block; } .kartu.lebar { width: 94vw; } .peta-bawah { width: 104px; left: 10px; bottom: 10px; } #peta { width: 104px; height: 104px; } .panel, #tacho { width: 148px; height: 148px; } .laju b { font-size: 34px; } }
+@media (max-height: 760px) and (min-width: 721px) { .kolom { top: 12px; padding: 13px 16px; max-height: calc(100% - 56px); } h2 { margin: 11px 0 4px; } .daftar button { padding: 6px 10px; } #spec-desc { margin: 5px 0 9px; } .stat { margin: 10px 0; gap: 5px 10px; } .opsi { padding: 9px 0 10px; } .tombol { bottom: 12px; } }
+
+.sumber { margin: 8px 0 0; font-size: 11.5px; opacity: .72; }
