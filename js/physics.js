@@ -11,6 +11,7 @@ import * as THREE from 'three';
 const G = 9.81, H = 1 / 240;
 const V_REDLINE = [0, 26, 36, 46.5, 57.5, 69.5, 84]; // laju (m/s) pada garis merah tiap gigi
 const PUNCAK_F = 0.118, PUNCAK_R = 0.108, PUNCAK_K = 0.095;
+const GRIP_BELAKANG = 1.20, GRIP_REM_TANGAN = 1.045, PEKA_BEBAN = 0.4; // cadangan grip poros belakang: depan habis lebih dulu, jadi lepas gas saat menikung tidak memutar mobil
 
 // Kurva torsi ternormalkan terhadap putaran (0..1 dari garis merah) dan sifat khas tiap mobil
 const WATAK = {
@@ -91,7 +92,9 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
 
   // --- Setir murni: tanpa auto-steer, lurus ya lurus mengikuti fisika ban & kemiringan ---
   const minta = clamp(inp.steer || 0, -1, 1), v2 = Math.max(au, 4.5), ayM = mu * (G + tekan / f.m) * 0.96;
-  const kunci = Math.min(0.46, f.Lw * ayM / (v2 * v2) + PUNCAK_F * 0.62);
+  // Saat mengerem beban pindah ke depan dan belakang ringan: sudut roda penuh ikut mengecil supaya depan tidak menyeret ekor berputar
+  const seimbang = st.handbrake || st.bebas > 0 ? 1 : Math.min(1, GRIP_BELAKANG * FzR * f.b / (FzF * f.a));
+  const kunci = Math.min(0.46, (f.Lw * ayM / (v2 * v2) + PUNCAK_F * 0.62) * seimbang);
   const cepat = Math.sign(minta) !== Math.sign(st.steerInput) || Math.abs(minta) < Math.abs(st.steerInput) ? 7.2 : 3.5 - Math.min(1.4, au / 58);
   st.steerInput += clamp(minta - st.steerInput, -cepat * dt, cepat * dt);
   let delta = Math.sign(st.steerInput) * Math.pow(Math.abs(st.steerInput), 1.25) * kunci;
@@ -101,6 +104,7 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
   const d = st.wheelSteerRad, cd = Math.cos(d), sd = Math.sin(d);
 
   // --- Mesin dan kopling ---
+  const tikung = Math.min(1, Math.abs(aR) / PUNCAK_R); // 0 lurus, 1 ban belakang di puncak slip samping
   const rasio = st.gear > 0 ? f.gigi[st.gear] : -f.gigi[1], we = Math.abs(st.wR * rasio), wl = f.w.langsam * Math.PI / 30, wLaunch = f.wr * 0.62;
   let wm = we, terkunci = !st.handbrake, gas = st.shiftCutTimer > 0 || st.handbrake ? 0 : st.throttle; // rem tangan memutus kopling
   if (st.handbrake) wm = f.wr * (0.35 + 0.45 * st.throttle);
@@ -109,11 +113,11 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
   const x = wm / f.wr; st.onLimiter = x > 0.995 && gas > 0.2; if (st.onLimiter) gas = 0;
   if (st.gear < 0) gas = st.brake > 0 ? 0 : gas;
   let T = f.torsiMaks * interp(f.w.torsi, x) * gas * (st.boost ? 1.16 : 1);
-  const seret = st.shiftCutTimer > 0 ? 0 : (1 - gas) * f.torsiMaks * (0.05 + 0.17 * x) * (terkunci ? 1 : 0); // rem mesin
+  const seret = st.shiftCutTimer > 0 ? 0 : (1 - gas) * f.torsiMaks * (0.05 + 0.17 * x) * (1 - 0.8 * tikung) * (terkunci ? 1 : 0); // rem mesin
   st.rpm += (wm * 30 / Math.PI - st.rpm) * Math.min(1, dt * (terkunci ? 60 : 9)); st.bebanMesin = gas;
 
   // --- Rem ---
-  let rem = st.brake * f.rem * (1 + tekan / (f.m * G) * 0.7), remF = rem * 0.63 * f.R, remR = rem * 0.37 * f.R;
+  let rem = st.brake * f.rem * (1 + tekan / (f.m * G) * 0.7), remF = rem * 0.63 * f.R, remR = rem * 0.37 * f.R * (1 - 0.7 * tikung); // rem belakang mengendur saat menikung
   if (st.handbrake) remR += 5200 * f.R * 0.9;
   const vF = (u * cd - (v - f.a * r) * sd), vFl = (v - f.a * r) * cd + u * sd, vR = u, vRl = v + f.b * r; // kecepatan titik kontak dalam sumbu roda
   const nF = Math.max(Math.abs(vF), 3.2), nR = Math.max(Math.abs(vR), 3.2);
@@ -121,16 +125,18 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
   st.abs = 0; st.tc = 0;
   if (au > 4) {
     if (kF < -PUNCAK_K * 0.9) { const c = clamp((-kF / PUNCAK_K - 0.9) * 1.6, 0, 0.96); remF *= 1 - c; st.abs = c; }
-    const amb = 0.8 - 0.45 * Math.min(1, Math.abs(aR) / PUNCAK_R); // sambil menikung, ABS menyisakan cengkeraman samping di belakang
+    const amb = 0.8 - 0.7 * tikung; // sambil menikung, ABS menyisakan cengkeraman samping di belakang
     if (!st.handbrake && kR < -PUNCAK_K * amb) { const c = clamp((-kR / PUNCAK_K - amb) * 1.8, 0, 0.96); remR *= 1 - c; st.abs = Math.max(st.abs, c); }
   }
-  const batasTC = 1.62 - 0.5 * bantuan;
+  const batasTC = 1.62 - 0.5 * bantuan - 0.9 * tikung; // sambil menikung, TC menyisakan cengkeraman samping
   if (kR > PUNCAK_K * batasTC) { const c = clamp((kR / PUNCAK_K - batasTC) * 1.1, 0, 0.93); T *= 1 - c; st.tc = c; }
 
   // --- Ban ---
+  // Poros yang terbebani lebih punya koefisien gesek lebih kecil, yang ringan lebih besar
+  const peka = (Fz, F0) => Math.pow(Fz / F0, -PEKA_BEBAN), pF = peka(FzF, Ft * f.b / f.Lw), pR = st.handbrake || st.bebas > 0 ? 1 : peka(FzR, Ft * f.a / f.Lw);
   const gaya = (k, vl, n, Fz, pa) => { const kk = k / PUNCAK_K, aa = (vl / n) / pa, rho = Math.hypot(kk, aa) + 1e-6, F = mu * kepekaan * Fz * kurva(rho) / rho; return [F * kk, -F * aa, rho]; };
   // Percepatan memindahkan jatah grip: poros belakang yang menarik gas penuh lebih mudah lepas
-  const [FxF, FyF, rF] = gaya(kF, vFl, nF, FzF, PUNCAK_F), [FxR, FyR, rR] = gaya(kR, vRl, nR, FzR * 1.045, PUNCAK_R);
+  const [FxF, FyF, rF] = gaya(kF, vFl, nF, FzF * pF, PUNCAK_F), [FxR, FyR, rR] = gaya(kR, vRl, nR, FzR * pR * (st.handbrake ? GRIP_REM_TANGAN : GRIP_BELAKANG), PUNCAK_R);
   st.slipF = rF; st.slipR = rR;
   // Putaran roda diselesaikan implisit supaya stabil saat roda hampir berhenti
   const putar = (w, M, rem2, Fx, n, Fz, I) => { const K = mu * Fz * 2.82 / PUNCAK_K * f.R * f.R / n, q = w + dt * (M - Fx * f.R) / I / (1 + dt * K / I), b = rem2 * dt / I / (1 + dt * K / I); return Math.abs(q) <= b ? 0 : q - Math.sign(q) * b; };
