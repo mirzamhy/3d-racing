@@ -69,14 +69,35 @@ const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 const ruteAktif = (trackId = config.trackId) => (trackId === 'tur_surabaya' ? ETAPE_TUR[0] : trackId);
 const waktuEtape = (awal, idx) => URUT_WAKTU[(URUT_WAKTU.indexOf(awal) + idx) % URUT_WAKTU.length];
 
+/**
+ * Menyiapkan semua shader tanpa membekukan layar. Tiga hal yang harus tetap begitu:
+ * - dikompilasi dengan target gambar terpasang; tanpa itu three.js membuat varian sRGB yang tidak pernah dipakai;
+ * - dipanggil sesudah mobil dan lampu depan masuk adegan, karena jumlah lampu ikut menentukan varian;
+ * - program ditahan (usedTimes) supaya tidak dibuang saat dunia lama dihapus, jadi suasana yang pernah dibuka tidak dikompilasi ulang.
+ */
+let tundaGambar = false; const programTertahan = new Set();
+async function siapkanShader() {
+  tundaGambar = true; const muat = $('loading'), sudahTampil = muat.classList.contains('tampil'), t0 = performance.now(); let tampil = false;
+  try {
+    const lama = renderer.getRenderTarget(); renderer.setRenderTarget(pasca.rt); renderer.compile(scene, camera); renderer.setRenderTarget(lama);
+    const semua = renderer.info.programs.slice();
+    for (;;) {
+      const siap = semua.filter((p) => p.isReady()).length, lewat = performance.now() - t0; if (siap === semua.length || lewat > 90000) break;
+      if (!sudahTampil && !tampil && lewat > 220) { tampil = true; muat.classList.add('tampil'); }
+      if (tampil) hud.muat(siap / semua.length * 0.99, 'Menyiapkan cahaya dan bayangan'); await tidur(40);
+    }
+  } finally { if (tampil) hud.muat(1, ''); tundaGambar = false; lalu = performance.now(); }
+}
+function tahanProgram() { for (const p of renderer.info.programs) if (!programTertahan.has(p)) { programTertahan.add(p); p.usedTimes++; } }
+
 async function bangunDuniaBalap(paksaId = null, paksaWaktu = null, susun = true) {
   const idNyata = paksaId || ruteAktif(), wkt = paksaWaktu || config.timeId;
   const kunci = `${idNyata}|${wkt}`; if (kunci === dunia) return; sibuk = true; gelapTuju = 1; if (track) await tidur(260);
   for (const x of [lalin, vfx]) x?.dispose(); for (const r of racers) r.mobil.dispose(); racers = []; lampuDepan.removeFromParent(); lampuDepan.target.removeFromParent(); track?.dispose(); track = null;
   await tidur(20); track = await buildTrack(renderer, scene, idNyata, wkt, aset); pasca.setSuasana(track.time, track.basah); cubeSiap = false;
   lalin = new TollTrafficManager(scene, track, (TINGKAT[config.kualitas] || TINGKAT.sedang).padat); vfx = new RacingVFX(scene, track); dunia = kunci;
-  if (susun) susunGrid(CAR_CATALOG.map((c) => c.id), config.carId);
-  renderer.compile(scene, camera); sibuk = false; gelapTuju = 0;
+  if (susun) { susunGrid(CAR_CATALOG.map((c) => c.id), config.carId); await siapkanShader(); }
+  sibuk = false; gelapTuju = 0;
 }
 
 const lampuDepan = new THREE.SpotLight(0xfff1dc, 0, 150, 0.52, 0.75, 1.15); lampuDepan.position.set(0, 0.72, -1.9); lampuDepan.target.position.set(0, -0.26, -30);
@@ -208,7 +229,7 @@ async function pindahKeMapTersambung(kn) {
   sesi.jedaPindah = 4.5;
   lalin.dispose(); lalin = new TollTrafficManager(scene, track, (TINGKAT[config.kualitas] || TINGKAT.sedang).padat);
   const sTiba = track.tutup ? track.wrapS(kn.keS + 42) : Math.min(track.akhir - 300, Math.max(track.mulai + 60, kn.keS + 42));
-  taruhLajuEtape(urutId, rel, vMasuk, sTiba);
+  taruhLajuEtape(urutId, rel, vMasuk, sTiba); await siapkanShader();
   audio.setProfile(pemain.state.spec.soundProfile);
   track.setGantryLights(5, true);
   hud.gantiEtape(track, sesi);
@@ -244,7 +265,7 @@ async function lanjutKoridorBerikutnya() {
   track.aturFinis(sesi.mode === 'bebas' ? 0 : 1);
   sesi.mulaiSekarang = track.mulai;
   lalin.dispose(); lalin = new TollTrafficManager(scene, track, (TINGKAT[config.kualitas] || TINGKAT.sedang).padat);
-  taruhLajuEtape(urutId, rel, vMasuk);
+  taruhLajuEtape(urutId, rel, vMasuk); await siapkanShader();
   audio.setProfile(pemain.state.spec.soundProfile);
   track.setGantryLights(5, true);
   hud.gantiEtape(track, sesi);
@@ -423,10 +444,11 @@ function gambar(dt) {
     cubeSiap = true;
     const oldTarget = renderer.getRenderTarget(), oldShadow = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
-    pemain.mobil.root.visible = false;
+    // Lampu depan menempel di sasis dan harus tetap menyala: bila jumlah lampu berubah, semua shader dikompilasi sekali lagi.
+    const sembunyi = [...pemain.mobil.root.children, ...pemain.mobil.sasis.children].filter((o) => o.visible && o !== pemain.mobil.sasis && o !== lampuDepan && o !== lampuDepan.target); for (const o of sembunyi) o.visible = false;
     cubeCam.position.set(pemain.pos.x, pemain.pos.y + 0.95, pemain.pos.z);
     cubeCam.update(renderer, scene);
-    pemain.mobil.root.visible = true;
+    for (const o of sembunyi) o.visible = true;
     renderer.shadowMap.autoUpdate = oldShadow;
     renderer.setRenderTarget(oldTarget);
   }
@@ -439,6 +461,7 @@ function gambar(dt) {
   pasca.fokus = mode === 'menu' ? camera.position.distanceTo(pemain.pos) : 18;
   gelap += Math.sign(gelapTuju - gelap) * Math.min(Math.abs(gelapTuju - gelap), dt * 4.5); pasca.mAkhir.uniforms.uGelapkan.value = gelap;
   renderer.info.reset(); pasca.render(scene, camera, jeda ? 1 / 60 : dt);
+  if (renderer.info.programs.length !== programTertahan.size) tahanProgram();
 }
 
 function suara() {
@@ -457,7 +480,7 @@ function satuFrame(dt) {
   gambar(dt); if (!jeda && !(mode === 'balap' && selesai && hud.akhirTampil)) suara();
 }
 let lalu = performance.now(), manualFrame = false;
-function putaran(t) { requestAnimationFrame(putaran); if (manualFrame) return; const nyata = (t - lalu) / 1000; lalu = t; aturSkala(nyata); satuFrame(Math.min(0.04, Math.max(0.001, nyata))); }
+function putaran(t) { requestAnimationFrame(putaran); if (manualFrame || tundaGambar) return; const nyata = (t - lalu) / 1000; lalu = t; aturSkala(nyata); satuFrame(Math.min(0.04, Math.max(0.001, nyata))); }
 
 /* ---------- Tombol ---------- */
 function gantiKamera() { config.kamera = (config.kamera + 1) % KAM.length; simpan(); pasca.potongKamera(); hud.kamera(KAM[config.kamera]); }

@@ -113,9 +113,8 @@ function bahanAspal(time, basah, aset) {
 }
 
 /** Bahan dengan tekstur yang dihitung dari uv meter (keliling, s). */
-let _meterId = 0;
 function bahanMeter(aset, nama, opsi) {
-  const key = 'meter_' + (++_meterId);
+  const key = 'meter_' + opsi.ubin.toFixed(2) + (opsi.glsl || ''); // isi shader, bukan nomor urut: bahan yang sama memakai program yang sama
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, ...opsi.bahan });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.tD = { value: aset.tekstur[nama + '_d'] };

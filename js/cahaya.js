@@ -115,6 +115,7 @@ export function pasangCahayaBersama() {
       vec3 giLangit = uLangit[1] * 0.14 + uLangit[2] * 0.08;
       reflectedLight.indirectDiffuse += material.diffuseColor * mix(giTanah, giLangit, hGI) * 0.28 * uLangit[7].y;
     }
+    #if NUM_DIR_LIGHTS < 2 // lampu jalan hanya menyala malam (satu lampu arah); siang dan senja tidak perlu mengompilasinya
     if (uLampu[0].w > 0.0) {
       for (int iL = 0; iL < ${N_LAMPU}; iL++) {
         vec3 lp = (viewMatrix * vec4(uLampu[iL].xyz, 1.0)).xyz - geometryPosition;
@@ -125,6 +126,7 @@ export function pasangCahayaBersama() {
         RE_Direct(il, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
       }
     }
+    #endif
     #endif`;
   for (const k of ['basic', 'lambert', 'phong', 'standard', 'physical', 'toon', 'sprite', 'points']) {
     const S = THREE.ShaderLib[k];
@@ -184,7 +186,7 @@ export function panggangLangit(renderer, t) {
         gl_FragColor = vec4(c, 1.0);
       }`;
   const fsSenja = /* glsl */ `
-      varying vec2 vUv; uniform float uAwan, uBintang; uniform vec3 uTerang, uGelap;
+      varying vec2 vUv; uniform float uAwan, uBintang; uniform int uContoh; uniform vec3 uTerang, uGelap;
       ${GLSL_LANGIT}
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -224,9 +226,17 @@ export function panggangLangit(renderer, t) {
         float den = h + sqrt(h * h + 0.028);
         vec2 p = d.xz / den * 0.78 + vec2(1.9, 0.9);
         vec2 keS = normalize(s.xz + 1e-4);
-        float tb = tebal(p);
+        vec2 pA = d.xz / (h + sqrt(h * h + 0.085)) * 1.10 + vec2(3.1, 2.0);
+        // Delapan contoh kepadatan awan dalam satu putaran (0-4 lapis bawah, 5-7 lapis atas). Batasnya uniform agar kompiler
+        // Direct3D tidak menjabarkannya: ditulis berjejer, shader ini butuh 6 detik untuk disiapkan.
+        vec4 cA = vec4(0.0), cB = vec4(0.0);
+        for (int i = 0; i < uContoh; i++) {
+          float g = i == 1 ? 0.07 : i == 2 ? 0.20 : i == 3 ? 0.45 : i == 4 ? 0.85 : i == 6 ? 0.10 : i == 7 ? 0.28 : 0.0;
+          float v = tebal(i < 5 ? p + keS * g : (pA + keS * g) * vec2(1.05, 0.85));
+          cA += v * vec4(equal(ivec4(i), ivec4(0, 1, 2, 3))); cB += v * vec4(equal(ivec4(i), ivec4(4, 5, 6, 7)));
+        }
+        float tb = cA.x, t1 = cA.y, t2 = cA.z, t3 = cA.w, t4 = cB.x;
         float k = smoothstep(0.04, 0.28, tb);
-        float t1 = tebal(p + keS * 0.07), t2 = tebal(p + keS * 0.20), t3 = tebal(p + keS * 0.45), t4 = tebal(p + keS * 0.85);
         float lereng = clamp((tb - t1) * 2.6 + 0.35, 0.0, 1.0);
         float od = t1 * 1.25 + t2 * 1.10 + t3 * 0.85 + t4 * 0.55;
         float terang = clamp(exp(-od * 1.65) * (0.48 + 0.92 * lereng) * 1.35, 0.0, 1.0);
@@ -242,11 +252,9 @@ export function panggangLangit(renderer, t) {
         c = mix(c, aw, k * 0.96 * smoothstep(0.002, 0.038, h));
 
         // Lapis awan kumulus/altokumulus tinggi di langit atas (gumpalan hangat bertepi jelas di atas langit ungu)
-        vec2 pA = d.xz / (h + sqrt(h * h + 0.085)) * 1.10 + vec2(3.1, 2.0);
-        float tbA = tebal(pA * vec2(1.05, 0.85));
+        float tbA = cB.y;
         float kA = smoothstep(0.04, 0.30, tbA) * smoothstep(0.12, 0.26, h) * (1.0 - k * 0.65);
-        float tA1 = tebal((pA + keS * 0.10) * vec2(1.05, 0.85));
-        float tA2 = tebal((pA + keS * 0.28) * vec2(1.05, 0.85));
+        float tA1 = cB.z, tA2 = cB.w;
         float trA = clamp(exp(-(tA1 * 1.15 + tA2 * 0.85) * 1.40) * (0.55 + 0.88 * clamp((tbA - tA1) * 2.5 + 0.42, 0.0, 1.0)) * 1.32, 0.0, 1.0);
         vec3 awAGel = mix(vec3(0.16, 0.15, 0.20), vec3(0.45, 0.14, 0.32), keDepan);
         vec3 awATer = mix(vec3(0.36, 0.30, 0.34), vec3(2.85, 0.72, 0.42), keDepan);
@@ -257,7 +265,7 @@ export function panggangLangit(renderer, t) {
   const mat = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, vertexShader: VERT_LAYAR,
     uniforms: {
-      uLangit: { value: LANGIT }, uAwan: { value: t.awan }, uTerang: { value: t.awanTerang }, uGelap: { value: t.awanGelap }, uBintang: { value: t.bintang },
+      uLangit: { value: LANGIT }, uAwan: { value: t.awan }, uTerang: { value: t.awanTerang }, uGelap: { value: t.awanGelap }, uBintang: { value: t.bintang }, uContoh: { value: 8 },
     },
     fragmentShader: t.gayaLangit === 1 ? fsSenja : fsBawaan,
   });
