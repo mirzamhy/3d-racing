@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { loader, rampingkan, sederhanakan } from './aset.js';
+import { loader, rampingkan } from './aset.js';
 import { alasCahaya } from './cars.js';
 import { tabrakKotak, pantulkan } from './physics.js';
 
@@ -26,16 +26,19 @@ const JENIS = [
   { id: 'motor_matik', kelas: 'motor', v: 16, m: 220, kotaOnly: true, motor: true, cat: ['#1b1e23', '#b82020', '#eaecef', '#1c4f94'] },
 ];
 const model = new Map();
-const lampu = (n) => (/Lampu_Merah/.test(n) ? 3 : /KT_LED/.test(n) ? 1.5 : /KT_Lampu$/.test(n) ? 1 : 0);
+/** Model yang sudah dimuat, dipakai juga untuk kendaraan parkir (halaman.js). */
+export const modelLalin = model;
+const lampu = (n) => (/Lampu_Merah/.test(n) ? 3 : /KT_LED/.test(n) ? 1.5 : /KT_Lampu$/.test(n) ? 1 : /KT_Cat|KT_Kaca/.test(n) ? -1 : 0); // -1 = permukaan berpernis: cat dan kaca
 
 export async function preloadTrafficModels() {
   if (model.size) return;
   await Promise.all(JENIS.map(async (j) => {
-    const akar = (await loader.loadAsync(`./assets/traffic/${j.id}_semi.glb`)).scene; akar.updateMatrixWorld(true);
+    const [akar, lod1, lod2] = (await Promise.all([`${j.id}_semi`, `lod/${j.id}_1`, `lod/${j.id}_2`].map((n) => loader.loadAsync(`./assets/traffic/${n}.glb`)))).map((g) => g.scene); akar.updateMatrixWorld(true);
     const lewati = (o) => /^(Wheel_)/.test(o.name), roda = []; akar.traverse((o) => { if (/^Wheel_/.test(o.name)) roda.push(o); });
     const gelap = (c, n, cat) => { if (n === 'KT_Cat' && cat) return new THREE.Color(cat); const h = {}; c.getHSL(h); return c.setHSL(h.h, h.s * 0.9, h.l * (h.l > 0.7 ? 0.82 : 0.95)); };
     const kacaUji = (n) => /Lensa/.test(n), badan = j.cat.map((c) => rampingkan(akar, { warna: (w, n) => gelap(w, n, c), lewati, lampuNilai: lampu, kacaUji }));
-    j.cat.forEach((c, i) => { const penuh = rampingkan(akar, { warna: (w, n) => gelap(w, n, c), lampuNilai: lampu, kacaUji }).opak, k = j.m > 5000 ? 1.5 : 1; badan[i].sedang = sederhanakan(badan[i].opak, 0.075 * k); badan[i].jauh = sederhanakan(penuh, 0.2 * k); });
+    // Tingkat sedang dan jauh sudah termasuk roda, disederhanakan di Blender per bahan supaya batas kaca dan cat tetap rapi
+    j.cat.forEach((c, i) => { const r = (a) => rampingkan(a, { warna: (w, n) => gelap(w, n, c), lampuNilai: lampu, kacaUji: () => false }).opak; badan[i].sedang = r(lod1); badan[i].jauh = r(lod2); });
     const g = badan[0].opak; g.computeBoundingBox(); const bb = g.boundingBox;
     const posRoda = roda.map((r) => { const p = r.getWorldPosition(new THREE.Vector3()); return { p, balik: r.matrixWorld.determinant() < 0 }; });
     const rr = rampingkan(roda[0], { acuan: roda[0], kacaUji, warna: (w, n) => gelap(w, n) }).opak; rr.computeBoundingBox();
@@ -45,10 +48,11 @@ export async function preloadTrafficModels() {
   }));
 }
 
-let bahan;
-function buatBahan() {
-  if (bahan) return bahan; const nyala = { value: 0.25 };
-  const s = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); s.userData.awet = true;
+let bahan, parkir;
+/** Bahan kendaraan diam: sama dengan lalu lintas, lampunya mati. */
+export const bahanKendaraan = () => (parkir ||= bahanBadan({ value: 0 }));
+function bahanBadan(nyala) {
+  const s = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.04 }); s.userData.awet = true;
   s.onBeforeCompile = (sh) => {
     sh.uniforms.uNyala = nyala;
     sh.vertexShader = 'attribute vec3 aSifat; attribute vec2 aLampu; varying vec4 vSifat; varying vec2 vSein;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSifat = vec4(aSifat, aLampu.x); vSein = vec2(aLampu.y, position.x);');
@@ -59,10 +63,14 @@ function buatBahan() {
           float seinAktif = step(0.1, abs(vSein.x)) * step(0.15, vSein.y * sign(vSein.x));
           totalEmissiveRadiance += mix(diffuseColor.rgb * (uNyala * 4.0 + vSifat.w * 14.0), vec3(14.0, 5.8, 0.2), seinAktif);
         } else {
-          totalEmissiveRadiance += diffuseColor.rgb * vSifat.z * uNyala * 11.0;
-        }`);
+          totalEmissiveRadiance += diffuseColor.rgb * max(vSifat.z, 0.0) * uNyala * 11.0;
+        }`)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= step(vSifat.z, -0.5);');
   };
-  s.customProgramCacheKey = () => 'lalin2';
+  s.customProgramCacheKey = () => 'lalin3'; return s;
+}
+function buatBahan() {
+  if (bahan) return bahan; const nyala = { value: 0.25 }, s = bahanBadan(nyala);
   const k = new THREE.MeshStandardMaterial({ color: 0xbfd0da, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.18, depthWrite: false }); k.userData.awet = true;
   return (bahan = { opak: s, kaca: k, nyala });
 }
@@ -244,9 +252,9 @@ export class TollTrafficManager {
       for (const v of g.isi) {
         if (!v.aktif) continue;
         const d = kam ? v.pos.distanceTo(kam.position) : 0; if (d > JAUH_GAMBAR) continue; _bola.center.copy(v.pos); _bola.center.y += 1.5; _bola.radius = v.jenis.L + 1; const tampak = !kam || _f.intersectsSphere(_bola); if (!tampak && d > (kam.userData.spion ? 230 : 45)) continue;
-        const l = d < 26 ? 0 : d < 85 ? 1 : 2, o = g.lod[l], idx = n[l]++; o.setMatrixAt(idx, v.matriks);
+        const l = d < 24 ? 0 : d < 90 ? 1 : 2, o = g.lod[l], idx = n[l]++; o.setMatrixAt(idx, v.matriks);
         const at = o.geometry.attributes.aLampu, arr = at.array, rem = v.rem < 0.02 ? 0 : v.rem > 0.98 ? 1 : v.rem; if (arr[idx * 2] !== Math.fround(rem) || arr[idx * 2 + 1] !== v.sein) { arr[idx * 2] = rem; arr[idx * 2 + 1] = v.sein; at.needsUpdate = true; }
-        if (l < 2) { if (g.kaca && l === 0) g.kaca.setMatrixAt(nk++, v.matriks); for (const r of g.jenis.posRoda) { _q.setFromEuler(_e.set(-v.putar * r.sisi, r.sisi < 0 ? Math.PI : 0, 0, 'YXZ')); _m.compose(r.p, _q, _s.set(1, 1, 1)); g.roda.setMatrixAt(nr++, _m.premultiply(v.matriks)); } }
+        if (l === 0) { if (g.kaca) g.kaca.setMatrixAt(nk++, v.matriks); for (const r of g.jenis.posRoda) { _q.setFromEuler(_e.set(-v.putar * r.sisi, r.sisi < 0 ? Math.PI : 0, 0, 'YXZ')); _m.compose(r.p, _q, _s.set(1, 1, 1)); g.roda.setMatrixAt(nr++, _m.premultiply(v.matriks)); } }
         if (d < 420) { alas(this.bayang, v, v.jenis.W * 2.35, v.jenis.L * 2.12, v.jenis.tz); alas(this.sorot, v, 8, 26, -v.jenis.L - 12.6 + v.jenis.tz); ib++; }
       }
       const isi = (o, c) => { if (!o) return; o.count = c; o.visible = c > 0; if (c) kirim(o.instanceMatrix, c); }; g.lod.forEach((o, i) => isi(o, n[i])); isi(g.kaca, nk); isi(g.roda, nr);
