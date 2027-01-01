@@ -15,10 +15,10 @@ export function pasangCat(sh, syarat = '1.0') {
       gCat = ${syarat}; gSerpih = 0.0;
       { vec3 dx = dFdx(vPosMobil), dy = dFdy(vPosMobil); float px = max(length(dx), length(dy));
         float tk = max(0.0, ceil(log2(max(px * 1.3, 1e-6) / 0.0008))), sel = 0.0008 * exp2(tk), redup = gCat * smoothstep(5.0, 1.0, tk);
-        if (redup > 0.0) { vec3 r = acakS(floor(vPosMobil / sel) + 500.0); normal = normalize(normal + (r - 0.5) * 0.15 * redup); gSerpih = redup * smoothstep(0.86, 1.0, r.x) ; }
+        if (redup > 0.0) { vec3 r = acakS(floor(vPosMobil / sel) + 500.0); normal = normalize(normal + (r - 0.5) * 0.05 * redup); gSerpih = redup * smoothstep(0.86, 1.0, r.x) ; }
       }`)
     .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-      { float mt = gCat * 0.30; vec3 wr = diffuseColor.rgb; material.diffuseColor *= 1.0 - mt * 0.55; material.specularColor = mix(material.specularColor, wr * 0.9 + 0.04, mt); material.roughness = mix(material.roughness, 0.40, gCat); material.specularColor += gSerpih * (wr * 0.34 + 0.05); }`)
+      { float mt = gCat * 0.30; vec3 wr = diffuseColor.rgb; material.diffuseColor *= 1.0 - mt * 0.55; material.specularColor = mix(material.specularColor, wr * 0.9 + 0.04, mt); material.roughness = mix(material.roughness, 0.40, gCat); material.specularColor += gSerpih * (wr * 0.16 + 0.03); }`)
     .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       #if defined(RE_IndirectDiffuse)
         iblIrradiance = mix(vec3(dot(iblIrradiance, ${LUM})) * vec3(1.05, 1.0, 0.95), iblIrradiance, 0.22);

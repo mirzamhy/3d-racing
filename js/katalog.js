@@ -28,10 +28,10 @@ export const CAR_CATALOG = [
       gt3: { nama: 'Paket GT3', kokpit: 'lamborghini_huracan_gt3', glb: M + 'lamborghini_huracan_gt3_balap.glb', roda: [0.340, 0.352], mata: [-0.324, 0.91, -0.05], kap: [0, 1.02, -0.84], knalpot: [[0.34, 0.48, 2.20], [-0.34, 0.48, 2.20]] } },
   },
   {
-    id: 'mercedes_amg_gt', kelas: 'Super', brand: 'Mercedes-AMG', name: 'GT R', shortName: 'AMG GT R', color: '#d4df20', soundProfile: 'v8',
+    id: 'mercedes_amg_gt', kelas: 'Super', brand: 'Mercedes-AMG', name: 'GT R', shortName: 'AMG GT R', color: '#d9a90a', soundProfile: 'v8',
     desc: 'V8 dua turbo dengan torsi besar sejak putaran rendah. Hidung panjang, pengemudi duduk dekat roda belakang.',
     physics: { mass: 1630, peakPowerW: 585 * PS, topSpeed: 88.3, brakeDecel: 13.2, gripG: 1.38, aeroDownforce: 0.0011, wheelbase: 2.630, redlineRpm: 7000, setengah: [1.00, 2.28] },
-    paket: { standar: { nama: 'Standar', glb: M + 'mercedes_amg_gt.glb', roda: [0.3375, 0.3515], mata: [0.355, 1.02, 0.64], kap: [0, 1.06, -0.80], knalpot: [[0.09, 0.31, 2.28], [-0.09, 0.31, 2.28]] },
+    paket: { standar: { nama: 'Standar', catKatalog: true, glb: M + 'mercedes_amg_gt.glb', roda: [0.3375, 0.3515], mata: [0.355, 1.02, 0.64], kap: [0, 1.06, -0.80], knalpot: [[0.09, 0.31, 2.28], [-0.09, 0.31, 2.28]] },
       gt3: { nama: 'Paket GT3', kokpit: 'mercedes_amg_gt3', glb: M + 'mercedes_amg_gt3_balap.glb', roda: [0.340, 0.352], mata: [-0.36, 0.93, 0.76], kap: [0, 1.09, -0.78], knalpot: [[0.92, 0.24, 0.65], [-0.92, 0.24, 0.65]] } },
   },
   {

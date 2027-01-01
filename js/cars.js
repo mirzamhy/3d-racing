@@ -183,7 +183,7 @@ export function createCarInstance(carId, { sorotAlas = 0, layarHidup = false, da
   const rem = [], depan = [], milik = [], bertingkat = [], rinci = [], reflektif = []; let tingkat = 0;
   // Tiap mobil punya bahan polosnya sendiri karena warnanya bisa berbeda; programnya tetap satu. Pemain memakai program kedua dengan pantulan CubeCamera
   const buatPolos = (warna, sifat, karbon) => { const m = buatBahanPolos(layarHidup ? 'mobilPolosPemain' : 'mobilPolos'); aturCat(m, warna, sifat, karbon); milik.push(m); if (layarHidup) reflektif.push(m); return m; };
-  const jenis = JENIS_CAT[dandan.jenis] || JENIS_CAT.kilap, polosBodi = buatPolos(dandan.cat || (dandan.jenis ? spec.color : null), jenis), polosKap = dandan.kap === 'karbon' ? buatPolos(null, [0.3, 0, 1], true) : polosBodi, polosVelg = buatPolos(dandan.velgWarna || null, dandan.velgWarna ? [0.3, 0.55, 0.7] : undefined), FILM = [null, 0.62, 0.88][dandan.kaca | 0];
+  const jenis = JENIS_CAT[dandan.jenis] || JENIS_CAT.kilap, polosBodi = buatPolos(dandan.cat || (dandan.jenis || info.catKatalog ? spec.color : null), jenis), polosKap = dandan.kap === 'karbon' ? buatPolos(null, [0.3, 0, 1], true) : polosBodi, polosVelg = buatPolos(dandan.velgWarna || null, dandan.velgWarna ? [0.3, 0.55, 0.7] : undefined), FILM = [null, 0.62, 0.88][dandan.kaca | 0];
   const layar = layarHidup ? buatLayarKabin(carId) : null, cermin = [], kacaKu = []; if (layar) milik.push(layar);
   const mesh = (bagian, induk, bayang = true, polosKu = polosBodi) => { for (let i = 0; i < bagian.length; i++) { const [g, m0] = bagian[i];
     let m = m0;
