@@ -3,7 +3,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { pasangCahayaBersama } from './cahaya.js';
 import { Pasca } from './pasca.js';
 import { muatTekstur, muatDunia } from './aset.js';
-import { CAR_CATALOG, preloadAllCars, createCarInstance } from './cars.js';
+import { muatPeserta, sudahDimuat, createCarInstance } from './cars.js';
+import { MUNDUR } from './tangan.js';
+import { gambarSpion } from './kabin.js';
+import { CAR_CATALOG, ID_LAMA, cariMobil, paketBaku, susunLawan, specBalap } from './katalog.js';
+import { Garasi } from './garasi.js';
+import { RuangGarasi } from './ruang_garasi.js';
 import { TRACK_CATALOG, TIME_PRESETS, ETAPE_TUR, URUT_WAKTU, buildTrack } from './track.js';
 import { preloadTrafficModels, TollTrafficManager } from './traffic.js';
 import { createCarPhysicsState, placeCarOnGrid, resetCarToTrack, stepCarPhysics, resolveCarCollisions, setirBantu } from './physics.js';
@@ -13,8 +18,8 @@ import { RacingVFX } from './vfx.js';
 import { Hud, formatWaktu } from './hud.js';
 
 /**
- * Menu dan balapan memakai dunia yang sama: keempat mobil sudah berdiri di grid gerbang tol,
- * memilih mobil menggeser kamera ke mobil itu, dan balapan dimulai dari tempat yang sama.
+ * Menu, garasi, dan balapan memakai dunia yang sama: mobil pemain dan tiga lawan sekelas sudah berdiri di grid
+ * gerbang tol, dan balapan dimulai dari tempat yang sama. Model mobil dimuat saat kelasnya dipakai.
  * Mendukung Sprint (4/8/Penuh), Tur Trans Surabaya 35,1 km (3 etape beruntun), dan Jelajah Bebas tanpa batas.
  */
 pasangCahayaBersama();
@@ -24,20 +29,48 @@ const renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: false, pow
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('uji');
 const pasca = new Pasca(renderer), audio = new RacingAudio(), hud = new Hud();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.12, 9000), scene = new THREE.Scene();
-// Real-time Dynamic Car-Paint Reflections (CubeCamera 64px mipmapped, di-update bertahap setiap 18 frame agar 60 FPS mulus)
+const ruangGarasi = new RuangGarasi(renderer, scene);
+// Real-time Dynamic Car-Paint Reflections (CubeCamera 128px mipmapped, di-update bertahap setiap 18 frame agar 60 FPS mulus)
 const cubeRT = new THREE.WebGLCubeRenderTarget(128, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, type: THREE.HalfFloatType });
 const cubeCam = new THREE.CubeCamera(0.8, 240, cubeRT);
-let cubeTick = 0, cubeSiap = false;
+let cubeTick = 0, cubeSiap = false, spionTick = 0, asalGarasi = 'menu', savedRacePose = null;
 const _remPos = new THREE.Vector3();
 
-const simpanan = (() => { try { return JSON.parse(localStorage.getItem('apex_gt3_pilihan_v2')) || {}; } catch { return {}; } })();
-const config = { carId: CAR_CATALOG[0].id, trackId: TRACK_CATALOG[0].id, timeId: 'sunset', laps: 1, difficulty: 'pro', manual: false, bantuan: false, kualitas: 'auto', kamera: 0, ...simpanan };
-for (const [k, v] of new URLSearchParams(location.search)) if (k in config) config[k] = typeof config[k] === 'number' ? +v : typeof config[k] === 'boolean' ? v === 'true' : v;
-if (!CAR_CATALOG.some((c) => c.id === config.carId)) config.carId = CAR_CATALOG[0].id;
+const ROAD_MAP = { dry: 0, damp: 0.55, wet: 1.0 };
+const WEATHER_MAP = { clear: 0, cloudy: 0, light: 0.45, heavy: 1.0 };
+const TRAFFIC_MAP = { none: 0, light: 0.45, medium: 1.0, dense: 1.65 };
+const DEFAULT_ENV = {
+  day: { roadWet: 'dry', weatherId: 'clear' },
+  sunset: { roadWet: 'dry', weatherId: 'clear' },
+  overcast: { roadWet: 'wet', weatherId: 'cloudy' },
+  dark_overcast: { roadWet: 'wet', weatherId: 'light' },
+  night: { roadWet: 'damp', weatherId: 'clear' },
+  rain: { roadWet: 'wet', weatherId: 'heavy' },
+};
+
+const qs = new URLSearchParams(location.search);
+const simpanan = (() => { try { return JSON.parse(localStorage.getItem('apex_gt3_pilihan_v3')) || {}; } catch { return {}; } })();
+const config = {
+  carId: CAR_CATALOG[0].id, trackId: TRACK_CATALOG[0].id,
+  timeId: 'overcast', roadWet: 'wet', weatherId: 'cloudy', trafficId: 'medium', seasonId: 'normal',
+  laps: 1, difficulty: 'pro', manual: false, bantuan: false,
+  kualitas: 'auto', renderScale: 0, ssr: true, ao: true, motionBlur: 1, fovOffset: 0, expOffset: 1.0, showFps: false,
+  dial: 'balap', kamera: 0, ...simpanan,
+};
+for (const [k, v] of qs) if (k in config) config[k] = typeof config[k] === 'number' ? +v : typeof config[k] === 'boolean' ? v === 'true' : v;
+if (qs.has('timeId') && !qs.has('roadWet') && DEFAULT_ENV[config.timeId]) config.roadWet = DEFAULT_ENV[config.timeId].roadWet;
+if (qs.has('timeId') && !qs.has('weatherId') && DEFAULT_ENV[config.timeId]) config.weatherId = DEFAULT_ENV[config.timeId].weatherId;
+config.carId = ID_LAMA[config.carId] || config.carId;
+if (!cariMobil(config.carId)) config.carId = CAR_CATALOG[0].id;
 if (!TRACK_CATALOG.some((t) => t.id === config.trackId)) config.trackId = TRACK_CATALOG[0].id;
 if (![0, 1, 2, 3].includes(config.laps)) config.laps = 1;
-if (!TIME_PRESETS[config.timeId]) config.timeId = 'sunset';
-const simpan = () => { try { localStorage.setItem('apex_gt3_pilihan_v2', JSON.stringify(config)); } catch { /* mode privat */ } };
+if (!TIME_PRESETS[config.timeId]) config.timeId = 'overcast';
+if (!(config.roadWet in ROAD_MAP)) config.roadWet = 'wet';
+if (!(config.weatherId in WEATHER_MAP)) config.weatherId = 'cloudy';
+if (!(config.trafficId in TRAFFIC_MAP)) config.trafficId = 'medium';
+if (!['normal', 'tabebuya', 'dry'].includes(config.seasonId)) config.seasonId = 'normal';
+if (!['balap', 'merek'].includes(config.dial)) config.dial = 'balap';
+const simpan = () => { try { localStorage.setItem('apex_gt3_pilihan_v3', JSON.stringify(config)); } catch { /* mode privat */ } };
 const kunciRekor = (id) => (config.laps === 0 ? `apex_gt3_sby_free_v2_${id}` : `apex_gt3_sby_v4_${id}_${config.laps}`);
 const rekor = (id) => { try { const v = parseFloat(localStorage.getItem(kunciRekor(id))); return config.laps === 0 ? (v > 0 ? v : 0) : (v > 8 ? v : Infinity); } catch { return config.laps === 0 ? 0 : Infinity; } };
 
@@ -51,8 +84,15 @@ let waktu = 0, hitung = 0, tahapLampu = -1, mulai = false, selesai = false, gela
 const TINGKAT = {
   rendah: { skala: 0.6, ao: false, blur: 1, msaa: 0, padat: 0.7 }, sedang: { skala: 0.8, ao: true, blur: 1, msaa: 0, padat: 1 }, tinggi: { skala: 1, ao: true, blur: 1, msaa: 2, padat: 1 },
 };
+const kepadatanAktif = () => (TINGKAT[config.kualitas] || TINGKAT.sedang).padat * (TRAFFIC_MAP[config.trafficId] ?? 1.0);
 let skalaAuto = 0.85, msKumpul = 0, nKumpul = 0, tahanNaik = 0, tahanTurun = 0, msLalu = 0;
-function terapkanKualitas() { const k = TINGKAT[config.kualitas] || TINGKAT.sedang; pasca.setKualitas({ ao: k.ao, blur: k.blur, msaa: k.msaa }); pasca.skala = config.kualitas === 'auto' ? skalaAuto : k.skala; }
+function terapkanKualitas() {
+  const k = TINGKAT[config.kualitas] || TINGKAT.sedang;
+  pasca.setKualitas({ ao: Boolean(config.ao && k.ao), ssr: config.ssr !== false, blur: config.motionBlur ?? k.blur, msaa: k.msaa });
+  pasca.setExposureMult(config.expOffset || 1.0);
+  pasca.skala = config.renderScale > 0 ? config.renderScale : (config.kualitas === 'auto' ? skalaAuto : k.skala);
+  const fpsEl = $('fps-badge'); if (fpsEl) fpsEl.hidden = !config.showFps;
+}
 function ukuran() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', ukuran);
 function aturSkala(dtNyata) {
@@ -75,28 +115,38 @@ const waktuEtape = (awal, idx) => URUT_WAKTU[(URUT_WAKTU.indexOf(awal) + idx) % 
  * - dipanggil sesudah mobil dan lampu depan masuk adegan, karena jumlah lampu ikut menentukan varian;
  * - program ditahan (usedTimes) supaya tidak dibuang saat dunia lama dihapus, jadi suasana yang pernah dibuka tidak dikompilasi ulang.
  */
-let tundaGambar = false; const programTertahan = new Set();
+let tundaGambar = false, kokpitSiap = false; const programTertahan = new Set();
 async function siapkanShader() {
   tundaGambar = true; const muat = $('loading'), sudahTampil = muat.classList.contains('tampil'), t0 = performance.now(); let tampil = false;
   try {
-    const lama = renderer.getRenderTarget(); renderer.setRenderTarget(pasca.rt); renderer.compile(scene, camera); renderer.setRenderTarget(lama);
+    const lama = renderer.getRenderTarget(), m = pemain?.mobil; renderer.setRenderTarget(pasca.rt); renderer.compile(scene, camera);
+    if (m?.spion) { m.dariDalam = true; renderer.compile(scene, camera); m.dariDalam = false; }
+    renderer.setRenderTarget(lama);
     const semua = renderer.info.programs.slice();
     for (;;) {
       const siap = semua.filter((p) => p.isReady()).length, lewat = performance.now() - t0; if (siap === semua.length || lewat > 90000) break;
       if (!sudahTampil && !tampil && lewat > 220) { tampil = true; muat.classList.add('tampil'); }
       if (tampil) hud.muat(siap / semua.length * 0.99, 'Menyiapkan cahaya dan bayangan'); await tidur(40);
     }
+    if (m?.spion && !kokpitSiap) { kokpitSiap = true; m.dariDalam = true; if (m.spion.ada) gambarSpion(renderer, scene, m, isiMobil(), track.time); const r0 = renderer.getRenderTarget(); renderer.setRenderTarget(pasca.rt); renderer.render(scene, camera); renderer.setRenderTarget(r0); m.dariDalam = false; }   // satu gambar kokpit (tangan, bayangannya, spion) selagi layar muat tampil, supaya ganti kamera tidak tersendat
   } finally { if (tampil) hud.muat(1, ''); tundaGambar = false; lalu = performance.now(); }
 }
 function tahanProgram() { for (const p of renderer.info.programs) if (!programTertahan.has(p)) { programTertahan.add(p); p.usedTimes++; } }
 
-async function bangunDuniaBalap(paksaId = null, paksaWaktu = null, susun = true) {
-  const idNyata = paksaId || ruteAktif(), wkt = paksaWaktu || config.timeId;
-  const kunci = `${idNyata}|${wkt}`; if (kunci === dunia) return; sibuk = true; gelapTuju = 1; if (track) await tidur(260);
+async function bangunDuniaBalap(paksaId = null, paksaWaktu = null, susun = true, paksaBangun = false) {
+  const idNyata = paksaId || ruteAktif(), wkt = paksaWaktu || config.timeId, ssn = config.seasonId || 'normal';
+  const kunci = `${idNyata}|${wkt}|${ssn}`; if (!paksaBangun && kunci === dunia) return; sibuk = true; gelapTuju = 1; if (track) await tidur(220);
   for (const x of [lalin, vfx]) x?.dispose(); for (const r of racers) r.mobil.dispose(); racers = []; lampuDepan.removeFromParent(); lampuDepan.target.removeFromParent(); track?.dispose(); track = null;
-  await tidur(20); track = await buildTrack(renderer, scene, idNyata, wkt, aset); pasca.setSuasana(track.time, track.basah); cubeSiap = false;
-  lalin = new TollTrafficManager(scene, track, (TINGKAT[config.kualitas] || TINGKAT.sedang).padat); vfx = new RacingVFX(scene, track); dunia = kunci;
-  if (susun) { susunGrid(CAR_CATALOG.map((c) => c.id), config.carId); await siapkanShader(); }
+  await tidur(20);
+  const opts = { basah: ROAD_MAP[config.roadWet] ?? 0, hujan: WEATHER_MAP[config.weatherId] ?? 0, season: ssn };
+  track = await buildTrack(renderer, scene, idNyata, wkt, aset, opts);
+  pasca.setSuasana(track.time, track.basah, track.hujan);
+  track.setModeBalap(mode === 'balap' && sesi.mode !== 'bebas');
+  cubeSiap = false;
+  lalin = new TollTrafficManager(scene, track, kepadatanAktif());
+  vfx = new RacingVFX(scene, track);
+  dunia = kunci;
+  if (susun) { susunGrid(peserta()); await siapkanShader(); }
   sibuk = false; gelapTuju = 0;
 }
 
@@ -109,22 +159,25 @@ lampuDepan.map = (() => {
   }
   x.putImageData(d, 0, 0); return new THREE.CanvasTexture(c);
 })();
-function susunGrid(urut, idPemain) {
-  for (const r of racers) r.mobil.dispose(); const t = track.time;
-  racers = urut.map((id, i) => {
-    const spec = CAR_CATALOG.find((c) => c.id === id), isPlayer = id === idPemain, state = createCarPhysicsState(spec, { isPlayer }); placeCarOnGrid(state, track, i);
-    const mobil = createCarInstance(id, { sorotAlas: t.headlights && !isPlayer ? (t.isNight ? 0.42 : 0.10) : 0, layarHidup: isPlayer }); mobil.setHeadlights(t.isNight ? 7 : t.headlights ? 5 : 1.2); scene.add(mobil.root); return { state, mobil, ai: isPlayer ? null : createAIController(i, config.difficulty), pos: state.pos.clone(), i };
+/** Peserta balapan: mobil pemain dengan dandanan garasinya dan tiga lawan sekelas. Di menu pemain paling depan, saat balapan paling belakang. */
+function peserta(belakang = false) { const saya = { id: config.carId, dandan: garasi.dandan(config.carId), pemain: true }, L = susunLawan(config.carId); return belakang ? [...L, saya] : [saya, ...L]; }
+const muatSemua = (daftar) => muatPeserta(renderer, daftar, (k, n) => hud.muat(Math.min(0.99, k), `Memuat ${n}`));
+function susunGrid(daftar) {
+  for (const r of racers) r.mobil.dispose(); const t = track.time, saya = daftar.find((e) => e.pemain);
+  racers = daftar.map((entri, i) => {
+    const isPlayer = entri === saya, spec = specBalap(entri, saya, i), state = createCarPhysicsState(spec, { isPlayer }); placeCarOnGrid(state, track, i);
+    const mobil = createCarInstance(entri.id, { spec, dandan: entri.dandan, sorotAlas: t.headlights && !isPlayer ? (t.isNight ? 0.42 : 0.10) : 0, layarHidup: isPlayer }); mobil.setHeadlights(t.isNight ? 7 : t.headlights ? 5 : 1.2); scene.add(mobil.root); return { entri, state, mobil, ai: isPlayer ? null : createAIController(i, config.difficulty), pos: state.pos.clone(), i };
   });
   pemain = racers.find((r) => r.state.isPlayer);
-  if (t.headlights) { lampuDepan.intensity = t.isNight ? (t.hujan ? 155 : 130) : 45; pemain.mobil.sasis.add(lampuDepan, lampuDepan.target); }
+  if (t.headlights) { lampuDepan.intensity = t.isNight ? (t.hujan ? 155 : 130) : 45; lampuDepan.position.z = 0.44 - pemain.mobil.kotak[2]; pemain.mobil.sasis.add(lampuDepan, lampuDepan.target); }
   pemain.mobil.setEnvMap(cubeRT.texture, t.isNight ? t.envInt * 1.48 : t.envInt * 1.34);
   cubeSiap = false;
   pasca.potongKamera();
 }
 
 /** Memulai etape atau map tersambung sambil melaju (rolling entry) agar perpindahan antar-map Surabaya mulus tanpa kembali ke menu. */
-function taruhLajuEtape(urutId, jarakRelatif, vMulai = 44, sMasuk = null) {
-  susunGrid(urutId, config.carId);
+function taruhLajuEtape(urutan, jarakRelatif, vMulai = 44, sMasuk = null) {
+  susunGrid(urutan);
   const sDasar = sMasuk !== null ? sMasuk : track.mulai + 120;
   racers.forEach((r, idx) => {
     const s = r.state, geser = Math.max(-220, Math.min(260, jarakRelatif[idx] ?? (-idx * 18)));
@@ -143,31 +196,160 @@ function taruhLajuEtape(urutId, jarakRelatif, vMulai = 44, sMasuk = null) {
 const orbit = new OrbitControls(camera, kanvas); Object.assign(orbit, { enableDamping: true, dampingFactor: 0.07, enablePan: false, minDistance: 4.4, maxDistance: 9.5, minPolarAngle: 0.9, maxPolarAngle: 1.535, rotateSpeed: 0.6, autoRotate: true, autoRotateSpeed: 0.35 });
 const sasaranMenu = new THREE.Vector3(); let revTahan = false, revGas = 0, geserMenu = 1;
 function fokusMenu(langsung) {
-  const p = pemain.state, c = Math.cos(p.yaw), s = Math.sin(p.yaw), v = (x, y, z) => new THREE.Vector3(p.pos.x + c * x + s * z, p.pos.y + y, p.pos.z - s * x + c * z); sasaranMenu.copy(v(0, 0.62, 0));
-  if (langsung) { orbit.target.copy(sasaranMenu); camera.position.copy(v(-4.3, 1.45, -5.4)); camera.fov = 38; camera.updateProjectionMatrix(); pasca.potongKamera(); orbit.update(); } geserMenu = langsung ? 1 : 0;
+  const p = pemain.state, c = Math.cos(p.yaw), s = Math.sin(p.yaw), v = (x, y, z) => new THREE.Vector3(p.pos.x + c * x + s * z, p.pos.y + y, p.pos.z - s * x + c * z);
+  sasaranMenu.copy(v(0.85, 0.62, 0.25));
+  if (langsung) { orbit.target.copy(sasaranMenu); camera.position.copy(v(-4.2, 1.48, -6.2)); camera.fov = 38; camera.updateProjectionMatrix(); pasca.potongKamera(); orbit.update(); } geserMenu = langsung ? 1 : 0;
 }
 async function masukMenu() {
   mode = 'menu'; jeda = false; selesai = false; sesi.pindah = false; audio.silenceEngine();
   await bangunDuniaBalap(ruteAktif(), config.timeId, true);
-  if (track && racers.length) { vfx.clear(); susunGrid(CAR_CATALOG.map((c) => c.id), config.carId); }
+  if (track && racers.length) { vfx.clear(); susunGrid(peserta()); }
   audio.setProfile(pemain.state.spec.soundProfile);
-  orbit.enabled = true; fokusMenu(true); track.setGantryLights(0, false); hud.layar('menu'); hud.pilihan(config, rekor(config.trackId));
+  orbit.enabled = true; fokusMenu(true); track.setGantryLights(0, false); hud.layar('menu'); tampilPilihan();
 }
-function pilihMobil(id) {
-  config.carId = id; simpan();
-  if (track && racers.length) susunGrid(CAR_CATALOG.map((c) => c.id), id);
-  audio.setProfile(pemain.state.spec.soundProfile); fokusMenu(false); hud.pilihan(config, rekor(config.trackId));
+const tampilPilihan = () => hud.pilihan(config, rekor(config.trackId), garasi.simpanan);
+/** Mobil baru: modelnya (dan lawan sekelas) dimuat dulu bila belum ada, lalu grid disusun ulang. Klik terakhir yang menang. */
+let urutPilih = 0;
+async function pilihMobil(id) {
+  const n = ++urutPilih; config.carId = id; simpan(); tampilPilihan(); await pasangGrid(n);
 }
+async function pasangGrid(n = ++urutPilih) {
+  const D = peserta(), baru = D.some((e) => !sudahDimuat(e.id, e.dandan?.paket || paketBaku(cariMobil(e.id)))) || D[0].dandan.velg;
+  if (baru) { let selesaiMuat = false; setTimeout(() => { if (!selesaiMuat && n === urutPilih) $('loading').classList.add('tampil'); }, 180); try { await muatSemua(D); } finally { selesaiMuat = true; if (n === urutPilih) hud.muat(1, ''); } if (n !== urutPilih) return; }
+  if (!track || !racers.length || (mode !== 'menu' && mode !== 'garasi')) return;
+  susunGrid(D);
+  if (mode === 'garasi' && ruangGarasi.aktif) {
+    pemain.state.pos.set(0, 0.04, 0); pemain.state.yaw = 0.36; pemain.state.lereng = 0; pemain.state.miring = 0; pemain.pos.set(0, 0.04, 0);
+    pemain.mobil.setEnvMap(ruangGarasi.env, 1.38); pemain.mobil.setHeadlights(3.2);
+    ruangGarasi.setLatarMobil(racers.filter((r) => r !== pemain).map((r) => r.mobil));
+  }
+  audio.setProfile(pemain.state.spec.soundProfile); if (baru) await siapkanShader(); tampilPilihan();
+}
+
+/* ---------- Garasi Showroom 3D ---------- */
+const garasi = new Garasi({
+  ubah: () => pasangGrid(),
+  pilihMobil: (id) => pilihMobil(id),
+  selesai: () => tutupGarasi(false),
+  jalan: () => tutupGarasi(true),
+  rev: async (v) => { revTahan = v; if (v) await audio.init(); },
+  lihat: ([sudut, tinggi, jarak]) => { tujuKamera = { a: sudut * Math.PI / 180, y: tinggi, r: jarak }; orbit.autoRotate = false; },
+});
+let tujuKamera = null; kanvas.addEventListener('pointerdown', () => { tujuKamera = null; });
+function bukaGarasi(asal = mode) {
+  if (sibuk || !track || !pemain || mode === 'garasi') return;
+  asalGarasi = asal === 'pause' ? 'pause' : 'menu';
+  if (asalGarasi === 'pause') {
+    const p = pemain.state;
+    savedRacePose = { s: p.trackS, lat: p.lateral, speed: p.speed, yaw: p.yaw, carId: config.carId, dandanStr: JSON.stringify(garasi.dandan(config.carId)) };
+  }
+  mode = 'garasi'; jeda = false; hud.jeda(false); hud.tutupLive(); hud.layar('garasi');
+  ruangGarasi.masuk({ track, lalin, vfx, pemain, pasca });
+  ruangGarasi.setLatarMobil(racers.filter((r) => r !== pemain).map((r) => r.mobil));
+  orbit.enabled = true; orbit.autoRotate = false; orbit.minDistance = 3.8; orbit.maxDistance = 8.8; orbit.maxPolarAngle = 1.545;
+  orbit.target.set(-0.55, 0.68, 0.0); geserMenu = 1; // geseran kamera menu yang belum selesai tidak boleh menarik kamera keluar ruangan
+  camera.position.set(-4.3, 1.52, 4.9); camera.fov = 38; camera.updateProjectionMatrix(); orbit.update(); tujuKamera = null; pasca.potongKamera();
+  garasi.buka(config.carId);
+}
+async function tutupGarasi(langsungJalan = false) {
+  if (mode !== 'garasi') return;
+  tujuKamera = null;
+  ruangGarasi.keluar({ track, lalin, vfx, pemain, pasca });
+  orbit.minDistance = 4.4; orbit.maxDistance = 9.5; orbit.maxPolarAngle = 1.535;
+  if (langsungJalan) {
+    config.laps = 0; simpan();
+    await mulaiBalapan();
+    return;
+  }
+  if (asalGarasi === 'pause' && savedRacePose) {
+    const berubah = savedRacePose.carId !== config.carId || savedRacePose.dandanStr !== JSON.stringify(garasi.dandan(config.carId));
+    mode = 'balap'; jeda = true; orbit.enabled = false;
+    hud.layar('balap'); hud.jeda(true, sesi.mode === 'bebas');
+    if (berubah) { await muatSemua(peserta()); susunGrid(peserta(true)); audio.setProfile(pemain.state.spec.soundProfile); }
+    const p = pemain.state;
+    track.titik(savedRacePose.s, savedRacePose.lat, 0, p.pos);
+    p.trackS = savedRacePose.s; p.lateral = savedRacePose.lat; p.speed = savedRacePose.speed; p.yaw = savedRacePose.yaw;
+    p.vel.set(-Math.sin(p.yaw) * p.speed, 0, -Math.cos(p.yaw) * p.speed);
+    pemain.pos.copy(p.pos);
+    pemain.mobil.setEnvMap(cubeRT.texture, track.time.isNight ? track.time.envInt * 1.48 : track.time.envInt * 1.34);
+    pemain.mobil.setHeadlights(track.time.isNight ? 7 : track.time.headlights ? 5 : 1.2);
+    savedRacePose = null; cubeSiap = false; pasca.potongKamera();
+    return;
+  }
+  mode = 'menu';
+  for (const r of racers) r.mobil.root.visible = true;
+  pemain.mobil.setEnvMap(cubeRT.texture, track.time.isNight ? track.time.envInt * 1.48 : track.time.envInt * 1.34);
+  pemain.mobil.setHeadlights(track.time.isNight ? 7 : track.time.headlights ? 5 : 1.2);
+  cubeSiap = false; orbit.autoRotate = true; hud.layar('menu'); tampilPilihan(); fokusMenu(false);
+}
+/** Kamera garasi berputar halus mengitari mobil ke bagian yang sedang dipilih. */
+function gerakGarasi(dt) {
+  if (!tujuKamera) return; const p = pemain.state, k = 1 - Math.exp(-dt * 5), dx = camera.position.x - p.pos.x, dz = camera.position.z - p.pos.z, r = Math.hypot(dx, dz), kini = Math.atan2(-dx, -dz) - p.yaw, a = p.yaw + kini + balut(tujuKamera.a - kini) * k, r2 = r + (tujuKamera.r - r) * k;
+  camera.position.set(p.pos.x - Math.sin(a) * r2, camera.position.y + (p.pos.y + tujuKamera.y - camera.position.y) * k, p.pos.z - Math.cos(a) * r2);
+}
+
+/** Mengubah Light / Road Surface / Weather / Traffic / Season secara langsung (0 ms untuk Road, Weather, Traffic!). */
+async function aturLingkungan(k, v) {
+  if (sibuk) return;
+  config[k] = v; simpan(); tampilPilihan();
+  if (!track) return;
+  if (k === 'roadWet') {
+    const b = ROAD_MAP[v] ?? 0;
+    track.setBasah(b); pasca.setWetWeather(b, track.hujan);
+    return;
+  }
+  if (k === 'weatherId') {
+    const h = WEATHER_MAP[v] ?? 0;
+    track.setHujan(h); vfx?.setWeather(h); pasca.setWetWeather(track.basah, h);
+    return;
+  }
+  if (k === 'trafficId') {
+    lalin?.dispose();
+    lalin = new TollTrafficManager(scene, track, kepadatanAktif());
+    return;
+  }
+  if (k === 'timeId' || k === 'seasonId') {
+    const wasBalap = mode === 'balap', p = pemain?.state;
+    const pose = wasBalap && p ? { s: p.trackS, lat: p.lateral, speed: p.speed, yaw: p.yaw, wF: p.wF, wR: p.wR, gear: p.gear, prog: p.totalProgress } : null;
+    const curTrackId = track.def.id;
+    await bangunDuniaBalap(curTrackId, config.timeId, !wasBalap, true);
+    if (wasBalap && pose) {
+      track.aturFinis(sesi.mode === 'bebas' ? 0 : sesi.mode === 'tur' ? 1 : config.laps);
+      track.setModeBalap(sesi.mode !== 'bebas');
+      await muatSemua(peserta()); susunGrid(peserta(true));
+      const np = pemain.state;
+      np.trackS = pose.s; np.lateral = pose.lat; np.speed = pose.speed; np.yaw = pose.yaw; np.wF = pose.wF; np.wR = pose.wR; np.gear = pose.gear; np.totalProgress = pose.prog;
+      track.titik(np.trackS, np.lateral, 0, np.pos); np.vel.set(-Math.sin(np.yaw) * np.speed, 0, -Math.cos(np.yaw) * np.speed);
+      pemain.pos.copy(np.pos); await siapkanShader();
+    } else if (mode === 'menu') {
+      fokusMenu(true);
+    }
+    hud.perbaruiLive(config);
+  }
+}
+
+function aturGrafis(k, v) {
+  config[k] = v;
+  if (k === 'kualitas' && v !== 'auto') config.renderScale = 0;
+  simpan();
+  terapkanKualitas();
+  if (k === 'dial') hud.gayaDial = v;
+  if (k === 'kualitas') { lalin?.dispose(); lalin = new TollTrafficManager(scene, track, kepadatanAktif()); }
+  tampilPilihan();
+}
+
 async function ubah(k, v) {
   if (sibuk) return; config[k] = v;
   if (k === 'trackId') {
     const def = TRACK_CATALOG.find((t) => t.id === v);
-    config.timeId = def.defaultTime;
     if (def.isTour && config.laps !== 0) config.laps = 3;
   }
-  simpan(); if (k === 'kualitas') terapkanKualitas(); hud.pilihan(config, rekor(config.trackId));
-  if (k === 'trackId' || k === 'timeId') { await bangunDuniaBalap(ruteAktif(), config.timeId, true); fokusMenu(true); }
+  simpan(); if (k === 'kualitas') terapkanKualitas(); tampilPilihan();
+  if (k === 'trackId') { await bangunDuniaBalap(ruteAktif(), config.timeId, true); fokusMenu(true); }
+  else if (k === 'timeId') { await aturLingkungan('timeId', v); }
 }
+
+const mulaiJelajah = async () => { config.laps = 0; simpan(); await mulaiBalapan(); };
 
 /* ---------- Balapan ---------- */
 let sudahBalap = false;
@@ -190,14 +372,13 @@ async function mulaiBalapan() {
   sibuk = true;
   mode = 'balap'; jeda = false; mulai = false; selesai = false; waktu = 0; hitung = 5.2; tahapLampu = 0; orbit.enabled = false; vfx.clear();
   track.aturFinis(isBebas ? 0 : isTur ? 1 : config.laps);
+  track.setModeBalap(!isBebas);
   sesi.mulaiSekarang = track.mulai; sesi.tutup = Boolean(track.tutup); sesi.diKotaLalu = track.apakahKota(track.mulai);
-  lalin.dispose(); lalin = new TollTrafficManager(scene, track, (TINGKAT[config.kualitas] || TINGKAT.sedang).padat);
-  susunGrid([...CAR_CATALOG.filter((c) => c.id !== config.carId).map((c) => c.id), config.carId], config.carId); audio.setProfile(pemain.state.spec.soundProfile);
+  lalin.dispose(); lalin = new TollTrafficManager(scene, track, kepadatanAktif());
+  await muatSemua(peserta()); susunGrid(peserta(true)); audio.setProfile(pemain.state.spec.soundProfile);
   Object.assign(kam, { yaw: pemain.state.yaw, jarak: 6.2, tinggi: 0, getar: 0, awal: 1 }); track.setGantryLights(0, false);
   hud.layar('balap'); hud.mulai(track, config, rekor(config.trackId), sesi);
   if (isBebas) hud.pesan(track.tutup ? `Jelajah · ${track.def.name}` : 'Mode Jelajah Bebas', 'Tekan [F] di simpang biru-emas untuk pindah map Surabaya tanpa jeda!', 3.4);
-  else if (isTur) hud.pesan('Tur Trans Surabaya · 35,1 km', 'Etape 1/3: Tol Warugunung – Krian · Bisa pindah map di tiap simpang!', 3.2);
-  else if (track.tutup) hud.pesan(`${track.def.name} · ${track.def.lengthLabel}`, 'Tekan [F] di simpang penghubung untuk nyambung ke map Surabaya lain', 3.4);
   // Balapan pertama: kartu grafis baru menyiapkan bahan saat pertama kali digambar (tersendat 3 x 0,35 detik); tunggu di balik layar gelap, lalu ulangi hitung mundur
   if (!sudahBalap && !manualFrame) { sudahBalap = true; const h0 = hitung; hitung = 99; await new Promise((ok) => { const t0 = performance.now(); let l = t0, lancar = 0; const f = () => { const n = performance.now(); lancar = n - l < 60 ? lancar + 1 : 0; l = n; if (lancar >= 30 || n - t0 > 3500) ok(); else requestAnimationFrame(f); }; f(); }); hitung = h0; tahapLampu = -1; }
   sibuk = false; gelapTuju = 0;
@@ -215,7 +396,7 @@ async function pindahKeMapTersambung(kn) {
   if (sesi.mode !== 'bebas') sesi.mode = 'bebas';
   const vMasuk = Math.max(34, Math.min(62, Math.abs(p.speed)));
   const urut = [...racers].sort((a, b) => b.state.totalProgress - a.state.totalProgress);
-  const urutId = urut.map((r) => r.state.spec.id);
+  const urutan = urut.map((r) => r.entri);
   const rel = urut.map((r) => (r.state.isPlayer ? 0 : (urut.indexOf(r) - 1) * 28));
   const wktAktif = Object.entries(TIME_PRESETS).find(([, v]) => v === track.time)?.[0] || config.timeId;
 
@@ -230,9 +411,9 @@ async function pindahKeMapTersambung(kn) {
   sesi.tutup = Boolean(track.tutup);
   sesi.diKotaLalu = track.apakahKota(kn.keS);
   sesi.jedaPindah = 4.5;
-  lalin.dispose(); lalin = new TollTrafficManager(scene, track, (TINGKAT[config.kualitas] || TINGKAT.sedang).padat);
+  lalin.dispose(); lalin = new TollTrafficManager(scene, track, kepadatanAktif());
   const sTiba = track.tutup ? track.wrapS(kn.keS + 42) : Math.min(track.akhir - 300, Math.max(track.mulai + 60, kn.keS + 42));
-  taruhLajuEtape(urutId, rel, vMasuk, sTiba); await siapkanShader();
+  taruhLajuEtape(urutan, rel, vMasuk, sTiba); await siapkanShader();
   audio.setProfile(pemain.state.spec.soundProfile);
   track.setGantryLights(5, true);
   hud.gantiEtape(track, sesi);
@@ -249,7 +430,7 @@ async function lanjutKoridorBerikutnya() {
   sesi.puncakKmh = Math.max(sesi.puncakKmh, p.topSpeedKmh);
   const vMasuk = Math.max(40, Math.min(62, p.speed));
   const urut = [...racers].sort((a, b) => b.state.totalProgress - a.state.totalProgress);
-  const urutId = urut.map((r) => r.state.spec.id);
+  const urutan = urut.map((r) => r.entri);
   const refProg = p.totalProgress;
   const rel = urut.map((r) => (sesi.mode === 'bebas' ? (r.state.isPlayer ? 0 : (urut.indexOf(r) - 1) * 35) : (r.state.totalProgress - refProg)));
 
@@ -267,8 +448,8 @@ async function lanjutKoridorBerikutnya() {
   sibuk = true;
   track.aturFinis(sesi.mode === 'bebas' ? 0 : 1);
   sesi.mulaiSekarang = track.mulai;
-  lalin.dispose(); lalin = new TollTrafficManager(scene, track, (TINGKAT[config.kualitas] || TINGKAT.sedang).padat);
-  taruhLajuEtape(urutId, rel, vMasuk); await siapkanShader();
+  lalin.dispose(); lalin = new TollTrafficManager(scene, track, kepadatanAktif());
+  taruhLajuEtape(urutan, rel, vMasuk); await siapkanShader();
   audio.setProfile(pemain.state.spec.soundProfile);
   track.setGantryLights(5, true);
   hud.gantiEtape(track, sesi);
@@ -417,14 +598,18 @@ function kameraBalap(dt) {
     kam.roll += (Math.max(-0.042, Math.min(0.042, -s.latG * 0.015)) - s.miring * 0.5 - kam.roll) * (1 - Math.exp(-dt * 4.2)); camera.rotateZ(kam.roll + gx * 0.15);
     fov = (dekat ? 49 : 46) + 16 * u ** 1.35 + (s.boost ? 4.5 : 0);
   } else {
-    const c = m === 'KAP' ? s.spec.physics.hoodCam : s.spec.physics.cockpitCam; pemain.mobil.root.updateMatrixWorld(true); _a.set(c[0] + gx * 0.4, c[1] + gy * 0.6, c[2] + Math.max(-0.03, Math.min(0.05, -s.longG * 0.02))); pemain.mobil.badan.localToWorld(_a); camera.position.copy(_a);
-    pemain.mobil.root.getWorldQuaternion(_q); camera.quaternion.copy(_q); kam.pit += (s.pitch - kam.pit) * (1 - Math.exp(-dt * 9)); _e.set(-kam.pit * 0.7 - (m === 'KAP' ? 0.028 : 0.062) + gy * 0.1, s.wheelSteerRad * (m === 'KAP' ? 0.12 : 0.28), -s.roll * 0.6 + gx * 0.1); camera.quaternion.multiply(_q.setFromEuler(_e)); fov = (m === 'KAP' ? 56 : 58) + 11 * u ** 1.4 + (s.boost ? 2.5 : 0);
+    const dlm = m === 'KOKPIT', c = dlm ? s.spec.physics.cockpitCam : s.spec.physics.hoodCam; pemain.mobil.root.updateMatrixWorld(true); _a.set(c[0] + gx * 0.4, c[1] + gy * 0.6, c[2] + (dlm ? MUNDUR : 0) + Math.max(-0.03, Math.min(0.05, -s.longG * 0.02))); pemain.mobil.badan.localToWorld(_a); camera.position.copy(_a);
+    pemain.mobil.root.getWorldQuaternion(_q); camera.quaternion.copy(_q); kam.pit += (s.pitch - kam.pit) * (1 - Math.exp(-dt * 9)); _e.set(-kam.pit * 0.7 - (m === 'KAP' ? 0.028 : 0.062) + gy * 0.1, s.wheelSteerRad * (m === 'KAP' ? 0.12 : 0.28), -s.roll * 0.6 + gx * 0.1); camera.quaternion.multiply(_q.setFromEuler(_e)); fov = (dlm ? 62 : 56) + (dlm ? 6 : 11) * u ** 1.4 + (s.boost ? 2.5 : 0);
   }
-  camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  camera.fov = Math.max(34, Math.min(92, fov + (config.fovOffset || 0))); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   _b.copy(camera.position).sub(kam.lama).divideScalar(Math.max(dt, 1e-3)); if (_b.lengthSq() < 140 * 140) kam.v.lerp(_b, 1 - Math.exp(-dt * 20)); kam.lama.copy(camera.position);
 }
 
 /* ---------- Gambar ---------- */
+/** Garis jalan 420 m ke depan untuk layar tengah mobil: [kanan, depan] dalam meter terhadap arah mobil. */
+function ruteDepan() { const s = pemain.state, c = Math.cos(s.yaw), q = Math.sin(s.yaw), P = []; for (let d = -90; d <= 430; d += 20) { const t = s.trackS + d; if (!track.tutup && (t < 0 || t > track.length)) continue; track.titik(track.wrapS(t), s.lateral, 0, _a); const x = _a.x - s.pos.x, z = _a.z - s.pos.z; P.push([x * c - z * q, -x * q - z * c]); } return P; }
+/** Isi mobil pemain tanpa lampu depannya; disembunyikan saat memotret spion dan pantulan. */
+function isiMobil() { return [...pemain.mobil.root.children, ...pemain.mobil.sasis.children].filter((o) => o.visible && o !== pemain.mobil.sasis && o !== lampuDepan && o !== lampuDepan.target); }
 function gambar(dt) {
   const hujan = track.time.hujan || 0, malam = track.time.isNight ? 1 : track.time.headlights ? 0.6 : 0.2;
   for (const r of racers) {
@@ -432,23 +617,26 @@ function gambar(dt) {
     r.mobil.update(s, r.pos, dt, { remKuat: s.brake > 0.05 && s.gear > 0 ? 1 : s.handbrake ? 0.8 : 0, malam, hujan, jarak: r.pos.distanceTo(camera.position) });
   }
   if (mode === 'balap') kameraBalap(jeda ? 0.0001 : dt);
-  if (mode === 'balap' && KAM[config.kamera] === 'KOKPIT') {
+  const dariDalam = mode === 'balap' && KAM[config.kamera] === 'KOKPIT'; pemain.mobil.dariDalam = dariDalam; camera.userData.spion = dariDalam && pemain.mobil.spion?.ada;
+  if (dariDalam) {
     const s = pemain.state, L = Math.max(0, waktu - s.lapStartTime);
     const info = sesi.mode === 'bebas' ? `${((sesi.jarakLalu + Math.max(0, track.tutup ? s.totalProgress : s.trackS - track.mulai)) / 1000).toFixed(1)} km` : `${Math.max(0, ((track.tutup ? track.finis - Math.max(0, s.totalProgress) : track.finis - s.trackS)) / 1000).toFixed(1)} km`;
-    pemain.mobil.gambarLayar(s, { waktu: formatWaktu(L).slice(0, -2), sisa: info, manual: config.manual });
+    pemain.mobil.gambarLayar(s, { waktu: formatWaktu(L).slice(0, -2), sisa: info.replace('.', ','), manual: config.manual, jalanKini: $('jalan-kini').textContent, jalanLanjut: $('jalan-lanjut').textContent, rute: ruteDepan }, malam);
   }
   const p = pemain.state, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); track.update(jeda ? 0 : dt, pemain.pos, fx, fz, camera, p.trackS);
   const remPemain = p.brake > 0.05 && p.gear > 0 ? 1 : p.handbrake ? 0.8 : (malam > 0.5 ? 0.35 : 0);
-  _remPos.set(pemain.pos.x - fx * 2.35, pemain.pos.y + 0.72, pemain.pos.z - fz * 2.35);
+  _remPos.set(pemain.pos.x - fx * pemain.mobil.kotak[2], pemain.pos.y + 0.72, pemain.pos.z - fz * pemain.mobil.kotak[2]);
   vfx.update(jeda ? 0 : dt, camera, p.vel, _remPos, remPemain);
 
   // Update real-time pantulan CubeCamera di bodi cat mobil pemain (tiap 18 frame, bebas spike & tetap 60 FPS!)
-  if (pasca.kualitas.ao && (!cubeSiap || (++cubeTick % 18 === 0))) {
+  // Dari kokpit bodi nyaris tidak terlihat: yang digambar pemandangan spion, tiap dua gambar
+  if (dariDalam && pemain.mobil.spion?.ada && ++spionTick % 2 === 0) gambarSpion(renderer, scene, pemain.mobil, isiMobil(), track.time);
+  if (pasca.kualitas.ao && !ruangGarasi.aktif && (!cubeSiap || (!dariDalam && ++cubeTick % 18 === 0))) {
     cubeSiap = true;
     const oldTarget = renderer.getRenderTarget(), oldShadow = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
     // Lampu depan menempel di sasis dan harus tetap menyala: bila jumlah lampu berubah, semua shader dikompilasi sekali lagi.
-    const sembunyi = [...pemain.mobil.root.children, ...pemain.mobil.sasis.children].filter((o) => o.visible && o !== pemain.mobil.sasis && o !== lampuDepan && o !== lampuDepan.target); for (const o of sembunyi) o.visible = false;
+    const sembunyi = isiMobil(); for (const o of sembunyi) o.visible = false;
     cubeCam.position.set(pemain.pos.x, pemain.pos.y + 0.95, pemain.pos.z);
     cubeCam.update(renderer, scene);
     for (const o of sembunyi) o.visible = true;
@@ -460,8 +648,8 @@ function gambar(dt) {
   for (const v of lalin.terdekat(camera.position, 6)) D.push({ matriks: v.matriks, kotak: [v.jenis.W + 0.06, v.jenis.T + 0.05, v.jenis.L + 0.15], kunci: v }); pasca.setBenda(D);
   const U = pasca.mVel.uniforms, k = pemain.mobil.kapsul; U.uRodaF.value.set(...k.F); U.uRodaR.value.set(...k.R); U.uPutar.value = jeda ? 0 : pemain.mobil.putar;
   pasca.laju = mode === 'balap' ? Math.min(1, Math.abs(p.speed) / 80) : 0; pasca.kejut = mode === 'balap' ? kam.getar * 0.7 : 0;
-  pasca.dof = mode === 'menu' ? 0.78 : (KAM[config.kamera] === 'KOKPIT' ? 0 : 0.16);
-  pasca.fokus = mode === 'menu' ? camera.position.distanceTo(pemain.pos) : 18;
+  pasca.dof = mode === 'menu' ? 0.36 : mode === 'garasi' ? 0.14 : (KAM[config.kamera] === 'KOKPIT' ? 0 : 0.16);
+  pasca.fokus = mode === 'menu' || mode === 'garasi' ? camera.position.distanceTo(pemain.pos) : 18;
   gelap += Math.sign(gelapTuju - gelap) * Math.min(Math.abs(gelapTuju - gelap), dt * 4.5); pasca.mAkhir.uniforms.uGelapkan.value = gelap;
   renderer.info.reset(); pasca.render(scene, camera, jeda ? 1 / 60 : dt);
   if (renderer.info.programs.length !== programTertahan.size) tahanProgram();
@@ -475,10 +663,12 @@ function suara() {
 
 function satuFrame(dt) {
   waktuNyata += dt; if (!track || !racers.length) return;
-  if (mode === 'menu') {
-    const s = pemain.state; revGas += ((revTahan ? 1 : 0) - revGas) * Math.min(1, dt * 9); for (const r of racers) stepCarPhysics(r.state, { throttle: r === pemain ? revGas : 0, steer: r === pemain ? 0.55 : 0 }, track, dt, { raceTime: 0, totalLaps: 1, canMove: false });
-    s.brake = 0.3; lalin.update(dt, null, null, camera); geserMenu = Math.min(1, geserMenu + dt * 1.3);
-    if (geserMenu < 1) { const k = 1 - Math.exp(-dt * 6); _a.copy(sasaranMenu).sub(orbit.target).multiplyScalar(k); orbit.target.add(_a); camera.position.add(_a); } orbit.update(dt); camera.position.y = Math.max(camera.position.y, s.pos.y + 0.42); camera.updateMatrixWorld(); kam.v.set(0, 0, 0);
+  if (mode === 'menu' || mode === 'garasi') {
+    const s = pemain.state; revGas += ((revTahan ? 1 : 0) - revGas) * Math.min(1, dt * 9);
+    if (!ruangGarasi.aktif) { for (const r of racers) stepCarPhysics(r.state, { throttle: r === pemain ? revGas : 0, steer: r === pemain ? 0.55 : 0 }, track, dt, { raceTime: 0, totalLaps: 1, canMove: false }); lalin.update(dt, null, null, camera); }
+    else { s.rpm += ((s.spec.physics.redlineRpm * (0.14 + 0.80 * revGas)) - s.rpm) * Math.min(1, dt * 8); s.throttle = revGas; }
+    s.brake = 0.3; geserMenu = Math.min(1, geserMenu + dt * 1.3);
+    if (geserMenu < 1) { const k = 1 - Math.exp(-dt * 6); _a.copy(sasaranMenu).sub(orbit.target).multiplyScalar(k); orbit.target.add(_a); camera.position.add(_a); } if (mode === 'garasi') gerakGarasi(dt); orbit.update(dt); camera.position.y = Math.max(camera.position.y, s.pos.y + 0.42); camera.updateMatrixWorld(); kam.v.set(0, 0, 0);
   } else if (mode === 'balap' && !jeda) { langkahBalap(dt); for (const r of racers) vfx.emitForCar(r.state, r.mobil, dt, r.i); hud.perbarui(dt, { racers, pemain, waktu, track, config, mulai, lalin, sesi }); }
   gambar(dt); if (!jeda && !(mode === 'balap' && selesai && hud.akhirTampil)) suara();
 }
@@ -487,34 +677,71 @@ function putaran(t) { requestAnimationFrame(putaran); if (manualFrame || tundaGa
 
 /* ---------- Tombol ---------- */
 function gantiKamera() { config.kamera = (config.kamera + 1) % KAM.length; simpan(); pasca.potongKamera(); hud.kamera(KAM[config.kamera]); }
-function setJeda(j) { if (mode !== 'balap' || selesai || sibuk) return; jeda = j; hud.jeda(j, sesi.mode === 'bebas'); if (j) audio.silenceEngine(); }
+function setJeda(j) { if (mode !== 'balap' || selesai || sibuk || hud.peta.terbuka) return; jeda = j; hud.jeda(j, sesi.mode === 'bebas'); if (j) audio.silenceEngine(); }
+/** Peta besar: menjeda balapan tanpa kartu jeda. Dibuka dari kartu jeda, menutupnya kembali ke kartu itu. */
+let jedaPeta = false;
+function bukaPeta() {
+  if (sibuk || !track || !pemain || hud.peta.terbuka || (mode === 'balap' && selesai)) return; const balap = mode === 'balap'; jedaPeta = balap && !jeda; if (jedaPeta) { jeda = true; audio.silenceEngine(); } for (const k in tombol) tombol[k] = false;
+  hud.peta.ganti(track); hud.peta.buka(racers, pemain, { bolehTujuan: balap, catatan: balap && sesi.mode !== 'bebas' ? 'balapan berubah menjadi jelajah' : '', pindah: (kn) => { if (balap && !mulai) return; tutupPeta(); if (!balap) { ubah('trackId', kn.ke); return; } jeda = false; hud.jeda(false); pindahKeMapTersambung(kn); } });
+}
+function tutupPeta() { if (!hud.peta.terbuka) return; hud.peta.tutup(); if (jedaPeta) jeda = false; jedaPeta = false; }
 async function bisu() { await audio.init(); audio.setMuted(!audio.muted); hud.bisu(audio.muted); }
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); tombol[k] = true; if (e.repeat) return;
-  if (k === 'm') bisu(); if (k === 'escape' || k === 'p') setJeda(!jeda); if (mode === 'menu' && k === 'enter') mulaiBalapan(); if (mode !== 'balap' || jeda) return;
+  if (k === 'n') bisu(); if (k === 'm') { if (hud.peta.terbuka) tutupPeta(); else bukaPeta(); return; } if (hud.peta.terbuka) { if (k === 'escape') tutupPeta(); return; }
+  if (mode === 'garasi') { if (k === 'escape') tutupGarasi(false); return; }
+  if (hud.liveView) { if (k === 'escape' || k === 't') { hud.tutupLive(); setJeda(false); } return; }
+  if (k === 'escape' || k === 'p') setJeda(!jeda); if (mode === 'menu' && k === 'enter') mulaiBalapan(); if (mode !== 'balap') return;
+  if (k === 't' && !selesai) { jeda = true; audio.silenceEngine(); hud.bukaLive('weather', config); return; }
+  if (jeda) return;
   if (k === 'f' && portalAktif && mulai && !selesai) pindahKeMapTersambung(portalAktif);
   if (k === 'c') gantiKamera(); if (k === 'e') naik = true; if (k === 'q') turun = true; if (k === 'r' && mulai && !selesai) { resetCarToTrack(pemain.state, track); kam.yaw = pemain.state.yaw; pasca.potongKamera(); }
 });
 addEventListener('keyup', (e) => { tombol[e.key.toLowerCase()] = false; });
-addEventListener('blur', () => { for (const k in tombol) tombol[k] = false; revTahan = false; if (mode === 'balap' && mulai && !otomatis) setJeda(true); });
+addEventListener('blur', () => { for (const k in tombol) tombol[k] = false; revTahan = false; if (mode === 'balap' && mulai && !otomatis && !hud.liveView) setJeda(true); });
 document.querySelectorAll('[data-key]').forEach((b) => { const s = (v) => (e) => { e.preventDefault(); tombol[b.dataset.key] = v; }; b.addEventListener('pointerdown', s(true)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, s(false)); });
-const rev = $('btn-rev'); rev.addEventListener('pointerdown', async () => { revTahan = true; await audio.init(); }); for (const n of ['pointerup', 'pointerleave']) rev.addEventListener(n, () => { revTahan = false; });
-$('btn-start').onclick = mulaiBalapan; $('btn-sound').onclick = bisu; $('btn-mute').onclick = bisu; $('btn-pause').onclick = () => setJeda(true); $('btn-cam').onclick = gantiKamera; $('btn-resume').onclick = () => setJeda(false);
-$('btn-end-free').onclick = akhiriJelajah;
+$('btn-mute').onclick = bisu; $('btn-pause').onclick = () => setJeda(true); $('btn-cam').onclick = gantiKamera; $('btn-resume').onclick = () => setJeda(false);
+$('btn-pause-weather').onclick = () => hud.bukaLive('weather', config);
+$('btn-pause-graphics').onclick = () => hud.bukaLive('graphics', config);
+$('btn-pause-garasi').onclick = () => bukaGarasi('pause');
+$('btn-tutup-live').onclick = () => { hud.tutupLive(); setJeda(false); };
+$('btn-end-free').onclick = akhiriJelajah; for (const id of ['btn-peta', 'btn-peta-sentuh']) $(id).onclick = bukaPeta; $('btn-tutup-peta').onclick = tutupPeta;
 $('btn-portal').onclick = () => { if (portalAktif) pindahKeMapTersambung(portalAktif); };
 for (const id of ['btn-restart', 'btn-again']) $(id).onclick = mulaiBalapan; for (const id of ['btn-menu', 'btn-menu2']) $(id).onclick = async () => { gelapTuju = 1; await tidur(260); masukMenu().then(() => { gelapTuju = 0; }); };
-hud.bangunMenu({ mobil: CAR_CATALOG, rute: TRACK_CATALOG, suasana: TIME_PRESETS, pilihMobil, ubah });
+hud.bangunMenu({
+  mobil: CAR_CATALOG, rute: TRACK_CATALOG,
+  ubah, aturLingkungan, aturGrafis, mulaiBalapan, mulaiJelajah, bukaGarasi, bukaPeta, toggleBisu: bisu,
+});
 
 /* ---------- Mulai ---------- */
 (async () => {
   try {
     const t0 = performance.now(), catat = window.__muat = {}, tandai = (n) => { catat[n] = Math.round(performance.now() - t0); }; ukuran(); terapkanKualitas(); hud.muat(0.04, 'Memuat tekstur jalan'); const tekstur = await muatTekstur(renderer); hud.muat(0.14, 'Memuat bangunan dan pepohonan'); tandai('tekstur'); aset = { tekstur, dunia: await muatDunia() }; tandai('dunia');
-    await preloadAllCars(renderer, (k, n) => hud.muat(0.3 + k * 0.42, `Memuat ${n}`)); tandai('mobil'); hud.muat(0.78, 'Memuat kendaraan tol'); await preloadTrafficModels(); tandai('lalin'); hud.muat(0.88, 'Menyusun jalan tol'); await tidur(30); await masukMenu(); tandai('jalan'); hud.muat(1, ''); lalu = performance.now(); requestAnimationFrame(putaran);
+    await muatPeserta(renderer, peserta(), (k, n) => hud.muat(0.3 + k * 0.42, `Memuat ${n}`)); tandai('mobil'); hud.muat(0.78, 'Memuat kendaraan tol'); await preloadTrafficModels(); tandai('lalin'); hud.muat(0.88, 'Menyusun jalan tol'); await tidur(30); await masukMenu(); tandai('jalan'); hud.muat(1, ''); lalu = performance.now(); requestAnimationFrame(putaran);
   } catch (e) { console.error(e); hud.muat(1, `Gagal memuat: ${e.message}. Jalankan lewat play.bat.`); }
 })();
 
 window.__apex = {
   get s() { return { mode, waktu, mulai, selesai, fps: 0, sibuk, skala: pasca.skala, draw: renderer.info.render.calls, tri: renderer.info.render.triangles, pemain: pemain?.state, racers, track, lalin, config, sesi, portalAktif }; }, pasca, audio, camera, renderer, scene, kam, tombol, hud,
-  ubah, pilihMobil, mulaiBalapan, masukMenu, pindahKeMapTersambung, setKualitas(k) { config.kualitas = k; terapkanKualitas(); }, setSkala(k) { config.kualitas = 'x'; pasca.skala = k; }, otomatis(t = 'pro') { otomatis = t ? createAIController(1, t) : null; }, lewati() { hitung = 0.01; kam.awal = 0; }, manual(v) { manualFrame = v; lalu = performance.now(); }, langkah(n, dt = 1 / 60, g = true) { for (let i = 0; i < n; i++) { if (g || i === n - 1) satuFrame(dt); else langkahBalap(dt); } }, simulasi(n, dt = 1 / 60) { for (let i = 0; i < n; i++) langkahBalap(dt); },
-  pindah(s, v = 0, lat = 0) { const p = pemain.state; p.trackS = s; resetCarToTrack(p, track); track.titik(s, lat, 0, p.pos); p.lateral = lat; p.vel.set(-Math.sin(p.yaw) * v, 0, -Math.cos(p.yaw) * v); p.speed = v; p.wF = p.wR = v / 0.35; p.gear = v > 60 ? 5 : v > 45 ? 4 : v > 30 ? 3 : 2; kam.yaw = p.yaw; pasca.potongKamera(); if (p.ai) p.ai.sasaran = lat; if (otomatis) otomatis.sasaran = lat; },
+  ubah, pilihMobil, bukaGarasi, tutupGarasi, garasi, ruangGarasi, bukaPeta, tutupPeta, mulaiBalapan, mulaiJelajah, masukMenu, pindahKeMapTersambung, aturLingkungan, aturGrafis, bukaLive: (j) => hud.bukaLive(j, config), tutupLive: () => hud.tutupLive(), setKualitas(k) { config.kualitas = k; terapkanKualitas(); }, setSkala(k) { config.kualitas = 'x'; config.renderScale = 0; pasca.skala = k; }, otomatis(t = 'pro') { otomatis = t ? createAIController(1, t) : null; }, lewati() { hitung = 0.01; kam.awal = 0; }, manual(v) { manualFrame = v; lalu = performance.now(); }, langkah(n, dt = 1 / 60, g = true) { for (let i = 0; i < n; i++) { if (g || i === n - 1) satuFrame(dt); else langkahBalap(dt); } }, simulasi(n, dt = 1 / 60) { for (let i = 0; i < n; i++) langkahBalap(dt); },
+  pindah(s, v = 0, lat = 0, bawaLawan = false) {
+    const p = pemain.state; p.trackS = s; resetCarToTrack(p, track); track.titik(s, lat, 0, p.pos); p.lateral = lat;
+    p.vel.set(-Math.sin(p.yaw) * v, 0, -Math.cos(p.yaw) * v); p.speed = v; p.wF = p.wR = v / 0.35;
+    p.gear = v > 60 ? 5 : v > 45 ? 4 : v > 30 ? 3 : 2; p.totalProgress = Math.max(0, s - track.mulai);
+    if (bawaLawan) {
+      const offsets = [[14, -2.1], [-18, 2.2], [-38, -1.8]];
+      let oi = 0;
+      for (const r of racers) {
+        if (r === pemain) continue;
+        const [ds, lt] = offsets[oi++ % offsets.length], q = r.state, st = track.wrapS(s + ds), sm = track.sampleTrack(st);
+        track.titik(st, lt, 0, q.pos); q.trackS = st; q.lateral = lt; q.yaw = sm.yaw;
+        const qv = Math.max(18, v + (oi === 1 ? 0.5 : -0.6 * oi));
+        q.vel.set(-Math.sin(sm.yaw) * qv, 0, -Math.cos(sm.yaw) * qv); q.speed = qv; q.wF = q.wR = qv / 0.35;
+        q.totalProgress = Math.max(0, p.totalProgress + ds);
+        track.proyeksi(q.pos.x, q.pos.z, st, q.pr); r.pos.copy(q.pos);
+        if (r.ai) r.ai.sasaran = lt;
+      }
+    }
+    kam.yaw = p.yaw; pasca.potongKamera(); if (p.ai) p.ai.sasaran = lat; if (otomatis) otomatis.sasaran = lat;
+  },
 };

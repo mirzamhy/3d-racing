@@ -3,61 +3,154 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Apex GT3 · versi Claude</title>
+  <title>Apex GT3 · Surabaya Street Racing</title>
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
 
-  <section id="menu" class="layar">
-    <div class="kolom kiri">
-      <h1>Apex <span>GT3</span></h1>
-      <h2>Mobil</h2><div id="daftar-mobil" class="daftar"></div>
-      <h2>Rute</h2><div id="daftar-rute" class="daftar"></div>
-      <p class="ket"><span id="rute-ket"></span><br>Waktu terbaik: <b id="rekor"></b></p>
-      <p class="sumber">Peta © kontributor OpenStreetMap (ODbL)</p>
-    </div>
-    <div class="kolom kanan">
-      <p id="spec-brand" class="merek"></p><h3 id="spec-name"></h3><p id="spec-desc" class="ket"></p>
-      <dl id="spec-angka" class="angka"></dl>
-      <div class="stat"><span>Laju puncak</span><div><i id="stat-laju"></i></div><span>Tarikan</span><div><i id="stat-tarik"></i></div><span>Tikungan</span><div><i id="stat-tikung"></i></div><span>Rem</span><div><i id="stat-rem"></i></div></div>
-      <div class="opsi">
-        <span>Waktu</span><div id="opsi-timeId"></div><span>Putaran</span><div id="opsi-laps"></div><span>Lawan</span><div id="opsi-difficulty"></div>
-        <span>Transmisi</span><div id="opsi-manual"></div><span>Setir</span><div id="opsi-bantuan"></div><span>Grafis</span><div id="opsi-kualitas"></div>
+  <section id="menu" class="layar" aria-label="Menu Utama">
+    <div id="menu-sidebar" class="kolom sidebar">
+      <div class="brand-head">
+        <h1>APEX <span>GT3</span></h1>
+        <p id="menu-sub" class="sub-kecil">SURABAYA</p>
       </div>
-      <button id="btn-start" class="utama" type="button">Mulai balapan</button>
-      <div class="baris"><button id="btn-rev" type="button">Tahan untuk menggeber</button><button id="btn-sound" type="button">Suara nyala</button></div>
+      <div id="menu-view-isi" class="sidebar-body"></div>
+      <p id="menu-desc" class="ket-bawah"></p>
+      <p class="sumber">Peta © OpenStreetMap (ODbL)</p>
     </div>
-    <p class="tombol"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau panah <kbd>Spasi</kbd> rem tangan <kbd>Shift</kbd> dorongan ERS <kbd>F</kbd> pindah map <kbd>C</kbd> kamera <kbd>R</kbd> kembali ke jalan <kbd>Esc</kbd> jeda</p>
+
+    <div id="hub-car-pill" class="hub-pill">
+      <div class="pill-main">
+        <span id="pill-rating" class="rating-pill">740</span>
+        <div>
+          <b id="pill-car">BMW M4 Competition</b>
+          <small id="pill-meta">Tol Waru–Dupak · Mendung · Basah</small>
+        </div>
+      </div>
+    </div>
+
+    <div id="race-preview" class="kolom preview-card" hidden>
+      <canvas id="race-map-preview" width="420" height="220"></canvas>
+      <div class="preview-info">
+        <p class="sub-kecil" id="prev-format">CIRCUIT · 1 LAP</p>
+        <h3 id="prev-title">Tol Waru–Dupak · Pusat Kota</h3>
+        <p id="prev-sub" class="ket"></p>
+        <dl class="angka-kecil" id="prev-stats">
+          <div><dt>Jarak</dt><dd id="prev-dist">-</dd></div>
+          <div><dt>Terbaik</dt><dd id="prev-best">-</dd></div>
+          <div><dt>Lawan</dt><dd id="prev-diff">-</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <p class="tombol"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Kemudi <kbd>Shift</kbd> ERS <kbd>T</kbd> Cuaca &amp; Trafik <kbd>F</kbd> Pindah Map <kbd>M</kbd> Peta <kbd>C</kbd> Kamera <kbd>R</kbd> Reset <kbd>Esc</kbd> Jeda</p>
+  </section>
+
+  <section id="garasi" class="layar" aria-label="Garasi">
+    <div id="garasi-sidebar" class="kolom sidebar garasi-sidebar">
+      <div class="brand-head">
+        <p id="garasi-sub" class="sub-kecil">MY GARAGE</p>
+        <h3 id="garasi-nama"></h3>
+        <div class="rating-row">
+          <span id="garasi-rating" class="rating-pill">740</span>
+          <span id="garasi-tier" class="tier-label">SUPER</span>
+          <span id="garasi-ket" class="ket"></span>
+        </div>
+      </div>
+      <dl id="garasi-specs" class="angka-kecil"></dl>
+      <div class="stat stat-g">
+        <span>Top Speed</span><div class="bar-g"><i id="gstat-laju-b" class="base"></i><i id="gstat-laju-g" class="gain"></i></div>
+        <span>Accel</span><div class="bar-g"><i id="gstat-tarik-b" class="base"></i><i id="gstat-tarik-g" class="gain"></i></div>
+        <span>Grip</span><div class="bar-g"><i id="gstat-tikung-b" class="base"></i><i id="gstat-tikung-g" class="gain"></i></div>
+        <span>Brakes</span><div class="bar-g"><i id="gstat-rem-b" class="base"></i><i id="gstat-rem-g" class="gain"></i></div>
+      </div>
+      <div id="garasi-isi" class="sidebar-body"></div>
+      <p id="garasi-desc" class="ket-bawah"></p>
+    </div>
+  </section>
+
+  <section id="panel-live" class="layar" aria-label="Pengaturan Langsung">
+    <div class="kolom sidebar">
+      <div class="brand-head">
+        <p class="sub-kecil">LIVE SETTINGS</p>
+        <h3 id="live-judul">WEATHER &amp; TRAFFIC</h3>
+      </div>
+      <div id="live-isi" class="sidebar-body"></div>
+      <p id="live-desc" class="ket-bawah"></p>
+      <button id="btn-tutup-live" class="utama" type="button">Kembali ke Jalan</button>
+    </div>
   </section>
 
   <section id="hud" class="layar">
-    <div class="pojok ka"><div class="posisi"><span id="pos">1</span><small>/4</small><div><em id="lap-label">Sisa</em> <b id="lap"></b></div></div><ol id="standings" class="klasemen"></ol></div>
+    <div class="balap-kiri">
+      <div id="race-block" class="race-card">
+        <div class="race-head">
+          <div class="rh-col"><span class="rh-lbl">POS</span><p class="rh-val"><b id="pos">1</b><small>/4</small></p></div>
+          <div class="rh-col rh-lap"><span class="rh-lbl" id="lap-label">LAP</span><p class="rh-val rh-val-sm"><b id="lap">1/1</b></p></div>
+          <div id="lap-rem" class="race-rem"></div>
+        </div>
+        <ol id="standings" class="klasemen"></ol>
+      </div>
+      <div id="free-block" hidden>
+        <p class="free-kicker">FREE ROAM</p>
+        <p class="free-dist"><b id="free-km">0,0 km</b></p>
+        <p class="free-meta"><span id="free-env">Mendung · Basah</span></p>
+        <p class="free-hint"><kbd>T</kbd> Cuaca <kbd>M</kbd> Peta <kbd>Esc</kbd> Menu</p>
+      </div>
+    </div>
     <div class="tengah-atas">
-      <dl class="waktu"><div><dt id="loc-label">Posisi tol</dt><dd id="lap-time"></dd></div><div><dt>Waktu</dt><dd id="race-time"></dd></div><div><dt id="best-label">Terbaik</dt><dd id="best-time"></dd></div></dl>
-      <div id="lampu" class="lampu"><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="lampu" class="lampu" aria-live="polite"><div class="lampu-rail"><span class="lampu-pod"><i></i><i></i></span><span class="lampu-pod"><i></i><i></i></span><span class="lampu-pod"><i></i><i></i></span><span class="lampu-pod"><i></i><i></i></span><span class="lampu-pod"><i></i><i></i></span></div><b id="lampu-teks" class="lampu-teks"></b></div>
+      <div id="belok-warn" class="belok-warn" hidden></div>
+      <div id="prox-warn" class="prox-warn" hidden></div>
       <div id="pesan" class="pesan"><b id="pesan-a"></b><span id="pesan-b"></span></div>
       <div id="salah-arah" class="salah">Arah salah, putar balik</div>
       <div id="portal-pindah" class="portal"><div class="portal-info"><span id="portal-jarak"></span><b id="portal-nama"></b></div><button id="btn-portal" type="button"><kbd>F</kbd> Pindah map</button></div>
     </div>
-    <div class="pojok kn-alat"><div class="alat"><button id="btn-cam" type="button">Kamera: <span id="cam-name"></span></button><button id="btn-mute" type="button">Suara</button><button id="btn-pause" type="button">Jeda</button></div></div>
-    <div class="peta-bawah"><canvas id="peta" width="336" height="336"></canvas><p id="route-name"></p></div>
-    <div class="panel">
-      <canvas id="tacho" width="432" height="432" aria-hidden="true"></canvas>
-      <div class="utama-panel">
-        <div class="laju"><b id="speed">0</b><span>km/j</span></div>
-        <div class="gigi"><b id="gear">1</b><span id="trans"></span></div>
-      </div>
-      <div class="batang"><span>Gas</span><div><i id="gas-bar"></i></div><span>Rem</span><div><i id="rem-bar"></i></div><span>ERS</span><div class="ers"><i id="ers-bar"></i></div></div>
-      <div class="tag"><span id="tag-abs">ABS</span><span id="tag-tc">TC</span><span id="tag-slip">Slipstream</span></div>
+    <div class="balap-kanan">
+      <b id="race-time"></b>
+      <p><span id="best-label">Terbaik</span> <span id="best-time"></span></p>
+      <span id="fps-badge" class="fps-badge" hidden>60 FPS</span>
     </div>
+    <div class="navigasi"><p class="jalan"><b id="jalan-kini"></b><span id="jalan-lanjut"></span></p><canvas id="peta" width="468" height="468" role="img" aria-label="Peta sekitar mobil"></canvas></div>
+    <div class="panel"><div class="tag"><span id="tag-abs">ABS</span><span id="tag-tc">TC</span><span id="tag-slip">Slipstream</span></div><canvas id="tacho" width="570" height="510" aria-hidden="true"></canvas><p class="baca"><span id="speed">0</span> km/j, gigi <span id="gear">1</span></p></div>
     <div id="touch" class="sentuh"><div><button data-key="left" aria-label="Belok kiri">‹</button><button data-key="right" aria-label="Belok kanan">›</button></div><div><button data-key="boost">ERS</button><button data-key="brake">Rem</button><button data-key="gas">Gas</button></div></div>
+    <div id="alat-sentuh" class="alat-sentuh"><button id="btn-peta-sentuh" type="button">Peta</button><button id="btn-pause" type="button">Jeda</button></div>
   </section>
 
-  <section id="pause" class="layar tirai"><div class="kartu"><h3>Jeda</h3><button id="btn-resume" class="utama" type="button">Lanjutkan</button><button id="btn-end-free" type="button" style="display:none">Akhiri jelajah &amp; hasil</button><button id="btn-restart" type="button">Ulangi balapan</button><button id="btn-menu" type="button">Kembali ke menu</button></div></section>
+  <section id="pause" class="layar" aria-label="Jeda">
+    <div class="kolom sidebar sidebar-pause">
+      <div class="brand-head">
+        <p class="sub-kecil">PAUSED</p>
+        <h3>APEX GT3</h3>
+        <p id="route-name" class="ket"></p>
+      </div>
+      <div class="sidebar-body pause-list">
+        <button id="btn-resume" class="utama" type="button">Lanjutkan</button>
+        <button id="btn-pause-weather" class="nav-item" type="button">Weather &amp; Traffic</button>
+        <button id="btn-pause-garasi" class="nav-item" type="button">My Garage</button>
+        <button id="btn-peta" class="nav-item" type="button">Peta &amp; Pindah Map</button>
+        <button id="btn-pause-graphics" class="nav-item" type="button">Graphics</button>
+        <button id="btn-cam" class="nav-item" type="button">Kamera: <span id="cam-name"></span></button>
+        <button id="btn-mute" class="nav-item" type="button">Suara nyala</button>
+        <button id="btn-end-free" class="nav-item" type="button" style="display:none">Akhiri Jelajah &amp; Hasil</button>
+        <button id="btn-restart" class="nav-item" type="button">Ulangi Sesi</button>
+        <button id="btn-menu" class="nav-item" type="button">Kembali ke Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="peta-besar" class="layar" aria-label="Peta rute">
+    <canvas></canvas>
+    <div class="judul-peta"><h3></h3><p><span class="panjang"></span>, <i style="background:#f58c1b"></i>tol <i style="background:#55c8f5"></i>jalan kota</p><div class="saring"></div></div>
+    <div class="zum"><button data-zoom="+" type="button" aria-label="Perbesar">+</button><button data-zoom="-" type="button" aria-label="Perkecil">−</button><button data-zoom="o" type="button">Mobilku</button></div>
+    <div class="titik" hidden><b></b><p></p><button type="button"></button></div>
+    <button id="btn-tutup-peta" type="button"><kbd>M</kbd> Tutup peta</button>
+  </section>
+
   <section id="finish" class="layar tirai"><div class="kartu lebar"><h3 id="finish-judul"></h3><dl class="angka"><div><dt id="res-lbl-1">Waktu</dt><dd id="res-total"></dd></div><div><dt id="res-lbl-2">Rekor</dt><dd id="res-best"></dd></div><div><dt id="res-lbl-3">Laju puncak</dt><dd id="res-top"></dd></div></dl><ol id="finish-tabel" class="klasemen besar"></ol><div class="baris"><button id="btn-again" class="utama" type="button">Balapan lagi</button><button id="btn-menu2" type="button">Menu</button></div></div></section>
-  <section id="loading" class="layar tampil"><h1>Apex <span>GT3</span></h1><div class="muat"><i id="loading-bar"></i></div><p id="loading-text"></p></section>
+  <section id="loading" class="layar tampil"><h1>APEX <span>GT3</span></h1><div class="muat"><i id="loading-bar"></i></div><p id="loading-text"></p></section>
 
   <script type="module" src="./js/main.js"></script>
 </body>
