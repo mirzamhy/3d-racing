@@ -70,6 +70,8 @@ function buatBahan() {
 const acak = (b) => () => { b |= 0; b = (b + 0x6d2b79f5) | 0; let t = Math.imul(b ^ (b >>> 15), 1 | b); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const LAJUR = [-3.8, 0], JAUH_GAMBAR = 1400;
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _s = new THREE.Vector3(1, 1, 1), _f = new THREE.Frustum(), _bola = new THREE.Sphere();
+/** Mengunggah hanya instance yang dipakai, bukan seluruh larik. */
+const kirim = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n * 16); a.needsUpdate = true; };
 
 export class TollTrafficManager {
   constructor(scene, track, kepadatan = 1) {
@@ -102,10 +104,12 @@ export class TollTrafficManager {
     for (const v of this.vehicles) { const k = v.jenis.id + v.warna; let g = this.kelompok.find((x) => x.k === k); if (!g) { g = { k, jenis: v.jenis, warna: v.warna, isi: [] }; this.kelompok.push(g); } g.isi.push(v); }
     for (const g of this.kelompok) {
       const n = g.isi.length, b = g.jenis.badan[g.warna];
+      if (!n) continue;
       const im = (gg, m, c, bayang) => { const geo = gg.clone(); if (m === B.opak) geo.setAttribute('aLampu', new THREE.InstancedBufferAttribute(new Float32Array(c * 2), 2)); const o = new THREE.InstancedMesh(geo, m, c); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.castShadow = bayang; o.receiveShadow = true; this.group.add(o); return o; };
       g.lod = [im(b.opak, B.opak, n, true), im(b.sedang, B.opak, n, true), im(b.jauh, B.opak, n, false)]; if (b.kaca) g.kaca = im(b.kaca, B.kaca, n, false); g.roda = im(g.jenis.roda, B.opak, n * g.jenis.posRoda.length, true);
     }
-    this.bayang = this._alas('bayang', 0x000000, 0.6); if (t.headlights) this.sorot = this._alas('sorot', new THREE.Color(1, 0.93, 0.8).multiplyScalar(t.isNight ? 0.30 : 0.10), 1);
+    this.bayang = this.vehicles.length ? this._alas('bayang', 0x000000, 0.6) : null;
+    if (t.headlights && this.vehicles.length) this.sorot = this._alas('sorot', new THREE.Color(1, 0.93, 0.8).multiplyScalar(t.isNight ? 0.30 : 0.10), 1);
     this.update(0, null, null, null);
   }
 
@@ -148,12 +152,13 @@ export class TollTrafficManager {
     let sPemainMin = Infinity, sPemainMax = -Infinity;
     if (racers && !T.tutup) for (const r of racers) { sPemainMin = Math.min(sPemainMin, r.state.trackS); sPemainMax = Math.max(sPemainMax, r.state.trackS); }
 
+    for (const v of this.vehicles) v.aktif = this._aktif(v); // dihitung sekali per bingkai, dipakai semua pasangan di bawah
     for (const v of this.vehicles) {
       // Di jalan kota Surabaya, laju lalu lintas otomatis lebih tenang (~68% kecepatan tol)
       const skalaKota = v.jenis.kotaOnly ? 1.0 : (diKota(v.s) ? 0.68 : 1.0);
       let target = v.v0 * skalaKota * (v.terguncang > 0 ? 0.72 : 1), dekat = 1e9, vd = 0;
-      const akt = this._aktif(v);
-      for (const o of this.vehicles) { if (o === v || o.arah !== v.arah || !this._aktif(o) || Math.abs(o.lat - v.lat) > 1.9) continue; const d = dS(o.s, v.s) * v.arah - o.jenis.L - v.jenis.L; if (d > -2 && d < dekat) { dekat = d; vd = o.v; } }
+      const akt = v.aktif;
+      for (const o of this.vehicles) { if (o === v || o.arah !== v.arah || !o.aktif || Math.abs(o.lat - v.lat) > 1.9) continue; const d = dS(o.s, v.s) * v.arah - o.jenis.L - v.jenis.L; if (d > -2 && d < dekat) { dekat = d; vd = o.v; } }
       if (racers && v.arah > 0 && akt) for (const r of racers) { const s = r.state; if (Math.abs(s.lateral - v.lat) > v.jenis.W + 0.9) continue; const d = dS(s.trackS, v.s) - v.jenis.L - 2.3; if (d > -1 && d < dekat) { dekat = d; vd = Math.max(0, s.speed); } }
 
       // Pindah lajur otonom + sein berkedip saat kendaraan penumpang terhalang truk/bus lambat
@@ -208,7 +213,7 @@ export class TollTrafficManager {
 
       this._tempat(v); v.putar += v.v * dt / v.jenis.jari;
 
-      if (!racers || v.arah < 0 || !this._aktif(v)) continue;
+      v.aktif = this._aktif(v); if (!racers || v.arah < 0 || !v.aktif) continue;
       for (const r of racers) {
         const s = r.state, dx = s.pos.x - v.pos.x, dz = s.pos.z - v.pos.z, jr = v.jenis.L + 4.5; if (dx * dx + dz * dz > jr * jr) continue;
         const k = tabrakKotak(s, v, undefined, [v.jenis.W, v.jenis.L]);
@@ -218,8 +223,8 @@ export class TollTrafficManager {
           v.lat += (v.pos.x - px) * c - (v.pos.z - pz) * q; v.v = Math.max(0, -v.vel.x * q - v.vel.z * c); v.vLat = v.vel.x * c - v.vel.z * q; v.vBelok = v.yawRate; if (h > 0.02) v.terguncang = 1.2 + h * 5;
           s.carHitIntensity = Math.max(s.carHitIntensity, h);
         } else if (s.isPlayer && v.dekatTunggu <= 0 && s.speed > 44 && s.speed - v.v > 14) {
-          const lok = dx * Math.cos(v.yaw) - dz * Math.sin(v.yaw), maju = -dx * Math.sin(v.yaw) - dz * Math.cos(v.yaw);
-          if (Math.abs(maju) < 1.6 && Math.abs(lok) < v.jenis.W + 0.98 + 0.95) { v.dekatTunggu = 4; s.ers = Math.min(1, s.ers + 0.14); kejadian?.(Math.round(s.speed * 3.6), Math.abs(lok) - v.jenis.W - 0.98, Math.sign(-lok), v); }
+          const lebar = s.spec.physics.setengah[0], lok = dx * Math.cos(v.yaw) - dz * Math.sin(v.yaw), maju = -dx * Math.sin(v.yaw) - dz * Math.cos(v.yaw);
+          if (Math.abs(maju) < 1.6 && Math.abs(lok) < v.jenis.W + lebar + 0.95) { v.dekatTunggu = 4; s.ers = Math.min(1, s.ers + 0.14); kejadian?.(Math.round(s.speed * 3.6), Math.abs(lok) - v.jenis.W - lebar, Math.sign(-lok), v); }
         }
       }
     }
@@ -237,16 +242,16 @@ export class TollTrafficManager {
     for (const g of this.kelompok) {
       const n = [0, 0, 0]; let nk = 0, nr = 0;
       for (const v of g.isi) {
-        if (!this._aktif(v)) continue;
-        const d = kam ? v.pos.distanceTo(kam.position) : 0; if (d > JAUH_GAMBAR) continue; _bola.center.copy(v.pos); _bola.center.y += 1.5; _bola.radius = v.jenis.L + 1; const tampak = !kam || _f.intersectsSphere(_bola); if (!tampak && d > 45) continue;
+        if (!v.aktif) continue;
+        const d = kam ? v.pos.distanceTo(kam.position) : 0; if (d > JAUH_GAMBAR) continue; _bola.center.copy(v.pos); _bola.center.y += 1.5; _bola.radius = v.jenis.L + 1; const tampak = !kam || _f.intersectsSphere(_bola); if (!tampak && d > (kam.userData.spion ? 230 : 45)) continue;
         const l = d < 26 ? 0 : d < 85 ? 1 : 2, o = g.lod[l], idx = n[l]++; o.setMatrixAt(idx, v.matriks);
-        const arr = o.geometry.attributes.aLampu.array; arr[idx * 2] = v.rem; arr[idx * 2 + 1] = v.sein;
+        const at = o.geometry.attributes.aLampu, arr = at.array, rem = v.rem < 0.02 ? 0 : v.rem > 0.98 ? 1 : v.rem; if (arr[idx * 2] !== Math.fround(rem) || arr[idx * 2 + 1] !== v.sein) { arr[idx * 2] = rem; arr[idx * 2 + 1] = v.sein; at.needsUpdate = true; }
         if (l < 2) { if (g.kaca && l === 0) g.kaca.setMatrixAt(nk++, v.matriks); for (const r of g.jenis.posRoda) { _q.setFromEuler(_e.set(-v.putar * r.sisi, r.sisi < 0 ? Math.PI : 0, 0, 'YXZ')); _m.compose(r.p, _q, _s.set(1, 1, 1)); g.roda.setMatrixAt(nr++, _m.premultiply(v.matriks)); } }
         if (d < 420) { alas(this.bayang, v, v.jenis.W * 2.35, v.jenis.L * 2.12, v.jenis.tz); alas(this.sorot, v, 8, 26, -v.jenis.L - 12.6 + v.jenis.tz); ib++; }
       }
-      const isi = (o, c) => { if (!o) return; o.count = c; o.visible = c > 0; o.instanceMatrix.needsUpdate = true; if (o.geometry.attributes.aLampu) o.geometry.attributes.aLampu.needsUpdate = true; }; g.lod.forEach((o, i) => isi(o, n[i])); isi(g.kaca, nk); isi(g.roda, nr);
+      const isi = (o, c) => { if (!o) return; o.count = c; o.visible = c > 0; if (c) kirim(o.instanceMatrix, c); }; g.lod.forEach((o, i) => isi(o, n[i])); isi(g.kaca, nk); isi(g.roda, nr);
     }
-    for (const o of [this.bayang, this.sorot]) if (o) { o.count = ib; o.visible = ib > 0; o.instanceMatrix.needsUpdate = true; }
+    for (const o of [this.bayang, this.sorot]) if (o) { o.count = ib; o.visible = ib > 0; if (ib) kirim(o.instanceMatrix, ib); }
   }
 
   terdekat(p, n) { return this.vehicles.map((v) => [v.pos.distanceToSquared(p), v]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]); }

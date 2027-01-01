@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Dinamika mobil GT3 (model sepeda dua poros, langkah tetap 240 Hz).
+ * Dinamika mobil (model sepeda dua poros, langkah tetap 240 Hz).
  *  - Ban: kurva slip gabungan. Gas atau rem berlebih mengurangi daya belok.
  *  - Beban poros berubah oleh gas, rem, tanjakan, dan gaya tekan aerodinamika.
  *  - RPM mengikuti putaran roda lewat rasio gigi; kopling selip hanya saat start.
@@ -9,7 +9,8 @@ import * as THREE from 'three';
  * Tanda: yaw + = kiri, setir + = kiri, lateral + = kanan.
  */
 const G = 9.81, H = 1 / 240;
-const V_REDLINE = [0, 26, 36, 46.5, 57.5, 69.5, 84]; // laju (m/s) pada garis merah tiap gigi
+// Laju (m/s) pada garis merah tiap gigi untuk mobil berlaju puncak 79,2 m/s; diskalakan ke laju puncak tiap mobil
+const V_REDLINE = { 5: [0, 22, 38, 54.5, 69.5, 84], 6: [0, 26, 36, 46.5, 57.5, 69.5, 84] };
 const PUNCAK_F = 0.118, PUNCAK_R = 0.108, PUNCAK_K = 0.095;
 const GRIP_BELAKANG = 1.20, GRIP_REM_TANGAN = 1.045, PEKA_BEBAN = 0.4; // cadangan grip poros belakang: depan habis lebih dulu, jadi lepas gas saat menikung tidak memutar mobil
 
@@ -19,6 +20,10 @@ const WATAK = {
   v6: { torsi: [[0, 0.42], [0.25, 0.68], [0.45, 1.0], [0.78, 0.97], [0.92, 0.86], [1, 0.74]], beratDepan: 0.440, inersia: 0.11, cg: 0.40, langsam: 1250 },
   v8: { torsi: [[0, 0.60], [0.25, 0.82], [0.5, 0.97], [0.68, 1.0], [0.88, 0.90], [1, 0.76]], beratDepan: 0.480, inersia: 0.17, cg: 0.43, langsam: 980 },
   v10: { torsi: [[0, 0.50], [0.25, 0.74], [0.5, 0.90], [0.76, 1.0], [0.92, 0.95], [1, 0.84]], beratDepan: 0.425, inersia: 0.13, cg: 0.40, langsam: 1200 },
+  rb26: { torsi: [[0, 0.42], [0.3, 0.68], [0.5, 0.98], [0.62, 1.0], [0.85, 0.93], [1, 0.76]], beratDepan: 0.550, inersia: 0.15, cg: 0.46, langsam: 950 },
+  flat4: { torsi: [[0, 0.44], [0.28, 0.70], [0.46, 1.0], [0.78, 0.97], [0.92, 0.88], [1, 0.76]], beratDepan: 0.530, inersia: 0.12, cg: 0.42, langsam: 850 },
+  i4s: { torsi: [[0, 0.58], [0.3, 0.82], [0.55, 0.95], [0.68, 1.0], [0.88, 0.97], [1, 0.86]], beratDepan: 0.520, inersia: 0.11, cg: 0.46, langsam: 900 },
+  i4: { torsi: [[0, 0.62], [0.3, 0.90], [0.55, 0.98], [0.72, 1.0], [0.9, 0.92], [1, 0.80]], beratDepan: 0.610, inersia: 0.08, cg: 0.50, langsam: 800 },
 };
 const interp = (t, x) => { if (x <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, b] = t[i - 1], [c, d] = t[i]; return b + (d - b) * (x - a) / (c - a); } return t[t.length - 1][1]; };
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -29,9 +34,9 @@ function siapkan(spec) {
   if (spec._f) return spec._f;
   const p = spec.physics, w = WATAK[spec.soundProfile], m = p.mass, Lw = p.wheelbase, R = p.wheelRadiusR, wr = p.redlineRpm * Math.PI / 30;
   let pk = 0; for (let x = 0.3; x <= 1; x += 0.01) pk = Math.max(pk, interp(w.torsi, x) * x * wr);
-  const gigi = V_REDLINE.map((v) => (v ? wr * R / v : 0));
+  const vGigi = V_REDLINE[p.gigi || 6].map((v) => v * p.topSpeed / 79.2), gigi = vGigi.map((v) => (v ? wr * R / v : 0)); // laju garis merah dan rasio akhir tiap gigi
   const mu = p.gripG * 0.985, cd = (p.peakPowerW * 0.91 - 230 * p.topSpeed) / p.topSpeed ** 3;
-  return (spec._f = { m, Lw, R, a: Lw * (1 - w.beratDepan), b: Lw * w.beratDepan, h: w.cg, Iz: m * 1.52, w, wr, torsiMaks: p.peakPowerW / pk, gigi, mu, cd, tekan: 1.75 + (p.aeroDownforce - 0.0022) * 700, rem: p.brakeDecel * m * 1.18, Iroda: 2.6 });
+  return (spec._f = { m, Lw, R, a: Lw * (1 - w.beratDepan), b: Lw * w.beratDepan, h: w.cg, Iz: m * 1.52, w, wr, torsiMaks: p.peakPowerW / pk, gigi, vGigi, nGigi: gigi.length - 1, depan: p.gerakDepan || 0, mu, cd, tekan: 1.75 + (p.aeroDownforce - 0.0022) * 700, rem: p.brakeDecel * m * 1.18, jagaTC: 0.9 + 0.2 * clamp((p.peakPowerW / m - 300) / 90, 0, 1), remDepan: Math.max(0.61, 0.63 + (w.beratDepan - 0.49) * 0.7), Iroda: 2.6 });
 }
 
 /** Batas belok pada laju u: percepatan samping maksimum dan sudut roda saat setir penuh. Dipakai pengemudi AI. */
@@ -105,7 +110,7 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
 
   // --- Mesin dan kopling ---
   const tikung = Math.min(1, Math.abs(aR) / PUNCAK_R); // 0 lurus, 1 ban belakang di puncak slip samping
-  const rasio = st.gear > 0 ? f.gigi[st.gear] : -f.gigi[1], we = Math.abs(st.wR * rasio), wl = f.w.langsam * Math.PI / 30, wLaunch = f.wr * 0.62;
+  const rasio = st.gear > 0 ? f.gigi[st.gear] : -f.gigi[1], we = Math.abs((st.wR * (1 - f.depan) + st.wF * f.depan) * rasio), wl = f.w.langsam * Math.PI / 30, wLaunch = f.wr * 0.62;
   let wm = we, terkunci = !st.handbrake, gas = st.shiftCutTimer > 0 || st.handbrake ? 0 : st.throttle; // rem tangan memutus kopling
   if (st.handbrake) wm = f.wr * (0.35 + 0.45 * st.throttle);
   if (Math.abs(st.gear) === 1) { const target = wl + (wLaunch - wl) * st.throttle; if (we < target) { wm = target; terkunci = false; } }
@@ -117,7 +122,7 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
   st.rpm += (wm * 30 / Math.PI - st.rpm) * Math.min(1, dt * (terkunci ? 60 : 9)); st.bebanMesin = gas;
 
   // --- Rem ---
-  let rem = st.brake * f.rem * (1 + tekan / (f.m * G) * 0.7), remF = rem * 0.63 * f.R, remR = rem * 0.37 * f.R * (1 - 0.7 * tikung); // rem belakang mengendur saat menikung
+  let rem = st.brake * f.rem * (1 + tekan / (f.m * G) * 0.7), remF = rem * f.remDepan * f.R, remR = rem * (1 - f.remDepan) * f.R * (1 - 0.7 * tikung); // rem belakang mengendur saat menikung
   if (st.handbrake) remR += 5200 * f.R * 0.9;
   const vF = (u * cd - (v - f.a * r) * sd), vFl = (v - f.a * r) * cd + u * sd, vR = u, vRl = v + f.b * r; // kecepatan titik kontak dalam sumbu roda
   const nF = Math.max(Math.abs(vF), 3.2), nR = Math.max(Math.abs(vR), 3.2);
@@ -128,8 +133,9 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
     const amb = 0.8 - 0.7 * tikung; // sambil menikung, ABS menyisakan cengkeraman samping di belakang
     if (!st.handbrake && kR < -PUNCAK_K * amb) { const c = clamp((-kR / PUNCAK_K - amb) * 1.8, 0, 0.96); remR *= 1 - c; st.abs = Math.max(st.abs, c); }
   }
-  const batasTC = 1.62 - 0.5 * bantuan - 0.9 * tikung; // sambil menikung, TC menyisakan cengkeraman samping
-  if (kR > PUNCAK_K * batasTC) { const c = clamp((kR / PUNCAK_K - batasTC) * 1.1, 0, 0.93); T *= 1 - c; st.tc = c; }
+  const batasTC = 1.62 - 0.5 * bantuan - f.jagaTC * tikung; // sambil menikung, TC menyisakan cengkeraman samping
+  const kT = f.depan >= 1 ? kF : f.depan > 0 ? Math.max(kF, kR) : kR; // slip roda penggerak
+  if (kT > PUNCAK_K * batasTC) { const c = clamp((kT / PUNCAK_K - batasTC) * 1.1, 0, 0.93); T *= 1 - c; st.tc = c; }
 
   // --- Ban ---
   // Poros yang terbebani lebih punya koefisien gesek lebih kecil, yang ringan lebih besar
@@ -140,9 +146,10 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
   st.slipF = rF; st.slipR = rR;
   // Putaran roda diselesaikan implisit supaya stabil saat roda hampir berhenti
   const putar = (w, M, rem2, Fx, n, Fz, I) => { const K = mu * Fz * 2.82 / PUNCAK_K * f.R * f.R / n, q = w + dt * (M - Fx * f.R) / I / (1 + dt * K / I), b = rem2 * dt / I / (1 + dt * K / I); return Math.abs(q) <= b ? 0 : q - Math.sign(q) * b; };
-  st.wF = putar(st.wF, 0, remF, FxF, nF, FzF, f.Iroda);
-  const Ir = f.Iroda + (terkunci && st.shiftCutTimer <= 0 ? f.w.inersia * rasio * rasio : 0);
-  st.wR = putar(st.wR, T * rasio * 0.91, remR + seret * Math.abs(rasio), FxR, nR, FzR, Ir);
+  // Torsi dibagi ke poros depan dan belakang; inersia mesin menempel ke poros yang digerakkan
+  const kd = f.depan, kb = 1 - kd, Im = terkunci && st.shiftCutTimer <= 0 ? f.w.inersia * rasio * rasio : 0, Mp = T * rasio * 0.91, sr = seret * Math.abs(rasio);
+  st.wF = putar(st.wF, Mp * kd, remF + sr * kd, FxF, nF, FzF, f.Iroda + Im * kd);
+  st.wR = putar(st.wR, Mp * kb, remR + sr * kb, FxR, nR, FzR, f.Iroda + Im * kb);
 
   // --- Jumlah gaya ---
   const udara = f.cd * (st.slipstream ? 0.72 : 1) * u * au, guling = 230 * clamp(u, -1, 1) * (bahu ? 2.2 : 1);
@@ -165,12 +172,13 @@ function langkah(st, inp, track, dt, f, bantuan) { // bantuan 0..1
   track.proyeksi(st.pos.x, st.pos.z, st.trackS, p); st.trackS = p.s; st.lateral = p.lateral; dinding(st, track, p);
 }
 
-const SETENGAH_L = 2.28, SETENGAH_W = 0.98;
+/** Setengah lebar dan setengah panjang bodi, untuk dinding dan tumbukan. */
+const UKURAN = [0.98, 2.28], ukuran = (c) => c.spec?.physics.setengah || UKURAN;
 function dinding(st, track, p) {
   if (p.lateral > track.wallLeft + 2.6 && p.lateral < track.wallRight - 2.6) return;
-  const fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw), kx = -fz, kz = fx, f = siapkan(st.spec);
+  const fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw), kx = -fz, kz = fx, f = siapkan(st.spec), [SW, SL] = ukuran(st);
   for (const sf of [1, -1]) for (const sk of [1, -1]) {
-    const ox = fx * SETENGAH_L * sf + kx * SETENGAH_W * sk, oz = fz * SETENGAH_L * sf + kz * SETENGAH_W * sk, lat = p.lateral + ox * p.rx + oz * p.rz;
+    const ox = fx * SL * sf + kx * SW * sk, oz = fz * SL * sf + kz * SW * sk, lat = p.lateral + ox * p.rx + oz * p.rz;
     const sisi = lat < track.wallLeft ? -1 : lat > track.wallRight ? 1 : 0; if (!sisi) continue;
     const dalam = sisi < 0 ? track.wallLeft - lat : lat - track.wallRight, nx = -p.rx * sisi, nz = -p.rz * sisi;
     st.pos.x += nx * dalam; st.pos.z += nz * dalam; p.lateral += -sisi * dalam;
@@ -204,11 +212,11 @@ export function stepCarPhysics(st, input, track, dt, { raceTime, totalLaps, canM
   // Girboks
   const lama = st.gear;
   if (st.gear > 0) {
-    const rpmRoda = Math.abs(st.wR) * f.gigi[st.gear] * 30 / Math.PI, lantai = Math.max(0, st.speed) * f.gigi[st.gear] / f.R * 30 / Math.PI;
-    if (input.manual) { if (input.shiftUp && st.gear < 6) st.gear++; if (input.shiftDown && st.gear > 1 && st.speed < V_REDLINE[st.gear - 1] * 1.02) st.gear--; }
+    const rpmRoda = Math.abs(st.wR * (1 - f.depan) + st.wF * f.depan) * f.gigi[st.gear] * 30 / Math.PI, lantai = Math.max(0, st.speed) * f.gigi[st.gear] / f.R * 30 / Math.PI;
+    if (input.manual) { if (input.shiftUp && st.gear < f.nGigi) st.gear++; if (input.shiftDown && st.gear > 1 && st.speed < f.vGigi[st.gear - 1] * 1.02) st.gear--; }
     else if (st.shiftCutTimer <= 0) {
-      if (st.gear < 6 && lantai > ps.redlineRpm * (0.80 + 0.165 * st.throttle) && rpmRoda > ps.redlineRpm * 0.78 && st.waktuGigi > 0.28 && st.throttle > 0.05) st.gear++;
-      else if (st.gear > 1 && st.speed < V_REDLINE[st.gear - 1] * (st.brake > 0.2 ? 0.86 : st.throttle > 0.8 ? 0.80 : 0.62) && st.waktuGigi > (st.brake > 0.2 ? 0.16 : 0.45)) st.gear--;
+      if (st.gear < f.nGigi && lantai > ps.redlineRpm * (0.80 + 0.165 * st.throttle) && rpmRoda > ps.redlineRpm * 0.78 && st.waktuGigi > 0.28 && st.throttle > 0.05) st.gear++;
+      else if (st.gear > 1 && st.speed < f.vGigi[st.gear - 1] * (st.brake > 0.2 ? 0.86 : st.throttle > 0.8 ? 0.80 : 0.62) && st.waktuGigi > (st.brake > 0.2 ? 0.16 : 0.45)) st.gear--;
     }
     if (st.speed < 0.6 && rem > 0.5 && gas < 0.1) { st.mundur = (st.mundur || 0) + dt; if (st.mundur > 0.25) st.gear = -1; } else st.mundur = 0;
   } else if (st.speed > -0.8 && gas < 0.1 && rem > 0.5) st.gear = 1;
@@ -274,7 +282,7 @@ export function stepCarPhysics(st, input, track, dt, { raceTime, totalLaps, canM
 
 /** Tumbukan dua kotak berorientasi (SAT). b boleh kendaraan lalu lintas yang bermassa besar. */
 const _sudut = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-export function tabrakKotak(a, b, A = [SETENGAH_W, SETENGAH_L], B = [SETENGAH_W, SETENGAH_L]) {
+export function tabrakKotak(a, b, A = ukuran(a), B = ukuran(b)) {
   const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z; if (dx * dx + dz * dz > (A[1] + B[1] + 0.6) ** 2) return null;
   const sb = (y) => [[Math.cos(y), -Math.sin(y)], [-Math.sin(y), -Math.cos(y)]], X = sb(a.yaw), Y = sb(b.yaw); let min = Infinity, n = null;
   for (const [ax, az] of [...X, ...Y]) { const d = dx * ax + dz * az, ra = A[0] * Math.abs(X[0][0] * ax + X[0][1] * az) + A[1] * Math.abs(X[1][0] * ax + X[1][1] * az), rb = B[0] * Math.abs(Y[0][0] * ax + Y[0][1] * az) + B[1] * Math.abs(Y[1][0] * ax + Y[1][1] * az), o = ra + rb - Math.abs(d); if (o <= 0) return null; if (o < min) { min = o; n = d < 0 ? [-ax, -az] : [ax, az]; } }

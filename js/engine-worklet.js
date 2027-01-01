@@ -1,5 +1,5 @@
 /**
- * Mesin GT3 dari pulsa pembuangan, bukan dari osilator.
+ * Mesin dari pulsa pembuangan, bukan dari osilator.
  * Tiap silinder melepas pulsa tekanan pada sudut engkolnya sendiri -> header dengan panjang berbeda ->
  * pipa per bank (waveguide, pantulan terbalik di ujung terbuka) -> knalpot -> radiasi ke udara.
  * Deru gas, induksi, girboks gigi lurus, dan turbo menempel pada pulsa dan putaran yang sama.
@@ -11,6 +11,11 @@ const MESIN = {
   v6: { api: [0, 120, 240, 360, 480, 600], bank: [0, 1, 0, 1, 0, 1], header: [1.3, 1.35, 1.5, 1.42, 1.38, 1.55], pipa: [1.10, 1.14], ekor: 0.40, balik: 0.66, tajam: 0.62, kasar: 0.58, tabrak: 1.8, campur: [1, 0.92], turbo: 0.9, induksi: 0.5, gigi: 0.9, resInd: 460, lv: 0.95 },
   v8: { api: [0, 90, 180, 270, 360, 450, 540, 630], bank: [0, 1, 0, 0, 1, 0, 1, 1], header: [1.7, 1.9, 1.75, 2.1, 1.8, 2.0, 1.65, 2.05], pipa: [1.95, 2.10], ekor: 0.58, balik: 0.70, tajam: 0.70, kasar: 0.62, tabrak: 2.1, campur: [1, 0.72], turbo: 0, induksi: 0.75, gigi: 0.85, resInd: 260, lv: 0.95 },
   v10: { api: [0, 54, 144, 198, 288, 342, 432, 486, 576, 630], bank: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1], header: [1.25, 1.3, 1.35, 1.28, 1.4, 1.33, 1.22, 1.37, 1.3, 1.42], pipa: [0.98, 1.02], ekor: 0.36, balik: 0.66, tajam: 1.0, kasar: 0.42, tabrak: 2.0, campur: [1, 0.74], turbo: 0, induksi: 1.0, gigi: 0.95, resInd: 520, lv: 0.85 },
+  // RB26: enam silinder segaris, dua turbo kecil. flat4: header kiri dan kanan tidak sama panjang, jadi pulsanya pincang dan bergemuruh.
+  rb26: { api: [0, 120, 240, 360, 480, 600], bank: [0, 0, 0, 1, 1, 1], header: [1.6, 1.75, 1.68, 1.66, 1.78, 1.62], pipa: [1.30, 1.36], ekor: 0.60, balik: 0.66, tajam: 0.58, kasar: 0.36, tabrak: 1.6, campur: [1, 0.95], turbo: 1.0, induksi: 0.55, gigi: 0.45, resInd: 380, lv: 1.25 },
+  flat4: { api: [0, 180, 360, 540], bank: [0, 0, 1, 1], header: [1.8, 2.1, 3.9, 4.3], pipa: [1.75, 1.90], ekor: 0.62, balik: 0.60, tajam: 0.50, kasar: 0.50, tabrak: 1.7, campur: [1, 0.80], turbo: 0.7, induksi: 0.45, gigi: 0.40, resInd: 300, lv: 1.35 },
+  i4s: { api: [0, 180, 360, 540], bank: [0, 1, 0, 1], header: [1.5, 1.6, 1.55, 1.48], pipa: [1.25, 1.30], ekor: 0.45, balik: 0.62, tajam: 0.80, kasar: 0.46, tabrak: 1.8, campur: [1, 0.90], turbo: 0, induksi: 1.0, gigi: 0.45, resInd: 420, lv: 1.15 },
+  i4: { api: [0, 180, 360, 540], bank: [0, 1, 0, 1], header: [1.3, 1.4, 1.35, 1.32], pipa: [1.60, 1.64], ekor: 0.70, balik: 0.48, tajam: 0.35, kasar: 0.34, tabrak: 1.1, campur: [1, 0.96], turbo: 0, induksi: 0.65, gigi: 0.30, resInd: 340, lv: 1.10 },
 };
 const NT = 2048, C_GAS = 560;
 
