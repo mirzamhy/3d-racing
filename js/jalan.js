@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 /** Permukaan jalan, pembatas, lampu, rambu, gerbang, jembatan. Semua mengikuti garis tengah L (lihat track.js). */
 
 const LAMPU_AWAL = 34, LAMPU_JARAK = 44, KUAT_LAMPU = 250;
+const uWaktuJalan = { value: 0 };
 export const FONT = 'Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif';
 
 export function kanvas(w, h, gambar, srgb = true) {
@@ -32,40 +33,77 @@ const GLSL_ACAK = /* glsl */ `
   float ng(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(a21(i), a21(i+vec2(1,0)), f.x), mix(a21(i+vec2(0,1)), a21(i+vec2(1,1)), f.x), f.y); }
   float ngf(vec2 p){ return ng(p) * 0.55 + ng(p * 2.13 + 7.0) * 0.28 + ng(p * 4.7 + 3.0) * 0.17; }`;
 
-function bahanAspal(time, basah, aset) {
+function bahanAspal(time, basah, aset, hujan = 0) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 });
+  const uBasah = { value: basah }, uHujan = { value: hujan };
+  m.userData.uBasah = uBasah; m.userData.uHujan = uHujan;
   m.defines = { ...m.defines, TANPA_LAMPU: '' };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tAspal: { value: aset.tekstur.aspal_d }, tAspalN: { value: aset.tekstur.aspal_n }, uBasah: { value: basah }, uLampuJalan: { value: time.isNight ? KUAT_LAMPU : time.pjuOn ? KUAT_LAMPU * 0.10 : 0 } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aKanan; varying vec3 vJ; varying vec3 vKn;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vJ = vec3(uv, 0.0); vKn = aKanan;');
-    sh.vertexShader = 'attribute vec3 aJalan;\n' + sh.vertexShader.replace('vJ = vec3(uv, 0.0);', 'vJ = aJalan;');
+    Object.assign(sh.uniforms, { tAspal: { value: aset.tekstur.aspal_d }, tAspalN: { value: aset.tekstur.aspal_n }, uBasah, uHujan, uWaktu: uWaktuJalan, uLampuJalan: { value: time.isNight ? KUAT_LAMPU : time.pjuOn ? KUAT_LAMPU * (time.awan > 0.8 ? 0.52 : 0.22) : 0 } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aKanan; attribute vec4 aJalan; varying vec4 vJ; varying vec3 vKn;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vJ = aJalan; vKn = aKanan;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vJ; varying vec3 vKn; uniform sampler2D tAspal, tAspalN; uniform float uBasah, uLampuJalan;
+      varying vec4 vJ; varying vec3 vKn; uniform sampler2D tAspal, tAspalN; uniform float uBasah, uHujan, uWaktu, uLampuJalan, uMulai, uFinis, uPanjang;
       ${GLSL_ACAK}
       float garis(float x, float c, float l){ float w = fwidth(x) + 1e-5; return smoothstep(l + w, l - w * 0.2, abs(x - c)) * min(1.0, l * 2.0 / w); }
-      float gAspalKilap; float gMarka; vec2 gMiring;`)
+      vec2 riakHujan(vec2 p, float t){
+        vec2 g = vec2(0.0);
+        for (int cy = 0; cy <= 1; cy++) for (int cx = 0; cx <= 1; cx++) {
+          vec2 cell = floor(p) + vec2(float(cx), float(cy));
+          float h = a21(cell);
+          vec2 ctr = cell + vec2(0.25 + 0.5 * a21(cell + 17.3), 0.25 + 0.5 * a21(cell + 43.1));
+          vec2 d = p - ctr; float r = length(d) + 1e-4;
+          float age = fract(t * (0.55 + 0.35 * h) + h * 7.13);
+          float ph = (r - age * 0.58) * 34.0;
+          float env = exp(-r * 6.5) * (1.0 - age) * smoothstep(0.0, 0.08, age) * smoothstep(0.45, 0.02, abs(r - age * 0.58));
+          g += (d / r) * cos(ph) * env * 0.42;
+        }
+        return g;
+      }
+      float gAspalKilap; float gMarka; float gGen; vec2 gMiring;`)
       .replace('#include <map_fragment>', `
-        float lat = vJ.x, S = vJ.y, isKota = vJ.z; bool utama = lat < 8.0; float la = utama ? lat : 16.2 - lat; // jalur seberang dicerminkan
+        float lat = vJ.x, S = vJ.y, isKota = vJ.z, absCurv = vJ.w; bool utama = lat < 8.0; float la = utama ? lat : 16.2 - lat; // jalur seberang dicerminkan
         vec2 uvA = vec2(lat, S) / 3.2;
-        vec3 t1 = texture2D(tAspal, uvA).rgb, t2 = texture2D(tAspal, uvA * 0.173 + 0.37).rgb;
-        float makro = ngf(vec2(lat * 0.35, S * 0.045)), tambal = ngf(vec2(lat * 0.9 + 40.0, S * 0.012));
-        float butir = t1.r * 0.62 + t2.r * 0.38;
-        vec3 as = vec3(0.205, 0.208, 0.215) * (0.66 + butir * 0.58) * (0.82 + makro * 0.38) * mix(1.0, 0.88, isKota);
-        // jejak ban per lajur: lebih gelap dan lebih licin (menangkap pantulan senja seperti Soundergames & Oversteer!)
+        vec3 t0 = texture2D(tAspal, uvA * 1.85 + 0.13).rgb, t1 = texture2D(tAspal, uvA).rgb, t2 = texture2D(tAspal, uvA * 0.173 + 0.37).rgb;
+        float makro = ngf(vec2(lat * 0.30, S * 0.038));
+        float butir = t0.r * 0.26 + t1.r * 0.46 + t2.r * 0.28;
+        vec3 as = vec3(0.165, 0.169, 0.175) * (0.66 + butir * 0.60) * (0.80 + makro * 0.40) * mix(1.0, 0.86, isKota);
+        // variasi hangat/dingin halus supaya aspal tidak pernah datar seragam (gaya FH6)
+        float blt = ngf(vec2(lat * 0.14 + 12.0, S * 0.015));
+        as *= mix(vec3(0.95, 0.98, 1.03), vec3(1.05, 1.00, 0.94), blt);
+        // jejak ban per lajur: lebih gelap dan lebih licin (menangkap pantulan senja & matahari rendah)
         float dl = abs(fract((la + 5.7) / 3.8) - 0.5) * 3.8; float jejak = exp(-pow((dl - 0.82) / 0.36, 2.0)) * step(abs(la), 5.7);
-        as *= 1.0 - jejak * (0.24 + 0.12 * makro);
-        // tambalan persegi dan sambungan beton tol tiap 35 m (tidak ada di aspal kota)
-        float seg = floor(S / 35.0); float tb = step(0.80, a21(vec2(seg, floor((la + 5.7) / 3.8)))) * step(abs(la), 5.7);
-        as *= mix(1.0, 0.74, tb); float samb = garis(mod(S + 17.5, 35.0), 17.5, 0.07) * (1.0 - isKota); as *= 1.0 - 0.55 * samb;
+        as *= 1.0 - jejak * (0.26 + 0.12 * makro);
+        // tambalan persegi panjang hangat/dingin halus berbingkai tar lembut (gaya FH6 v6_c, tanpa garis kotak kaku)
+        vec2 pSel = vec2(la + 6.0 + (ng(vec2(S * 0.04, 2.0)) - 0.5) * 1.1, S);
+        vec2 pId = floor(pSel / vec2(2.6, 5.4)); vec2 pFr = fract(pSel / vec2(2.6, 5.4));
+        float hTb = a21(pId + step(8.1, lat) * 19.3);
+        float tb = step(0.86, hTb) * step(abs(la), 5.6);
+        vec3 tbCol = hTb > 0.93 ? vec3(0.90, 0.87, 0.83) : vec3(0.79, 0.80, 0.83);
+        float tbTepi = tb * max(smoothstep(0.06, 0.0, min(pFr.x, 1.0 - pFr.x)), smoothstep(0.032, 0.0, min(pFr.y, 1.0 - pFr.y)));
+        as *= mix(vec3(1.0), tbCol, tb);
+        as *= 1.0 - 0.18 * min(tbTepi, 1.0);
+        // sambungan beton tol tiap 35 m (tidak ada di aspal kota)
+        float samb = garis(mod(S + 17.5, 35.0), 17.5, 0.065) * (1.0 - isKota); as *= 1.0 - 0.55 * samb;
         // retak rambut yang ditutup aspal cair
         float jl = floor((la + 5.7) / 3.8), rx = -3.9 + jl * 3.8 + (ngf(vec2(S * 0.09, jl * 7.3 + step(8.1, lat) * 3.0)) - 0.5) * 2.2 + (ngf(vec2(S * 0.9, jl)) - 0.5) * 0.16;
-        float retak = smoothstep(0.034, 0.014, abs(la - rx)) * smoothstep(0.60, 0.68, ngf(vec2(S * 0.021 + jl * 5.1, 4.0))); as *= 1.0 - 0.42 * retak;
+        float retak = smoothstep(0.032, 0.013, abs(la - rx)) * smoothstep(0.60, 0.68, ngf(vec2(S * 0.021 + jl * 5.1, 4.0))); as *= 1.0 - 0.42 * retak;
         // rumpon karet sebelum garis start (mendukung lintasan melingkar tertutup!)
         float S0 = uPanjang > 1.0 ? mod(S - uMulai + uPanjang * 0.5, uPanjang) - uPanjang * 0.5 : S - uMulai;
+        // Zona anti-selip terakota kusam & pita penggaduh optik pada tikungan tajam (hindari area garis start!)
+        float bukanStart = smoothstep(75.0, 140.0, abs(S0));
+        float zTer = isKota > 0.5 ? smoothstep(0.0024, 0.0036, absCurv) : smoothstep(0.0036, 0.0052, absCurv);
+        float pita = smoothstep(0.0018, 0.0026, absCurv) * (1.0 - smoothstep(0.0030, 0.0040, absCurv));
+        float barPita = smoothstep(0.45, 0.62, fract(S * 0.34)) * step(abs(la), 5.6);
+        float kTer = clamp(zTer * 0.84 + pita * barPita * 0.68, 0.0, 0.88) * step(abs(la), 5.65) * bukanStart;
+        vec3 colTer = vec3(0.36, 0.14, 0.12) * (0.72 + butir * 0.45) * (1.0 - jejak * 0.22);
+        as = mix(as, colTer, kTer * 0.72);
+        // bayangan kanopi pohon belang-belang murah pada lajur tepi boulevard kota (siang & senja)
+        float kanopi = (isKota > 0.5 && uLampuJalan < 50.0) ? smoothstep(1.2, 5.2, abs(la)) * smoothstep(0.44, 0.72, ngf(vec2(lat * 0.16 + 3.0, S * 0.042))) : 0.0;
+        as *= 1.0 - kanopi * 0.20;
         float mulai = utama ? smoothstep(-70.0, -4.0, S0) * smoothstep(40.0, 0.0, S0) : 0.0; as *= 1.0 - 0.35 * mulai * jejak;
-        // Marka: tol pakai garis tengah kuning solid; jalan kota pakai garis putih rapi
-        float aus = 0.62 + 0.38 * smoothstep(0.30, 0.62, ngf(vec2(lat * 5.0, S * 1.3))) ; aus *= 0.80 + 0.20 * butir;
+        // Marka: off-white & kuning hangat alami yang tergerus di jalur ban (gaya Oversteer & FH6)
+        float aus = 0.64 + 0.36 * smoothstep(0.28, 0.62, ngf(vec2(lat * 5.0, S * 1.3))); aus *= (0.80 + 0.20 * butir) * (1.0 - jejak * 0.28);
         float putus = step(mod(S, 12.0), 5.0);
         float mk = garis(la, -5.72, 0.085); mk = max(mk, max(garis(la, -1.9, 0.065), garis(la, 1.9, 0.065)) * putus);
         float kn = garis(la, 5.72, 0.085);
@@ -75,21 +113,37 @@ function bahanAspal(time, basah, aset) {
         }
         float Sf = abs(S0) < 3.0 ? S0 : S - uFinis; if (utama && abs(Sf) < 1.2) { float ct = mod(floor(Sf / 0.6) + floor((lat + 20.0) / 0.6), 2.0); as = mix(as, vec3(mix(0.03, 0.62, ct)), step(abs(lat), 7.3) * 0.92); mk = 0.0; kn = 0.0;
         }
-        as = mix(as, vec3(0.84, 0.84, 0.82), mk * aus); as = mix(as, mix(vec3(0.88, 0.56, 0.08), vec3(0.82, 0.82, 0.80), isKota), kn * aus);
-        gMarka = max(mk, kn) * aus;
-        // Debu dan pasir di tepi (lebih bersih di jalan kota bertrotoar)
-        float tepi = smoothstep(6.1, 7.4, abs(la)) * (0.35 + 0.65 * makro) * mix(1.0, 0.30, isKota); as = mix(as, vec3(0.19, 0.16, 0.12), tepi * 0.48 * (1.0 - uBasah * 0.7));
-        // Aspal basah gelap obsidian (gaya Afterglow): genangan kaca sangat licin kontras dengan agregat basah!
+        float knDbl = isKota > 0.5 ? max(garis(la, 5.56, 0.068), garis(la, 5.82, 0.068)) : kn;
+        as = mix(as, vec3(0.84, 0.84, 0.81), mk * aus); as = mix(as, vec3(0.88, 0.62, 0.14), knDbl * aus);
+        gMarka = max(mk, knDbl) * aus;
+        // Debu dan pasir di tepi (lebih bersih di jalan kota bertrotoar) + Contact AO selokan kaki kanstin & median
+        float tepi = smoothstep(6.1, 7.4, abs(la)) * (0.35 + 0.65 * makro) * mix(1.0, 0.32, isKota); as = mix(as, vec3(0.18, 0.15, 0.11), tepi * 0.48 * (1.0 - uBasah * 0.7));
+        float aoTepi = smoothstep(6.75, 7.62, abs(la));
+        float aoMed = smoothstep(0.65, 0.0, abs(lat - 8.1) - 0.50);
+        as *= mix(1.0, 0.62, max(aoTepi, aoMed * 0.85));
+        // Aspal basah gelap obsidian (gaya Afterglow V20): genangan kaca sangat licin kontras dengan agregat basah!
         float gen = smoothstep(0.40, 0.64, ngf(vec2(lat * 0.46 + 9.0, S * 0.085))); gen = max(gen, jejak * 0.68);
+        gGen = gen;
         float air = uBasah * mix(0.55, 1.0, gen);
+        float airPud = uBasah * smoothstep(0.35, 0.72, gen);
         as *= mix(1.0, 0.22, air);
-        gAspalKilap = mix(mix(0.86, 0.63, jejak * 0.82) - 0.12 * gMarka - 0.10 * butir, mix(0.28, 0.024, gen), air); gMiring = vec2(1.0 - air * 0.96);
+        float kasKering = mix(mix(0.87, 0.58, jejak * 0.85), 0.90, kTer * 0.6) - 0.12 * gMarka - 0.10 * butir;
+        gAspalKilap = mix(kasKering, mix(0.36, 0.055, smoothstep(0.35, 0.72, gen)), air);
+        gMiring = vec2(mix(1.0, 0.02, airPud));
         diffuseColor.rgb = as;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gAspalKilap, 0.022, 1.0);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gAspalKilap, 0.055, 1.0);')
       .replace('#include <normal_fragment_maps>', `
-        vec3 kn3 = normalize(vKn), tg3 = normalize(cross(vec3(0.0, 1.0, 0.0), kn3)); vec3 nm = texture2D(tAspalN, uvA * 2.0).xyz * 2.0 - 1.0;
-        float jr = length(vKabut); nm.xy *= gMiring * 1.28 * exp(-jr * 0.025);
-        vec3 nW = normalize(vec3(0.0, 1.0, 0.0) * 1.0 + vec3(kn3.x, kn3.y, kn3.z) * nm.x + tg3 * nm.y + vec3(0.0, 0.0, 0.0)); nW = normalize(nW + vec3(-kn3.x * kn3.y, 0.0, -kn3.z * kn3.y));
+        vec3 kn3 = normalize(vKn), tg3 = normalize(cross(vec3(0.0, 1.0, 0.0), kn3));
+        vec3 nm = texture2D(tAspalN, uvA * 2.0).xyz * 2.0 - 1.0;
+        vec3 nm2 = texture2D(tAspalN, uvA * 0.63 + 0.21).xyz * 2.0 - 1.0;
+        float jr = length(vKabut);
+        nm.xy = (nm.xy * 0.72 + nm2.xy * 0.28) * gMiring * 1.28 * exp(-jr * 0.0085);
+        if (uBasah > 0.25 && uHujan > 0.05 && gGen > 0.38) {
+          float rk = uHujan * uBasah * smoothstep(0.38, 0.72, gGen) * exp(-jr * 0.032);
+          nm.xy += riakHujan(vec2(lat, S) * 1.15, uWaktu) * rk;
+        }
+        vec3 nW = normalize(vec3(0.0, 1.0, 0.0) + kn3 * nm.x + tg3 * nm.y);
+        nW = normalize(nW + vec3(-kn3.x * kn3.y, 0.0, -kn3.z * kn3.y));
         normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (uLampuJalan > 0.0) {
@@ -100,15 +154,14 @@ function bahanAspal(time, basah, aset) {
             vec3 l = vec3((j == 0 ? 5.55 : 10.65) - lat, 11.0, sl - S); float d2 = dot(l, l); l /= sqrt(d2);
             float e = uLampuJalan * smoothstep(0.10, 0.62, l.y) / (d2 + 6.0); df += e * l.y;
             float e2 = uLampuJalan * smoothstep(0.02, 0.4, l.y) / (d2 + 6.0);
-            vec3 hh = normalize(l + vJl); float nh = hh.y; float D = a2 / (3.14159 * pow(nh * nh * (a2 - 1.0) + 1.0, 2.0));
-            float F = 0.03 + 0.97 * pow(1.0 - max(dot(hh, vJl), 0.0), 5.0); sp += e2 * l.y * D * F * 0.25 / max(mix(max(vJl.y, l.y), 1.0, 0.15), 0.06);
+            vec3 hh = normalize(l + vJl); float nh = max(hh.y, 0.0); float den = max(nh * nh * (a2 - 1.0) + 1.0, 0.0012); float D = a2 / (3.14159 * den * den);
+            float F = 0.03 + 0.97 * pow(max(1.0 - max(dot(hh, vJl), 0.0), 0.0), 5.0); sp += e2 * l.y * D * F * 0.25 / max(mix(max(vJl.y, l.y), 1.0, 0.15), 0.08);
           }
-          vec3 wl = vec3(1.0, 0.72, 0.44); reflectedLight.directDiffuse += diffuseColor.rgb * 0.31831 * df * mix(1.0, 0.28, uBasah) * wl; reflectedLight.directSpecular += min(sp, vec3(28.0)) * wl;
+          vec3 wl = vec3(1.0, 0.72, 0.44); reflectedLight.directDiffuse += diffuseColor.rgb * 0.31831 * df * mix(1.0, 0.28, uBasah) * wl; reflectedLight.directSpecular += clamp(sp, vec3(0.0), vec3(18.0)) * wl;
         }`);
     sh.uniforms.uMulai = { value: bahanAspal.mulai }; sh.uniforms.uFinis = bahanAspal.finis; sh.uniforms.uPanjang = { value: bahanAspal.panjang };
-    sh.fragmentShader = sh.fragmentShader.replace('uniform float uBasah, uLampuJalan;', 'uniform float uBasah, uLampuJalan, uMulai, uFinis, uPanjang;');
   };
-  m.customProgramCacheKey = () => 'aspal_aaa_v2';
+  m.customProgramCacheKey = () => 'aspal_aaa_v5';
   return m;
 }
 
@@ -126,7 +179,7 @@ function bahanMeter(aset, nama, opsi) {
   return m;
 }
 
-export function bangunJalan(L, time, basah, aset) {
+export function bangunJalan(L, time, basah, aset, hujan = 0) {
   const group = new THREE.Group(), peta = L.peta; bahanAspal.mulai = L.mulai; bahanAspal.finis = { value: L.finis }; bahanAspal.panjang = L.tutup ? L.length : 0;
   const diKota = (s) => (L.apakahKota ? L.apakahKota(s) : false);
   const diSatuArah = (s) => (L.apakahSatuArah ? L.apakahSatuArah(s) : false);
@@ -170,13 +223,13 @@ export function bangunJalan(L, time, basah, aset) {
   };
   const dekatSalah = (s, daftar, r) => daftar.some((q) => Math.abs(L.deltaS ? L.deltaS(q, s) : q - s) < r), gerbang = [L.mulai, ...peta.gerbang.map(([g]) => g).filter((g) => Math.abs(L.deltaS ? L.deltaS(g, L.mulai) : g - L.mulai) > 180)], lintasAtas = peta.atas.map((a) => a.s);
 
-  // --- Aspal (menyimpan atribut aJalan = [lat, S, isKota]) ---
+  // --- Aspal (menyimpan atribut aJalan = [lat, S, isKota, absCurv]) ---
   // Jalur utama [-7.7, 7.6] selalu menerus; jalur seberang [8.6, 23.9] ditiadakan di ruas 1-arah pusat kota (Tunjungan, Basuki Rahmat, dsb.)!
-  const mAspal = bahanAspal(time, basah, aset);
+  const mAspal = bahanAspal(time, basah, aset, hujan);
   const pakaiJalan = (g) => {
-    const p = g.attributes.uv, a = new Float32Array(p.count * 3), m = g.userData.lat;
-    for (let i = 0; i < p.count; i++) { const s = p.getY(i); a[i * 3] = m[i % m.length]; a[i * 3 + 1] = s; a[i * 3 + 2] = diKota(s) ? 1 : 0; }
-    g.setAttribute('aJalan', new THREE.BufferAttribute(a, 3));
+    const p = g.attributes.uv, a = new Float32Array(p.count * 4), m = g.userData.lat;
+    for (let i = 0; i < p.count; i++) { const s = p.getY(i); a[i * 4] = m[i % m.length]; a[i * 4 + 1] = s; a[i * 4 + 2] = diKota(s) ? 1 : 0; a[i * 4 + 3] = Math.min(0.02, Math.abs(L.curvAt(s))); }
+    g.setAttribute('aJalan', new THREE.BufferAttribute(a, 4));
   };
   ruas([[-7.7, 0], [-0.05, 0], [7.6, 0]], mAspal, { ubah: (g) => { g.userData.lat = [-7.7, -0.05, 7.6]; pakaiJalan(g); } });
   for (let i = 0; i < petak.length; i++) {
@@ -193,8 +246,11 @@ export function bangunJalan(L, time, basah, aset) {
   // --- Beton TOL: median New Jersey dan bibir jalan tol ---
   const mBeton = bahanMeter(aset, 'beton', {
     ubin: 2.4, bahan: { color: 0xb9b3a8, roughness: 0.86 },
-    glsl: `float sb = mod(vJ.y, 6.0); diffuseColor.rgb *= 1.0 - 0.6 * smoothstep(0.035, 0.012, abs(sb - 3.0));
-      diffuseColor.rgb *= 0.66 + 0.34 * smoothstep(0.0, 0.55, min(vJ.x, 2.62 - vJ.x)); diffuseColor.rgb *= 1.0 - 0.25 * smoothstep(0.45, 0.8, ng(vec2(vJ.y * 2.2, 3.0))) * smoothstep(1.5, 0.6, vJ.x);`,
+    glsl: `float sb = mod(vJ.y, 6.0); diffuseColor.rgb *= 1.0 - 0.62 * smoothstep(0.035, 0.012, abs(sb - 3.0));
+      float kaki = min(vJ.x, 2.62 - vJ.x);
+      diffuseColor.rgb *= 0.56 + 0.44 * smoothstep(0.0, 0.55, kaki);
+      diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(0.40, 0.78, ng(vec2(vJ.y * 2.1, 3.0))) * smoothstep(1.5, 0.4, kaki);
+      diffuseColor.rgb *= 1.0 - 0.14 * smoothstep(0.65, 0.90, ng(vec2(vJ.y * 0.9, vJ.x * 0.3 + 5.0)));`,
   });
   ruasZona(keras([[7.55, 0], [7.60, 0.08], [7.78, 0.33], [7.93, 1.02], [7.96, 1.06], [8.24, 1.06], [8.27, 1.02], [8.42, 0.33], [8.60, 0.08], [8.65, 0]]), mBeton, false, { bayang: true });
   const mTepi = bahanMeter(aset, 'beton', { ubin: 3, bahan: { color: 0x9d978b, roughness: 0.92 } });
@@ -208,6 +264,7 @@ export function bangunJalan(L, time, basah, aset) {
   ruasZona(W.map(([x, y]) => [24.10 - x, y]), mBaja, false, { lapis: 'sedang' });
 
   // --- JALAN KOTA SURABAYA: Trotoar kanstin hitam-putih terbuka di setiap perempatan + parapet beton di atas jembatan layang kota ---
+  let mBalusKota = null; const tiangBrAll = [];
   if (zonaKota.length) {
     const layangSpan = peta.layang || [];
     const simpList = peta.simpang || [];
@@ -223,13 +280,24 @@ export function bangunJalan(L, time, basah, aset) {
     }
     const mTrotoar = bahanMeter(aset, 'beton', {
       ubin: 2.2, bahan: { color: 0xc2beb6, roughness: 0.88 },
-      glsl: `// Kanstin hitam-putih khas Surabaya di tepi bibir trotoar + pola ubin paving
+      glsl: `// Kanstin hitam-putih Surabaya + ubin paving 30x30cm + guiding block kuning pemandu + contact AO tepi
         float bibir = min(1.0, step(vJ.x, 0.35) + step(4.08, vJ.x));
         float belang = step(0.5, fract(vJ.y * 0.55));
-        vec3 kanst = mix(vec3(0.06, 0.065, 0.075), vec3(0.84, 0.84, 0.82), belang);
-        float ubin = smoothstep(0.04, 0.0, min(fract(vJ.x * 1.4), fract(vJ.y * 0.85)));
-        vec3 trot = diffuseColor.rgb * (0.92 - 0.14 * ubin);
-        diffuseColor.rgb = mix(trot, kanst, bibir);`,
+        vec3 kanst = mix(vec3(0.06, 0.065, 0.075), vec3(0.82, 0.82, 0.79), belang);
+        vec2 uPv = vec2(vJ.x * 3.33, vJ.y * 3.33);
+        vec2 fPv = fract(uPv);
+        float nat = smoothstep(0.07, 0.0, min(min(fPv.x, 1.0 - fPv.x), min(fPv.y, 1.0 - fPv.y)));
+        float varPv = 0.90 + 0.16 * a21(floor(uPv));
+        vec3 trot = diffuseColor.rgb * varPv * (1.0 - 0.16 * nat);
+        float aoT = smoothstep(0.0, 0.42, vJ.x) * smoothstep(4.44, 4.02, vJ.x);
+        // Guiding block kuning tunanetra simetris di tengah trotoar kiri & kanan
+        float gb = smoothstep(1.90, 1.93, vJ.x) * smoothstep(2.48, 2.45, vJ.x);
+        float alur = 0.80 + 0.20 * sin(vJ.x * 58.0);
+        float sbGb = smoothstep(0.05, 0.0, min(fract(vJ.y * 3.33), 1.0 - fract(vJ.y * 3.33)));
+        vec3 colGb = vec3(0.74, 0.58, 0.12) * alur * (1.0 - 0.22 * sbGb);
+        trot = mix(trot, colGb, gb);
+        trot *= 0.68 + 0.32 * aoT;
+        diffuseColor.rgb = mix(trot, kanst * (0.72 + 0.28 * aoT), bibir);`,
     });
     ruasZona(keras([[-11.6, -0.35], [-11.3, 0.23], [-7.74, 0.21], [-7.65, 0]]), mTrotoar, true, { bayang: false, lubang: lubangKiri });
     // Trotoar kanan ruas 2-arah (23,85..27,8 m), ditiadakan pada ruas 1-arah
@@ -251,28 +319,67 @@ export function bangunJalan(L, time, basah, aset) {
       ubin: 2.2, bahan: { color: 0xbcb8b0, roughness: 0.90 },
       glsl: `float atas = step(0.26, vJ.x) * step(vJ.x, 1.20);
         float belang = step(0.5, fract(vJ.y * 0.55));
-        vec3 kanst = mix(vec3(0.06, 0.065, 0.075), vec3(0.84, 0.84, 0.82), belang);
-        vec3 rumput = mix(vec3(0.055, 0.125, 0.028), vec3(0.095, 0.165, 0.042), ng(vec2(vJ.x * 2.5, vJ.y * 0.6)));
-        diffuseColor.rgb = mix(kanst, rumput, atas);`,
+        vec3 kanst = mix(vec3(0.06, 0.065, 0.075), vec3(0.82, 0.82, 0.79), belang);
+        float rn = ngf(vec2(vJ.x * 2.8, vJ.y * 0.45));
+        vec3 rumput = mix(vec3(0.052, 0.102, 0.026), vec3(0.115, 0.145, 0.042), rn);
+        vec3 tanah = vec3(0.125, 0.095, 0.062) * (0.8 + 0.3 * rn);
+        float aoM = smoothstep(0.0, 0.18, vJ.x) * smoothstep(1.46, 1.28, vJ.x);
+        diffuseColor.rgb = mix(kanst * (0.64 + 0.36 * aoM), mix(tanah, rumput, smoothstep(0.32, 0.62, rn)), atas);`,
     });
     ruasZona(keras([[7.55, 0], [7.63, 0.25], [8.57, 0.25], [8.65, 0]]), mTaman, true, { bayang: false, lubang: lubangMedian });
 
     // Parapet beton pelindung kiri, kanan, & median khusus pada jembatan layang / flyover dalam kota!
+    // Pagar pipa baja 3-palang terbuka di atas parapet rendah agar pemandangan air & cakrawala terlihat (gaya FH6 v6_e)
+    mBalusKota = new THREE.MeshStandardMaterial({ color: 0xb8bfc4, metalness: 0.72, roughness: 0.38 });
     for (const [a, b] of layangSpan) {
       if (!diKota((a + b) * 0.5)) continue;
       const isOwLy = diSatuArah((a + b) * 0.5);
       for (let s0 = a; s0 < b; s0 = (Math.floor(s0 / PETAK) + 1) * PETAK) {
         const s1 = Math.min(b, (Math.floor(s0 / PETAK) + 1) * PETAK, ujung);
         if (s1 - s0 < 1) continue;
-        tambah(tarik(L, keras([[-8.32, -0.1], [-8.32, 1.05], [-7.95, 1.05], [-7.85, 0.34], [-7.66, 0.0]]), { s0, s1, langkah: 4 }), mBeton, { bayang: true, s: s0 + 0.5 });
+        tambah(tarik(L, keras([[-8.32, -0.1], [-8.32, 0.50], [-7.95, 0.50], [-7.82, 0.24], [-7.66, 0.0]]), { s0, s1, langkah: 4 }), mBeton, { bayang: true, s: s0 + 0.5 });
+        for (const hr of [0.70, 0.90, 1.12]) tambah(tarik(L, [[-8.16, hr], [-8.10, hr + 0.035], [-8.04, hr]], { s0, s1, langkah: 5 }), mBalusKota, { bayang: false, s: s0 + 0.5, lapis: 'sedang' });
         if (isOwLy) {
-          tambah(tarik(L, keras([[7.66, 0.0], [7.85, 0.34], [7.95, 1.05], [8.32, 1.05], [8.32, -0.1]]), { s0, s1, langkah: 4 }), mBeton, { bayang: true, s: s0 + 0.5 });
+          tambah(tarik(L, keras([[7.66, 0.0], [7.82, 0.24], [7.95, 0.50], [8.32, 0.50], [8.32, -0.1]]), { s0, s1, langkah: 4 }), mBeton, { bayang: true, s: s0 + 0.5 });
+          for (const hr of [0.70, 0.90, 1.12]) tambah(tarik(L, [[8.04, hr], [8.10, hr + 0.035], [8.16, hr]], { s0, s1, langkah: 5 }), mBalusKota, { bayang: false, s: s0 + 0.5, lapis: 'sedang' });
         } else {
-          tambah(tarik(L, keras([[23.86, 0.0], [24.05, 0.34], [24.15, 1.05], [24.52, 1.05], [24.52, -0.1]]), { s0, s1, langkah: 4 }), mBeton, { bayang: false, s: s0 + 0.5 });
+          tambah(tarik(L, keras([[23.86, 0.0], [24.02, 0.24], [24.15, 0.50], [24.52, 0.50], [24.52, -0.1]]), { s0, s1, langkah: 4 }), mBeton, { bayang: false, s: s0 + 0.5 });
+          for (const hr of [0.70, 0.90, 1.12]) tambah(tarik(L, [[24.24, hr], [24.30, hr + 0.035], [24.36, hr]], { s0, s1, langkah: 5 }), mBalusKota, { bayang: false, s: s0 + 0.5, lapis: 'sedang' });
           tambah(tarik(L, keras([[7.55, 0], [7.65, 0.32], [7.88, 1.04], [8.32, 1.04], [8.55, 0.32], [8.65, 0]]), { s0, s1, langkah: 4 }), mBeton, { bayang: true, s: s0 + 0.5 });
         }
       }
+      // Tiang vertikal pagar pipa baja setiap 2,5 m di jembatan kota
+      for (let sb = a + 1.5; sb < b - 1.5; sb += 2.5) {
+        tiangBrAll.push({ s: sb, lat: -8.10, h: 0.48 });
+        tiangBrAll.push({ s: sb, lat: isOwLy ? 8.10 : 24.30, h: 0.48 });
+      }
     }
+
+    // Pagar pejalan kaki baja putih/perak ramping di tepi kanstin trotoar kota (gaya A_VUepzxwGA!)
+    const mGuardKota = new THREE.MeshStandardMaterial({ color: 0xd6dce2, metalness: 0.55, roughness: 0.36 });
+    const halteSGuard = (peta.halte || []).map((h) => L.proyeksi(h[0] / 10, h[2] / 10, NaN, {}).s);
+    const lubangGuardKiri = [...lubangKiri, ...gerbang.map((gs) => [gs - 18, gs + 18]), ...halteSGuard.map((hs) => [hs - 9, hs + 9])];
+    const lubangGuardKanan = [...lubangKanan, ...gerbang.map((gs) => [gs - 18, gs + 18])];
+    for (const hr of [0.52, 0.88]) {
+      ruasZona([[-8.01, hr], [-7.96, hr + 0.032], [-7.91, hr]], mGuardKota, true, { bayang: false, lubang: lubangGuardKiri, lapis: 'sedang', langkah: 5 });
+      ruasZona([[24.01, hr], [24.06, hr + 0.032], [24.11, hr]], mGuardKota, true, { bayang: false, lubang: [...lubangGuardKanan, ...zonaSatuArah], lapis: 'sedang', langkah: 5 });
+    }
+    if (zonaSatuArah.length) {
+      for (const [oa, ob] of zonaSatuArah) {
+        const potOwG = potongSelang([[oa, ob]], lubangGuardKanan);
+        for (const [s0, s1] of potOwG) {
+          for (let cur = s0; cur < s1; cur = (Math.floor(cur / PETAK) + 1) * PETAK) {
+            const nxt = Math.min(s1, (Math.floor(cur / PETAK) + 1) * PETAK, ujung);
+            if (nxt - cur < 2) continue;
+            for (const hr of [0.52, 0.88]) {
+              tambah(tarik(L, [[7.91, hr], [7.96, hr + 0.032], [8.01, hr]], { s0: cur, s1: nxt, langkah: 5 }), mGuardKota, { bayang: false, s: cur + 0.5, lapis: 'sedang' });
+            }
+          }
+        }
+      }
+    }
+    // Tiang vertikal pagar pejalan kaki tiap 2,6 m (di-emit setelah deklarasi deret & kotak!)
+    var guardKotaRef = { mGuardKota, lubangGuardKiri, lubangGuardKanan, zonaSatuArah };
   }
 
   // Benda berulang per ruas
@@ -287,6 +394,18 @@ export function bangunJalan(L, time, basah, aset) {
   }
   const setiap = (jarak, awal, f) => { const n = Math.floor((L.length - awal) / jarak); return Array.from({ length: n }, (_, i) => f(awal + i * jarak, i)).flat(); };
   const kotak = (x, y, z, a = 0, b = 0, c = 0) => new THREE.BoxGeometry(x, y, z).translate(a, b, c);
+  if (mBalusKota && tiangBrAll.length) deret(kotak(0.06, 0.66, 0.08, 0, 0.33, 0), mBalusKota, tiangBrAll, { bayang: false, lapis: 'sedang' });
+  if (typeof guardKotaRef !== 'undefined' && guardKotaRef) {
+    const { mGuardKota, lubangGuardKiri, lubangGuardKanan } = guardKotaRef;
+    const diLub = (s, list) => list.some(([a, b]) => s >= a - 0.8 && s <= b + 0.8);
+    const tiangGk = [];
+    for (let s = 12; s < L.length - 12; s += 2.6) {
+      if (!diKota(s)) continue;
+      if (!diLub(s, lubangGuardKiri)) tiangGk.push({ s, lat: -7.96, h: 0.21 });
+      if (!diLub(s, lubangGuardKanan)) tiangGk.push({ s, lat: diSatuArah(s) ? 7.96 : 24.06, h: 0.21 });
+    }
+    if (tiangGk.length) deret(kotak(0.055, 0.72, 0.055, 0, 0.36, 0), mGuardKota, tiangGk, { bayang: false, lapis: 'dekat' });
+  }
 
   deret(mergeGeometries([kotak(0.09, 1.0, 0.13, 0, 0.32, 0), kotak(0.10, 0.28, 0.10, 0.08, 0.64, 0)]), mBaja, setiap(4, 1, (s) => (diKota(s) ? [] : [{ s, lat: -8.04 }, { s, lat: 24.24 }])), { bayang: true });
   // Mata kucing dan reflektor pagar: memantul terang saat lampu menyala
@@ -313,13 +432,91 @@ export function bangunJalan(L, time, basah, aset) {
   const mBohlam = new THREE.MeshBasicMaterial({ color: time.pjuOn ? new THREE.Color(1.0, 0.68, 0.36).multiplyScalar(time.isNight ? 26 : 9) : new THREE.Color(0.45, 0.46, 0.47) });
   deret(mergeGeometries([kotak(0.5, 0.025, 0.2, 2.5, 11.18, 0), kotak(0.5, 0.025, 0.2, -2.5, 11.18, 0)]), mBohlam, tiang, { lapis: 'utama', terima: false });
   // Lampu jalan heritage 1-lengan di tepi trotoar kiri & kanan khusus ruas 1-arah pusat kota (Tunjungan, Basuki Rahmat, dsb.)
+  let tiangOw = [];
   if (zonaSatuArah.length) {
     const gTiang1 = mergeGeometries([nk(new THREE.CylinderGeometry(0.07, 0.12, 8.8, 8).translate(0, 4.4, 0)), nk(new THREE.CylinderGeometry(0.18, 0.22, 0.65, 8).translate(0, 0.45, 0)), nk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 8.5, 0), new THREE.Vector3(0.45, 9.2, 0), new THREE.Vector3(1.5, 9.45, 0), new THREE.Vector3(2.2, 9.35, 0)]), 8, 0.045, 6)), nk(kotak(0.65, 0.12, 0.26, 2.35, 9.3, 0))]);
     const gBohl1 = kotak(0.48, 0.04, 0.22, 2.35, 9.22, 0);
-    const tiangOw = setiap(32, 14, (s) => (!diSatuArah(s) || dekatSalah(s, simpangS, 14) || dekatSalah(s, gerbang, 14) ? [] : [{ s, lat: -8.35, putar: 0 }, { s, lat: 8.35, putar: Math.PI }]));
+    tiangOw = setiap(32, 14, (s) => (!diSatuArah(s) || dekatSalah(s, simpangS, 14) || dekatSalah(s, gerbang, 14) ? [] : [{ s, lat: -8.35, putar: 0 }, { s, lat: 8.35, putar: Math.PI }]));
     if (tiangOw.length) {
       deret(gTiang1, mTiangKota, tiangOw, { bayang: false, lapis: 'sedang' });
       deret(gBohl1, mBohlam, tiangOw, { lapis: 'utama', terima: false });
+    }
+  }
+  // Halo aditif lembut & kerucut cahaya volumetrik PJU (tanpa PointLight/SpotLight: nol rekompilasi shader!)
+  if (time.pjuOn) {
+    const tHalo = kanvas(64, 64, (c, W, H) => {
+      const r = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+      r.addColorStop(0, 'rgba(255,238,200,0.85)'); r.addColorStop(0.16, 'rgba(255,172,82,0.22)'); r.addColorStop(0.42, 'rgba(255,132,52,0.025)'); r.addColorStop(1, 'rgba(255,120,40,0)');
+      c.fillStyle = r; c.fillRect(0, 0, W, H);
+    });
+    const mHalo = new THREE.MeshBasicMaterial({ map: tHalo, color: new THREE.Color(time.isNight ? 0.95 : 0.38, time.isNight ? 0.62 : 0.25, time.isNight ? 0.28 : 0.11), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const gHalo2 = mergeGeometries([new THREE.PlaneGeometry(1.65, 1.65).translate(2.5, 11.12, 0), new THREE.PlaneGeometry(1.65, 1.65).translate(-2.5, 11.12, 0)]);
+    const gHalo1 = new THREE.PlaneGeometry(1.4, 1.4).translate(2.35, 9.18, 0);
+    if (tiang.length) deret(gHalo2, mHalo, tiang, { lapis: 'sedang', terima: false });
+    if (tiangOw.length) deret(gHalo1, mHalo, tiangOw, { lapis: 'sedang', terima: false });
+    if (time.isNight) {
+      const mCone = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide,
+        uniforms: { uWarna: { value: new THREE.Color(1.0, 0.72, 0.38) }, uKuat: { value: 0.016 + (time.hujan ? 0.010 : 0) } },
+        vertexShader: 'varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * mat3(instanceMatrix) * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+        fragmentShader: 'varying vec2 vUv; varying vec3 vN, vV; uniform vec3 uWarna; uniform float uKuat; void main(){ float fres = pow(abs(dot(vN, vV)), 3.4); float lin = pow(max(vUv.y, 0.0), 2.8) * smoothstep(1.0, 0.90, vUv.y); gl_FragColor = vec4(uWarna * uKuat * fres * lin, 1.0); }',
+      });
+      const gCone2 = mergeGeometries([new THREE.ConeGeometry(4.0, 10.6, 12, 1, true).translate(2.5, 5.8, 0), new THREE.ConeGeometry(4.0, 10.6, 12, 1, true).translate(-2.5, 5.8, 0)]);
+      const gCone1 = new THREE.ConeGeometry(3.2, 8.8, 12, 1, true).translate(2.35, 4.75, 0);
+      if (tiang.length) deret(gCone2, mCone, tiang, { lapis: 'sedang', terima: false });
+      if (tiangOw.length) deret(gCone1, mCone, tiangOw, { lapis: 'sedang', terima: false });
+    }
+  }
+
+  // --- Perabot tepi jalan: tutup gorong-gorong (manhole), kisi drainase, bollard trotoar & bollard fleksibel tol ---
+  if (zonaKota.length) {
+    const layangS0 = peta.layang || [];
+    const diLay0 = (s) => layangS0.some(([a, b]) => s >= a - 6 && s <= b + 6);
+    const halteS0 = (peta.halte || []).map((h) => L.proyeksi(h[0] / 10, h[2] / 10, NaN, {}).s);
+    const tManhole = kanvas(128, 128, (c, W, H) => {
+      c.fillStyle = '#252629'; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#3b3d42'; c.lineWidth = 6; c.beginPath(); c.arc(W / 2, H / 2, W * 0.44, 0, 7); c.stroke();
+      c.strokeStyle = '#181a1d'; c.lineWidth = 3;
+      for (let i = 16; i < W - 16; i += 14) { c.beginPath(); c.moveTo(i, 22); c.lineTo(i, H - 22); c.stroke(); c.beginPath(); c.moveTo(22, i); c.lineTo(W - 22, i); c.stroke(); }
+    });
+    const mManhole = new THREE.MeshStandardMaterial({ map: tManhole, metalness: 0.65, roughness: 0.68, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const gManhole = new THREE.CircleGeometry(0.42, 14).rotateX(-Math.PI / 2).translate(0, 0.018, 0);
+    const gGrate = kotak(0.42, 0.018, 0.92, 0, 0.011, 0);
+    const manholePos = [], gratePos = [], bolKotaPos = [];
+    for (let s = 24; s < L.length - 24; s += 32) {
+      if (!diKota(s) || diLay0(s) || dekatSalah(s, simpangS, 14)) continue;
+      manholePos.push({ s, lat: -6.35 + ((s * 7) % 10) * 0.08 });
+      gratePos.push({ s: s + 8, lat: -7.42 });
+      gratePos.push({ s: s + 16, lat: diSatuArah(s) ? 7.36 : 23.56 });
+    }
+    for (let s = 18; s < L.length - 18; s += 14) {
+      if (!diKota(s) || diLay0(s) || dekatSalah(s, simpangS, 14) || dekatSalah(s, gerbang, 18) || dekatSalah(s, halteS0, 10)) continue;
+      bolKotaPos.push({ s, lat: -8.08 });
+      bolKotaPos.push({ s, lat: diSatuArah(s) ? 8.08 : 24.28 });
+    }
+    if (manholePos.length) deret(gManhole, mManhole, manholePos, { lapis: 'dekat', terima: true });
+    if (gratePos.length) deret(gGrate, mManhole, gratePos, { lapis: 'dekat', terima: true });
+    if (bolKotaPos.length) {
+      const mBol = new THREE.MeshStandardMaterial({ color: 0x1a1e22, metalness: 0.65, roughness: 0.44 });
+      const gBol = mergeGeometries([nk(new THREE.CylinderGeometry(0.08, 0.10, 0.72, 8).translate(0, 0.56, 0)), nk(new THREE.SphereGeometry(0.115, 8, 6).translate(0, 0.94, 0))]);
+      deret(gBol, mBol, bolKotaPos, { lapis: 'dekat', terima: true });
+    }
+  }
+  // Bollard fleksibel oranye berkerah putih reflektif di bahu tol dekat tikungan tajam & pintu keluar
+  {
+    const bolTolPos = [];
+    for (let s = 40; s < L.length - 40; s += 18) {
+      if (diKota(s) || dekatSalah(s, gerbang, 24)) continue;
+      if (Math.abs(L.curvAt(s)) > 0.0018 || peta.keluar.some((k) => Math.abs(k[0] - s) < 120)) {
+        bolTolPos.push({ s, lat: -7.52 });
+        if (Math.abs(L.curvAt(s)) > 0.0028) bolTolPos.push({ s, lat: 7.52 });
+      }
+    }
+    if (bolTolPos.length) {
+      const mOrg = new THREE.MeshStandardMaterial({ color: 0xd94816, roughness: 0.55 });
+      const mRef = new THREE.MeshStandardMaterial({ color: 0xf0f2f0, roughness: 0.35, emissive: 0xffffff, emissiveIntensity: time.isNight ? 1.4 : 0.08 });
+      deret(new THREE.CylinderGeometry(0.045, 0.055, 0.76, 8).translate(0, 0.38, 0), mOrg, bolTolPos, { lapis: 'dekat' });
+      deret(mergeGeometries([nk(new THREE.CylinderGeometry(0.049, 0.049, 0.08, 8).translate(0, 0.56, 0)), nk(new THREE.CylinderGeometry(0.049, 0.049, 0.08, 8).translate(0, 0.40, 0))]), mRef, bolTolPos, { lapis: 'dekat' });
     }
   }
 
@@ -344,7 +541,7 @@ export function bangunJalan(L, time, basah, aset) {
         lampu: mergeGeometries(bulbs),
       };
     };
-    const f1 = buatFestoon(-8.7, 8.7), f2 = buatFestoon(-8.7, 24.7);
+    const f1 = buatFestoon(-11.6, 11.6), f2 = buatFestoon(-11.6, 27.6);
     const fest1 = [], fest2 = [];
     for (const [na, nb] of zonaNeon) {
       for (let s = na + 12; s < nb - 12; s += 19) {
@@ -362,81 +559,40 @@ export function bangunJalan(L, time, basah, aset) {
       deret(f2.lampu, mBohlamFest, fest2, { lapis: 'utama', terima: false });
     }
 
-    // Papan neon toko vertikal tinggi & rapat (gaya Afterglow!) + etalase kafe berpendar di koridor Tunjungan Romansa & Basuki Rahmat
-    const NEON_SPEK = [
-      ['TUNJUNGAN', '#050b16', '#2cf5ff', '#ff29a4'],
-      ['KOPI SBY',  '#160a04', '#ffd038', '#ff5b1f'],
-      ['HERITAGE',  '#14051c', '#ff3fd2', '#26f2ff'],
-      ['ARCADE 24', '#031512', '#28ffab', '#ffe44d'],
-      ['SIOLA ART', '#090e24', '#4ec2ff', '#ff8e2b'],
-      ['HOTEL SBY', '#1b050d', '#ff5247', '#ffd447'],
-    ];
-    const gPapanNeon = new THREE.BoxGeometry(0.24, 5.8, 1.35);
-    const gTiangNeon = kotak(0.10, 6.2, 0.10, 0, -0.5, 0);
-    const neonPerJenis = NEON_SPEK.map(() => []);
-    const etalasePos = [];
-    let ni = 0;
+    // Kios / vending machine kota ramping berjendela cyan-hangat rapat di tepi luar trotoar (plinth baja gelap menapak trotoar!)
+    // Blade sign neon vertikal kini menempel penuh pada dinding gedung di fasad.js (nol plang melayang).
+    const kiosPos = [];
     for (const [na, nb] of zonaNeon) {
-      for (let s = na + 12; s < nb - 12; s += 15) {
+      for (let s = na + 12; s < nb - 12; s += 16) {
         if (dekatSalah(s, simpangS, 16) || dekatSalah(s, gerbang, 22) || diLayang(s)) continue;
-        const latR = diSatuArah(s) ? 9.45 : 25.45;
-        const hL = 5.8 + (ni % 3) * 1.4, hR = 5.6 + ((ni + 1) % 3) * 1.5;
-        neonPerJenis[ni++ % NEON_SPEK.length].push({ s, lat: -9.45, h: hL });
-        neonPerJenis[ni++ % NEON_SPEK.length].push({ s: s + 4, lat: latR, h: hR, putar: Math.PI });
-        if (time.pjuOn) {
-          etalasePos.push({ s, lat: -10.8, h: 1.75 });
-          etalasePos.push({ s: s + 3, lat: diSatuArah(s) ? 10.8 : 26.8, h: 1.75, putar: Math.PI });
+        if ((s - na) % 48 < 16) {
+          kiosPos.push({ s: s + 2, lat: -10.85, h: 1.25 });
+          kiosPos.push({ s: s + 22, lat: diSatuArah(s) ? 10.85 : 26.85, h: 1.25, putar: Math.PI });
         }
       }
     }
-    const mBracket = new THREE.MeshStandardMaterial({ color: 0x161a20, metalness: 0.65, roughness: 0.4 });
-    NEON_SPEK.forEach(([teks, bg, fg, bord], idx) => {
-      const daftarN = neonPerJenis[idx];
-      if (!daftarN.length) return;
-      const tN = kanvas(160, 512, (c, W, H) => {
-        c.fillStyle = bg; c.fillRect(0, 0, W, H);
-        // Bingkai tabung neon ganda berpendar tajam
-        c.strokeStyle = bord; c.lineWidth = 14; c.strokeRect(10, 10, W - 20, H - 20);
-        c.strokeStyle = fg; c.lineWidth = 4; c.strokeRect(22, 22, W - 44, H - 44);
-        c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.font = `700 44px ${FONT}`;
-        const chars = teks.split('');
-        chars.forEach((ch, ci) => c.fillText(ch, W / 2, 54 + ci * ((H - 108) / Math.max(1, chars.length - 1))));
-      });
-      const mN = new THREE.MeshStandardMaterial({
-        map: tN, roughness: 0.25,
-        emissive: 0xffffff, emissiveMap: tN,
-        emissiveIntensity: time.isNight ? 6.8 : time.pjuOn ? 2.6 : 0.25,
-      });
-      deret(gPapanNeon, [mN, mN, mBracket, mBracket, mN, mN], daftarN, { lapis: 'sedang', terima: false });
-      deret(gTiangNeon, mBracket, daftarN, { lapis: 'dekat', terima: false });
-    });
-    // Etalase toko & kafe Tunjungan Heritage lantai dasar berbingkai jendela kaca & interior hangat (gaya Afterglow!)
-    if (etalasePos.length) {
-      const tEt = kanvas(512, 192, (c, W, H) => {
-        // Latar gelap bingkai fasad toko + jendela kaca hangat dengan lampu gantung & siluet interior kafe
-        c.fillStyle = '#14151a'; c.fillRect(0, 0, W, H);
-        const g = c.createLinearGradient(0, 26, 0, H - 22);
-        g.addColorStop(0, '#ffdfa0'); g.addColorStop(0.55, '#c97834'); g.addColorStop(1, '#3b2416');
-        for (let i = 0; i < 4; i++) {
-          const x = 14 + i * 124;
-          c.fillStyle = g; c.fillRect(x, 26, 110, H - 48);
-          // Siluet lampu gantung kafe & meja bar di dalam kaca
-          c.fillStyle = '#241812';
-          c.fillRect(x + 28, 26, 3, 24); c.fillRect(x + 78, 26, 3, 24);
-          c.fillStyle = '#fff5d6';
-          c.beginPath(); c.arc(x + 29.5, 52, 7, 0, Math.PI * 2); c.arc(x + 79.5, 52, 7, 0, Math.PI * 2); c.fill();
-          c.fillStyle = 'rgba(20, 14, 12, 0.62)';
-          c.fillRect(x, H - 62, 110, 40);
-          // Garis kusen aluminium kaca
-          c.strokeStyle = '#101216'; c.lineWidth = 5; c.strokeRect(x, 26, 110, H - 48);
+    if (kiosPos.length) {
+      const tKios = kanvas(256, 384, (c, W, H) => {
+        c.fillStyle = '#1b2029'; c.fillRect(0, 0, W, H);
+        const g = c.createLinearGradient(0, 20, 0, H * 0.66);
+        g.addColorStop(0, '#c8f6ff'); g.addColorStop(1, '#2a8fa8');
+        c.fillStyle = g; c.fillRect(18, 22, W - 36, H * 0.56);
+        for (let r = 0; r < 4; r++) {
+          const y = 48 + r * 48;
+          c.fillStyle = '#1b2330'; c.fillRect(22, y + 26, W - 44, 6);
+          for (let col = 0; col < 5; col++) {
+            c.fillStyle = ['#ff5555', '#ffd24d', '#38e89e', '#4ab8ff', '#ff88d1'][(r * 3 + col) % 5];
+            c.fillRect(28 + col * 42, y + 4, 28, 22);
+          }
         }
-        // Papan kanopi toko di bagian atas
-        c.fillStyle = '#0e1b2a'; c.fillRect(0, 0, W, 24);
-        c.fillStyle = '#38f0ff'; c.fillRect(14, 8, W - 28, 5);
+        c.fillStyle = '#0f141c'; c.fillRect(26, H * 0.72, W - 52, 58);
+        c.fillStyle = '#ff9c2a'; c.fillRect(18, 8, W - 36, 10);
       });
-      const mEt = new THREE.MeshStandardMaterial({ map: tEt, roughness: 0.22, emissive: 0xffffff, emissiveMap: tEt, emissiveIntensity: time.isNight ? 2.6 : 0.9 });
-      deret(new THREE.BoxGeometry(0.16, 2.6, 6.2), mEt, etalasePos, { lapis: 'sedang', terima: false });
+      const mKios = new THREE.MeshStandardMaterial({ map: tKios, roughness: 0.28, emissive: 0xffffff, emissiveMap: tKios, emissiveIntensity: time.isNight ? 2.4 : time.pjuOn ? 0.95 : 0.12 });
+      const mKiosBody = new THREE.MeshStandardMaterial({ color: 0x262b32, roughness: 0.55, metalness: 0.35 });
+      const mPlinth = new THREE.MeshStandardMaterial({ color: 0x111419, roughness: 0.75, metalness: 0.45 });
+      deret(new THREE.BoxGeometry(0.85, 2.08, 1.1), [mKios, mKiosBody, mKiosBody, mKiosBody, mKiosBody, mKiosBody], kiosPos, { lapis: 'dekat', terima: true });
+      deret(new THREE.BoxGeometry(0.94, 0.14, 1.18).translate(0, -1.03, 0), mPlinth, kiosPos, { lapis: 'dekat', terima: true });
     }
   }
 
@@ -619,11 +775,19 @@ export function bangunJalan(L, time, basah, aset) {
       new THREE.CylinderGeometry(0.14, 0.17, 6.4, 8).translate(-8.2, 3.2, 0),
       new THREE.CylinderGeometry(0.14, 0.17, 6.4, 8).translate(8.1, 3.2, 0),
       kotak(16.6, 0.24, 0.24, -0.05, 6.2, 0),
-      ...[-3.8, 0, 3.8].map((lx) => kotak(0.42, 1.15, 0.28, lx, 5.75, 0.18)),
+      ...[-3.8, 0, 3.8].flatMap((lx) => [
+        kotak(0.46, 1.18, 0.30, lx, 5.75, 0.18),
+        // Visor/tudung baja gelap pelindung setiap lensa lampu lalu lintas
+        kotak(0.32, 0.05, 0.22, lx, 6.19, 0.42),
+        kotak(0.32, 0.05, 0.22, lx, 5.86, 0.42),
+        kotak(0.32, 0.05, 0.22, lx, 5.53, 0.42),
+      ]),
       kotak(0.28, 1.05, 0.36, -8.2, 4.4, -0.18),
       kotak(0.28, 1.05, 0.36, 8.1, 4.4, -0.18),
     ].map(nk));
 
+    const ROUTE_SHIELDS = ['PUSAT KOTA', 'TUNJUNGAN', 'DARMO', 'TOL WARU'];
+    let shIdx = 0;
     for (const sp of peta.simpang) {
       const [s, namaSimp] = sp;
       const hw = Math.max(6.2, (sp[3] || 13) * 0.58);
@@ -633,25 +797,25 @@ export function bangunJalan(L, time, basah, aset) {
       L.titik(sTiang, 0, 0, g.position); g.rotation.y = a.yaw;
       g.add(new THREE.Mesh(gPortal, mTiangApill));
       for (const lx of [-3.8, 0, 3.8]) {
-        const l1 = new THREE.Mesh(new THREE.CircleGeometry(0.11, 12), mMati); l1.position.set(lx, 6.08, 0.33);
-        const l2 = new THREE.Mesh(new THREE.CircleGeometry(0.11, 12), mMati); l2.position.set(lx, 5.75, 0.33);
-        const l3 = new THREE.Mesh(new THREE.CircleGeometry(0.12, 12), mHijau); l3.position.set(lx, 5.42, 0.33);
+        const l1 = new THREE.Mesh(new THREE.CircleGeometry(0.11, 12), mMati); l1.position.set(lx, 6.08, 0.34);
+        const l2 = new THREE.Mesh(new THREE.CircleGeometry(0.11, 12), mMati); l2.position.set(lx, 5.75, 0.34);
+        const l3 = new THREE.Mesh(new THREE.CircleGeometry(0.12, 12), mHijau); l3.position.set(lx, 5.42, 0.34);
         g.add(l1, l2, l3);
       }
       // Lampu merah samping menghadap jalan melintang (cross-street stop signal)
       const lmL = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), mMerah); lmL.position.set(-8.36, 4.72, -0.18); lmL.rotation.y = -Math.PI / 2;
       const lmR = new THREE.Mesh(new THREE.CircleGeometry(0.11, 10), mMerah); lmR.position.set(8.26, 4.72, -0.18); lmR.rotation.y = Math.PI / 2;
       g.add(lmL, lmR);
-      if (namaSimp) {
-        const tS = kanvas(512, 128, (c, W, H) => {
-          c.fillStyle = '#0c4f8a'; c.fillRect(0, 0, W, H);
-          c.strokeStyle = '#eef3f7'; c.lineWidth = 7; c.strokeRect(6, 6, W - 12, H - 12);
-          c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.font = `700 50px ${FONT}`; c.fillText(namaSimp.toUpperCase(), W / 2, H / 2 + 2, W - 40);
-        });
-        const mS = new THREE.MeshStandardMaterial({ map: tS, roughness: 0.45, emissive: 0xffffff, emissiveMap: tS, emissiveIntensity: time.isNight ? 0.75 : time.pjuOn ? 0.2 : 0 });
-        const p = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.92), mS); p.position.set(-2.0, 6.85, 0.2); g.add(p);
-      }
+      const lblArah = namaSimp || ROUTE_SHIELDS[shIdx++ % ROUTE_SHIELDS.length];
+      const tS = kanvas(512, 128, (c, W, H) => {
+        c.fillStyle = '#0d3f7a'; c.fillRect(0, 0, W, H);
+        c.strokeStyle = '#d8e4f0'; c.lineWidth = 6; c.strokeRect(8, 8, W - 16, H - 16);
+        c.fillStyle = '#f4f7fa'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = `700 44px ${FONT}`; c.fillText(`↑  ${lblArah.toUpperCase()}`, W / 2, H / 2 + 2, W - 44);
+      });
+      const mS = new THREE.MeshStandardMaterial({ map: tS, roughness: 0.32, metalness: 0.1, emissive: 0xffffff, emissiveMap: tS, emissiveIntensity: time.isNight ? 0.95 : time.pjuOn ? 0.35 : 0.04 });
+      const p = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.96, 0.16), [mTiangApill, mTiangApill, mTiangApill, mTiangApill, mS, mTiangApill]);
+      p.position.set(-1.9, 6.82, 0.16); g.add(p);
       petakDi(sTiang).sedang.add(g);
     }
   }
@@ -673,7 +837,7 @@ export function bangunJalan(L, time, basah, aset) {
       const g = new THREE.Group(), sP = L.wrapS(s + 35), a = L.sampleTrack(sP);
       L.titik(sP, -8.35, 0, g.position); g.rotation.y = a.yaw;
       g.add(new THREE.Mesh(kotak(0.09, 3.1, 0.09, 0, 1.55, -0.05), mRangka));
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.82), mNj); p.position.set(0.4, 2.75, 0); g.add(p);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.82, 0.10), [mRangka, mRangka, mRangka, mRangka, mNj, mRangka]); p.position.set(0.4, 2.75, 0); g.add(p);
       petakDi(sP).dekat.add(g);
     }
   }
@@ -812,14 +976,55 @@ export function bangunJalan(L, time, basah, aset) {
     finis.visible = true; bahanAspal.finis.value = s; L.titik(s, 0, 0, finis.position); finis.rotation.y = L.sampleTrack(s).yaw; finis.updateMatrix(); Object.getPrototypeOf(group).updateMatrixWorld.call(finis, true);
   };
 
-  // --- Ruas layang: gelagar dan tiang di atas jalan, rel, sungai, dan tambak ---
+  // --- Ruas layang: gelagar PCI berusuk (ribbed soffit) dan tiang di atas jalan, rel, sungai, dan tambak ---
   const mPilar = new THREE.MeshStandardMaterial({ map: aset.tekstur.beton_ulang, color: 0xa8a297, roughness: 0.9 }), tn = (s) => { const i = Math.min(peta.tanahRuas.length - 2, s / 20), k = i | 0; return peta.tanahRuas[k] + (peta.tanahRuas[k + 1] - peta.tanahRuas[k]) * (i - k); };
+  const mGirder = new THREE.MeshStandardMaterial({ color: 0x5c5a56, roughness: 0.92, side: THREE.DoubleSide });
   for (const [a, b] of peta.layang) {
     const isOwLy = diSatuArah((a + b) * 0.5);
     const profGel = isOwLy
       ? keras([[-8.4, -0.1], [-8.4, -1.0], [-5.5, -1.9], [5.5, -1.9], [8.4, -1.0], [8.4, -0.1]])
       : keras([[-8.4, -0.1], [-8.4, -1.0], [-5.5, -1.9], [21.7, -1.9], [24.6, -1.0], [24.6, -0.1]]);
-    const isi = new Map(); for (let s0 = a; s0 < b; s0 = (Math.floor(s0 / PETAK) + 1) * PETAK) { const s1 = Math.min(b, (Math.floor(s0 / PETAK) + 1) * PETAK, L.length - 0.05); if (s1 - s0 < 1) continue; tambah(tarik(L, profGel, { s0, s1, langkah: 6 }), mTepi, { bayang: true, s: s0 + 0.5 }); }
+    const ribLat = isOwLy ? [-4.2, 0, 4.2] : [-4.2, 2.0, 8.1, 14.2, 20.4];
+    const isi = new Map(), isiRib = new Map();
+    for (let s0 = a; s0 < b; s0 = (Math.floor(s0 / PETAK) + 1) * PETAK) {
+      const s1 = Math.min(b, (Math.floor(s0 / PETAK) + 1) * PETAK, L.length - 0.05);
+      if (s1 - s0 < 1) continue;
+      tambah(tarik(L, profGel, { s0, s1, langkah: 6 }), mTepi, { bayang: true, s: s0 + 0.5 });
+      for (const rl of ribLat) tambah(tarik(L, keras([[rl - 0.28, -1.88], [rl - 0.28, -2.35], [rl + 0.28, -2.35], [rl + 0.28, -1.88]]), { s0, s1, langkah: 8 }), mGirder, { bayang: false, s: s0 + 0.5, lapis: 'sedang' });
+    }
+    for (let s = a + 10; s < b - 6; s += 12) {
+      const mDia = kotak(isOwLy ? 12.2 : 27.6, 0.48, 0.36, 0, -2.14, 0), M = new THREE.Matrix4().makeRotationY(L.sampleTrack(s).yaw);
+      L.titik(s, isOwLy ? 0 : 8.1, 0, v); M.setPosition(v); mDia.applyMatrix4(M);
+      const k = Math.floor(s / PETAK); if (!isiRib.has(k)) isiRib.set(k, []); isiRib.get(k).push(mDia);
+    }
+    for (const [k, g] of isiRib) tambah(mergeGeometries(g), mGirder, { bayang: false, s: k * PETAK + 1, lapis: 'sedang' });
+    // Pita pelengkung baja merah ikonik (tied-arch) pada jembatan layang kota besar (>110 m, gaya A_VUepzxwGA!)
+    if (diKota((a + b) * 0.5) && b - a > 110) {
+      const lenAr = Math.min(96, (b - a) * 0.72), sMid = (a + b) * 0.5, s0a = sMid - lenAr * 0.5;
+      const arGeo = [];
+      const sides = isOwLy ? [-8.1, 8.1] : [-8.1, 24.3];
+      for (const lx of sides) {
+        const pts = [];
+        for (let i = 0; i <= 14; i++) {
+          const u = i / 14, sv = s0a + u * lenAr, hA = Math.sin(u * Math.PI) * 14.5 + 0.5;
+          const pv = new THREE.Vector3(); L.titik(sv, lx, hA, pv); pts.push(pv);
+          if (i >= 2 && i <= 12 && i % 2 === 0) {
+            const pBase = new THREE.Vector3(); L.titik(sv, lx, 0.5, pBase);
+            arGeo.push(nk(batang(pBase, pv, 0.09)));
+          }
+        }
+        arGeo.push(nk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.42, 7, false)));
+      }
+      // Cross-bracing di atas puncak busur agar struktur baja kokoh
+      for (const u of [0.3, 0.5, 0.7]) {
+        const sv = s0a + u * lenAr, hA = Math.sin(u * Math.PI) * 14.5 + 0.5;
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        L.titik(sv, sides[0], hA, pL); L.titik(sv, sides[1], hA, pR);
+        arGeo.push(nk(batang(pL, pR, 0.24)));
+      }
+      const mArchRed = new THREE.MeshStandardMaterial({ color: 0xa61d1c, roughness: 0.42, metalness: 0.48, emissive: time.isNight ? 0x3b0908 : 0, emissiveIntensity: time.isNight ? 0.65 : 0 });
+      tambah(mergeGeometries(arGeo), mArchRed, { bayang: false, s: sMid, lapis: 'utama' });
+    }
     for (let s = a + 5; s < b - 3; s += 26) {
       const y = L.titik(s, isOwLy ? 0 : 8, 0, v).y - tn(s) + 1.6; if (y < 3) continue;
       const g = [];
@@ -848,6 +1053,16 @@ export function bangunJalan(L, time, basah, aset) {
     const tg = []; for (const lt of [-13.2, 8.1, 29.4]) { const q = Q.reduce((a, b) => (Math.abs(b.lat - lt) < Math.abs(a.lat - lt) ? b : a)); if (Math.abs(q.lat - lt) > 4) continue; const y = q.y - 1.4 - (q.t - 1), r = Math.atan2(-q.nz, q.nx), tp = lt === 8.1; L.proyeksi(q.x, q.z, at.s, o); const ex = q.x + o.rx * (lt - q.lat), ez = q.z + o.rz * (lt - q.lat), dn = Math.min(w - 0.8, tp ? 2.4 : 3.2), arah = L.sampleTrack(at.s).tangent;
       for (const e of w > 4 ? [-1, 1] : [0]) tg.push(kotak(tp ? 0.8 : 1.3, y, 1.2).rotateY(L.sampleTrack(at.s).yaw).translate(ex + arah.x * dn * e, q.y - 1.4 - y / 2, ez + arah.z * dn * e)); tg.push(kotak(w * 2 - 0.4, 0.8, 1.6).rotateY(r).translate(q.x + o.rx * (lt - q.lat), q.y - 1.75, q.z + o.rz * (lt - q.lat))); }
     if (tg.length) tambah(mergeGeometries(tg), mPilar, { bayang: true, s: at.s });
+    // Rusuk gelagar memanjang (PCI girder soffit) di kolong jembatan atas (gaya FH6 v6_c)
+    const grd = [];
+    const V3g = (p) => new THREE.Vector3(p[0], p[1], p[2]);
+    for (let i = 0; i < n - 1; i++) {
+      const a = Q[i], b = Q[i + 1];
+      if (!a.buka && !b.buka) continue;
+      const kRib = w > 5 ? [-0.72, -0.24, 0.24, 0.72] : [-0.55, 0, 0.55];
+      for (const f of kRib) grd.push(batang(V3g(t(a, f * w, -1.78)), V3g(t(b, f * w, -1.78)), 0.28));
+    }
+    if (grd.length) tambah(mergeGeometries(grd.map(nk)), mGirder, { bayang: false, s: at.s, lapis: 'sedang' });
 
     // Pagar besi parapet, papan nama jalan layang, & penanda batas tinggi "MAKS 5,1 M" pada muka jembatan
     if (!at.rel) {
@@ -895,9 +1110,54 @@ export function bangunJalan(L, time, basah, aset) {
       const plG = new THREE.Group();
       plG.position.set(cx + fnx * (w + 0.36), qMid.y, cz + fnz * (w + 0.36));
       plG.rotation.y = Math.atan2(fnx, fnz);
-      const pNama = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.05), mJmb); pNama.position.set(0, -0.30, 0); plG.add(pNama);
-      const pClr = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.56), mClr); pClr.position.set(0, -1.16, 0); plG.add(pClr);
+      const mSgnFr = new THREE.MeshStandardMaterial({ color: 0x161a20, roughness: 0.45, metalness: 0.65 });
+      const pNama = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.05, 0.10), [mSgnFr, mSgnFr, mSgnFr, mSgnFr, mJmb, mSgnFr]); pNama.position.set(0, -0.30, 0); plG.add(pNama);
+      const pClr = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.56, 0.10), [mSgnFr, mSgnFr, mSgnFr, mSgnFr, mClr, mSgnFr]); pClr.position.set(0, -1.16, 0); plG.add(pClr);
       petakDi(at.s).sedang.add(plG);
+    }
+  }
+
+  // --- Pembatas balap modular rapat (kuning-hitam arang bergaya A_VUepzxwGA), aktif saat Mode Balapan ---
+  const raceGroup = new THREE.Group();
+  raceGroup.visible = false;
+  group.add(raceGroup);
+  {
+    const tSpons = kanvas(512, 160, (c, W, H) => {
+      c.fillStyle = '#181c23'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#f2a116'; c.fillRect(0, 22, W, H - 56);
+      c.fillStyle = '#12151a'; c.fillRect(0, 0, W, 22); c.fillRect(0, H - 34, W, 34);
+      c.fillStyle = '#14171d'; c.beginPath(); c.moveTo(0, 22); c.lineTo(136, 22); c.lineTo(112, H - 34); c.lineTo(0, H - 34); c.closePath(); c.fill();
+      c.fillStyle = '#f2a116'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 42px ${FONT}`; c.fillText('GT3', 58, H * 0.46);
+      c.fillStyle = '#14171d'; c.font = `800 54px ${FONT}`; c.fillText('APEX · SBY', W * 0.62, H * 0.42);
+      c.font = `700 22px ${FONT}`; c.fillStyle = '#2a2f38'; c.fillText('NEXOL  ·  SURABAYA GP  ·  TURBO', W * 0.62, H * 0.66);
+      const vg = c.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(255,255,255,0.06)'); vg.addColorStop(0.5, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.42)');
+      c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    });
+    const mSpons = new THREE.MeshStandardMaterial({ map: tSpons, roughness: 0.54, metalness: 0.14, emissive: 0xffffff, emissiveMap: tSpons, emissiveIntensity: time.isNight ? 0.24 : 0.03 });
+    const mCap = new THREE.MeshStandardMaterial({ color: 0x161a20, roughness: 0.58, metalness: 0.45 });
+    const gBoard = new THREE.BoxGeometry(0.24, 0.98, 3.58).translate(0, 0.49, 0);
+    const papanBalap = [];
+    for (let s = 20; s < L.length - 20; s += 3.6) {
+      const dsStart = Math.abs(L.deltaS ? L.deltaS(s, L.mulai) : s - L.mulai);
+      const cVal = L.curvAt(s);
+      if (dsStart < 56) {
+        papanBalap.push({ s, lat: -8.14, h: diKota(s) ? 0.20 : 0, putar: 0 });
+        papanBalap.push({ s, lat: 7.78, h: diKota(s) ? 0.20 : 0, putar: Math.PI });
+      } else if (Math.abs(cVal) > 0.0022 && !dekatSalah(s, simpangS, 18)) {
+        papanBalap.push({ s, lat: cVal > 0 ? -8.16 : 7.78, h: diKota(s) ? 0.20 : 0, putar: cVal > 0 ? 0 : Math.PI });
+      }
+    }
+    if (papanBalap.length) {
+      const imS = new THREE.InstancedMesh(gBoard, [mSpons, mSpons, mCap, mCap, mCap, mCap], papanBalap.length);
+      papanBalap.forEach((d, i) => {
+        L.titik(d.s, d.lat, d.h || 0, D.position);
+        D.rotation.set(0, L.sampleTrack(d.s).yaw + d.putar, 0);
+        D.scale.setScalar(1);
+        D.updateMatrix();
+        imS.setMatrixAt(i, D.matrix);
+      });
+      imS.receiveShadow = true; imS.castShadow = false; imS.computeBoundingSphere();
+      raceGroup.add(imS);
     }
   }
 
@@ -905,8 +1165,12 @@ export function bangunJalan(L, time, basah, aset) {
   taruhFinis(L.finis);
   return {
     group, LAMPU_AWAL, LAMPU_JARAK, KUAT_LAMPU, lintasAtas, gerbang, taruhFinis,
+    setBasah(b) { if (mAspal.userData.uBasah) mAspal.userData.uBasah.value = b; },
+    setHujan(h) { if (mAspal.userData.uHujan) mAspal.userData.uHujan.value = h; },
+    setModeBalap(on) { raceGroup.visible = Boolean(on); },
     /** Nyalakan hanya petak di sekitar pemain (mendukung lintasan melingkar tertutup!). */
-    update(s) {
+    update(s, dt = 0) {
+      uWaktuJalan.value = (uWaktuJalan.value + dt) % 1000;
       const ds = L.deltaS ? Math.abs(L.deltaS(s, sHalus.v)) : Math.abs(s - sHalus.v);
       if (ds < 12) return;
       sHalus.v = s;

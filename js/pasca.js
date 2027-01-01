@@ -18,12 +18,13 @@ export class Pasca {
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.layar = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.layar.frustumCulled = false;
     this.sc = new THREE.Scene(); this.sc.add(this.layar);
-    this.kualitas = { ao: true, blur: 1, msaa: 4 };
+    this.kualitas = { ao: true, ssr: true, blur: 1, msaa: 0 };
     this.w = 0; this.h = 0;
     this.vpLama = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.vpInv = new THREE.Matrix4();
     this.adaLama = false;
     this.kejut = 0; this.laju = 0; this.waktu = 0;
     this.basah = 0; this.hujan = 0; this.dof = 0; this.fokus = 6.5;
+    this.expMult = 1.0; this._baseExp = 1.0; this.garasiMode = 0;
     const hf = { type: THREE.HalfFloatType, depthBuffer: false };
     this.rtV = new THREE.WebGLRenderTarget(4, 4, { ...hf, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.rtAO = new THREE.WebGLRenderTarget(4, 4, { ...hf, type: THREE.UnsignedByteType });
@@ -98,7 +99,7 @@ export class Pasca {
           vec3 v = pos(u) - p; float d2 = dot(v, v); float vn = dot(v, n) - 0.018 * z * 0.04 - 0.010;
           o += max(vn, 0.0) / (d2 + 0.018) * smoothstep(R * R * 1.5, 0.0, d2) * sqrt(d2 + 0.0004);
         }
-        gl_FragColor = vec4(vec3(clamp(1.0 - o * 0.24, 0.0, 1.0)), 1.0);
+        gl_FragColor = vec4(vec3(clamp(1.0 - o * 0.27, 0.0, 1.0)), 1.0);
       }`);
     this.mAOBlur = mk({ tA: null, tDepth: null, uNear: 0.1, uFar: 100, uArah: new THREE.Vector2() }, /* glsl */ `
       varying vec2 vUv; ${DEPTH} uniform sampler2D tA; uniform vec2 uArah;
@@ -110,11 +111,11 @@ export class Pasca {
     // Wet-Road Screen-Space Reflection (SSR) & Puddle Shimmer (setengah resolusi -> 4x lebih cepat & refleksi lebih halus!)
     this.mSSR = mk({
       tC: null, tDepth: null, tV: null, uInv: this.vpInv, uVP: this.vp, uCamPos: new THREE.Vector3(),
-      uNear: 0.1, uFar: 100, uRes: new THREE.Vector2(), uBasah: 0, uHujan: 0, uWaktu: 0,
+      uNear: 0.1, uFar: 100, uRes: new THREE.Vector2(), uBasah: 0, uHujan: 0, uWaktu: 0, uGarasi: 0,
     }, /* glsl */ `
       varying vec2 vUv; ${DEPTH}
       uniform sampler2D tC, tV; uniform mat4 uInv, uVP; uniform vec3 uCamPos;
-      uniform vec2 uRes; uniform float uBasah, uHujan, uWaktu;
+      uniform vec2 uRes; uniform float uBasah, uHujan, uWaktu, uGarasi;
       vec3 posW(vec2 u) {
         float d = texture2D(tDepth, u).x;
         vec4 w = uInv * vec4(u * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
@@ -123,6 +124,20 @@ export class Pasca {
       float h21(vec2 p){ p = fract(p * vec2(127.1, 311.7)); p += dot(p, p + 34.5); return fract(p.x * p.y); }
       float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
         return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      vec2 riakSSR(vec2 p, float t){
+        vec2 g = vec2(0.0);
+        for (int cy = 0; cy <= 1; cy++) for (int cx = 0; cx <= 1; cx++) {
+          vec2 cell = floor(p) + vec2(float(cx), float(cy));
+          float h = h21(cell);
+          vec2 ctr = cell + vec2(0.25 + 0.5 * h21(cell + 17.3), 0.25 + 0.5 * h21(cell + 43.1));
+          vec2 d = p - ctr; float r = length(d) + 1e-4;
+          float age = fract(t * (0.58 + 0.34 * h) + h * 7.13);
+          float ph = (r - age * 0.56) * 32.0;
+          float env = exp(-r * 6.0) * (1.0 - age) * smoothstep(0.0, 0.08, age) * smoothstep(0.45, 0.02, abs(r - age * 0.56));
+          g += (d / r) * cos(ph) * env * 0.028;
+        }
+        return g;
+      }
       void main() {
         float d = texture2D(tDepth, vUv).x;
         vec4 vel = texture2D(tV, vUv);
@@ -136,12 +151,14 @@ export class Pasca {
         if (dot(N, uCamPos - P) < 0.0) N = -N;
         if (N.y < 0.80) { gl_FragColor = vec4(0.0); return; }
 
-        // Genangan air kontras tinggi (cermin obsidian gaya Afterglow) & riak tetesan hujan
+        // Genangan air kontras tinggi (cermin obsidian gaya Afterglow/A_VUepzxwGA) & riak tetesan hujan; mulus di lantai garasi indoor
         float nP = ns(P.xz * 0.09) * 0.60 + ns(P.xz * 0.28 + 4.3) * 0.40;
-        float puddle = mix(smoothstep(0.28, 0.68, nP) * 0.85 + 0.15, 0.58 + 0.42 * smoothstep(0.18, 0.62, nP), uHujan);
-        float rip = (ns(P.xz * 2.2 + vec2(uWaktu * 2.0, -uWaktu * 1.6)) - 0.5) * (0.010 + 0.020 * uHujan);
-        float rip2 = sin(P.x * 13.0 + uWaktu * 14.0) * cos(P.z * 13.0 - uWaktu * 11.0) * 0.007 * uHujan;
-        vec3 Nr = normalize(vec3(N.x + rip + rip2, N.y, N.z - rip + rip2 * 0.8));
+        float puddle = mix(smoothstep(0.24, 0.66, nP) * 0.86 + 0.14, 0.62 + 0.38 * smoothstep(0.16, 0.60, nP), uHujan);
+        puddle = mix(puddle, 0.90, uGarasi);
+        float rip = (ns(P.xz * 2.2 + vec2(uWaktu * 2.0, -uWaktu * 1.6)) - 0.5) * (0.010 + 0.020 * uHujan) * (1.0 - uGarasi);
+        float rip2 = sin(P.x * 13.0 + uWaktu * 14.0) * cos(P.z * 13.0 - uWaktu * 11.0) * 0.007 * uHujan * (1.0 - uGarasi);
+        vec2 rr = (uHujan > 0.1 && puddle > 0.35 && uGarasi < 0.5) ? riakSSR(P.xz * 0.95, uWaktu) * uHujan * smoothstep(0.35, 0.72, puddle) : vec2(0.0);
+        vec3 Nr = normalize(vec3(N.x + rip + rip2 + rr.x, N.y, N.z - rip + rip2 * 0.8 + rr.y));
 
         vec3 Vdir = normalize(P - uCamPos);
         vec3 R = reflect(Vdir, Nr);
@@ -168,10 +185,11 @@ export class Pasca {
             vec4 cM = uVP * vec4(qM, 1.0);
             vec2 uvM = cM.xy / cM.w * 0.5 + 0.5;
             vec2 uHit = (uvM.x > 0.01 && uvM.x < 0.99 && uvM.y > 0.01 && uvM.y < 0.99 && cM.w > linZ(textureLod(tDepth, uvM, 0.0).x)) ? uvM : uvR;
-            vec3 s0 = textureLod(tC, uHit, 0.0).rgb;
-            vec3 s1 = textureLod(tC, clamp(uHit + vec2(0.0, 2.4 * e.y), 0.002, 0.998), 0.0).rgb;
-            vec3 s2 = textureLod(tC, clamp(uHit - vec2(0.0, 1.6 * e.y), 0.002, 0.998), 0.0).rgb;
-            reflCol = s0 * 0.50 + s1 * 0.32 + s2 * 0.18;
+            vec3 s0 = clamp(textureLod(tC, uHit, 0.0).rgb, vec3(0.0), vec3(16.0));
+            vec3 s1 = clamp(textureLod(tC, clamp(uHit + vec2(0.0, mix(3.4, 1.5, uGarasi) * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
+            vec3 s2 = clamp(textureLod(tC, clamp(uHit - vec2(0.0, mix(2.2, 1.2, uGarasi) * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
+            vec3 s3 = clamp(textureLod(tC, clamp(uHit + vec2(0.0, mix(6.0, 2.4, uGarasi) * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
+            reflCol = s0 * 0.42 + s1 * 0.28 + s2 * 0.16 + s3 * 0.14;
             float fade = smoothstep(0.0, 0.06, uHit.x) * smoothstep(1.0, 0.94, uHit.x) * smoothstep(0.0, 0.08, uHit.y) * smoothstep(1.0, 0.94, uHit.y);
             hit = fade;
             break;
@@ -181,11 +199,11 @@ export class Pasca {
         if (hit < 0.01 && lastOk > 0.5 && lastUv.y > vUv.y) {
           float fade = smoothstep(0.0, 0.07, lastUv.x) * smoothstep(1.0, 0.93, lastUv.x) * smoothstep(1.0, 0.90, lastUv.y);
           reflCol = textureLod(tC, lastUv, 0.0).rgb;
-          hit = fade * 0.70;
+          hit = fade * 0.72;
         }
-        float fres = 0.14 + 0.86 * pow(1.0 - max(dot(-Vdir, Nr), 0.0), 2.5);
-        float kRefl = clamp(fres * uBasah * puddle * hit * 0.94 * smoothstep(185.0, 22.0, vel.w), 0.0, 0.88);
-        gl_FragColor = vec4(min(reflCol, vec3(22.0)), kRefl);
+        float fres = mix(0.16, 0.22, uGarasi) + mix(0.84, 0.78, uGarasi) * pow(max(1.0 - max(dot(-Vdir, Nr), 0.0), 0.0001), mix(2.4, 2.0, uGarasi));
+        float kRefl = clamp(fres * uBasah * puddle * hit * mix(0.95, 0.68, uGarasi) * smoothstep(190.0, 22.0, vel.w), 0.0, mix(0.90, 0.66, uGarasi));
+        gl_FragColor = vec4(clamp(reflCol, vec3(0.0), vec3(16.0)), kRefl);
       }`);
 
     this.mBlur = mk({ tC: null, tV: null, tAO: null, tSSR: null, uAO: 1, uSSR: 0, uRes: new THREE.Vector2(), uLangkah: 6 }, /* glsl */ `
@@ -314,16 +332,27 @@ export class Pasca {
   }
 
   setKualitas(k) {
-    if (k.msaa !== this.kualitas.msaa) this._buatRT(k.msaa);
-    this.kualitas = { ...k };
+    if (k.msaa !== undefined && k.msaa !== this.kualitas.msaa) this._buatRT(k.msaa);
+    this.kualitas = { ...this.kualitas, ...k };
   }
 
-  setSuasana(t, basahOverride = null) {
+  setExposureMult(m) {
+    this.expMult = Number.isFinite(m) ? m : 1.0;
+    this.mAkhir.uniforms.uExp.value = (this._baseExp || 1.0) * this.expMult;
+  }
+
+  setWetWeather(basah, hujan) {
+    if (basah !== null && basah !== undefined) this.basah = basah;
+    if (hujan !== null && hujan !== undefined) this.hujan = hujan;
+  }
+
+  setSuasana(t, basahOverride = null, hujanOverride = null) {
     const u = this.mAkhir.uniforms;
-    u.uBloom.value = t.bloom; u.uExp.value = t.exposure;
+    this._baseExp = t.exposure;
+    u.uBloom.value = t.bloom; u.uExp.value = this._baseExp * (this.expMult || 1.0);
     u.uBayang.value.copy(t.grade.bayang); u.uTerang.value.copy(t.grade.terang); u.uKontras.value = t.grade.kontras; u.uSat.value = t.grade.saturasi;
     this.basah = basahOverride !== null ? basahOverride : (t.basah || 0);
-    this.hujan = t.hujan || 0;
+    this.hujan = hujanOverride !== null ? hujanOverride : (t.hujan || 0);
     this.surya = t.isNight ? null : { arah: t.sunDir, warna: t.gayaLangit ? new THREE.Vector3(0.62, 0.25, 0.10) : new THREE.Vector3(0.24, 0.22, 0.18) }; this.panas = t.isNight ? 0 : t.gayaLangit ? 0.8 : 1;
     this.adaLama = false; for (const b of this.benda) b.baru = true;
   }
@@ -379,12 +408,12 @@ export class Pasca {
       b.tA.value = this.rtAO.texture; b.uArah.value.set(2 / w, 0); this._pas(this.mAOBlur, this.rtAO2);
       b.tA.value = this.rtAO2.texture; b.uArah.value.set(0, 2 / h); this._pas(this.mAOBlur, this.rtAO);
     }
-    const pakaiSSR = this.basah > 0.25 && pakaiAO;
+    const pakaiSSR = this.basah > 0.20 && this.kualitas.ssr !== false && (pakaiAO || this.garasiMode > 0.5);
     if (pakaiSSR) {
       const s = this.mSSR.uniforms;
       s.tC.value = this.rt.texture; s.tDepth.value = this.rt.depthTexture; s.tV.value = this.rtV.texture;
       s.uCamPos.value.copy(camera.position); s.uNear.value = camera.near; s.uFar.value = camera.far;
-      s.uRes.value.set(w >> 1, h >> 1); s.uBasah.value = this.basah; s.uHujan.value = this.hujan; s.uWaktu.value = this.waktu;
+      s.uRes.value.set(w >> 1, h >> 1); s.uBasah.value = this.basah; s.uHujan.value = this.hujan; s.uWaktu.value = this.waktu; s.uGarasi.value = this.garasiMode || 0;
       this._pas(this.mSSR, this.rtSSR);
     }
 

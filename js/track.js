@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TIME_PRESETS, panggangLangit, LAMPU, N_LAMPU } from './cahaya.js';
+import { TIME_PRESETS, panggangLangit, setKabutSkala, LAMPU, N_LAMPU } from './cahaya.js';
 import { muatTambahanPeta } from './aset.js';
 import { bangunJalan } from './jalan.js';
 import { bangunDunia } from './dunia.js';
@@ -358,17 +358,20 @@ export function buatLintasan(def, peta) {
   };
 }
 
-export async function buildTrack(renderer, scene, trackId, timeId, aset) {
+export async function buildTrack(renderer, scene, trackId, timeId, aset, opts = {}) {
   const idNyata = trackId === 'tur_surabaya' ? ETAPE_TUR[0] : trackId;
   const def = TRACK_CATALOG.find((t) => t.id === idNyata) || TRACK_CATALOG[0];
   const time = TIME_PRESETS[timeId] || TIME_PRESETS[def.defaultTime];
-  const basah = def.wetRoad ? Math.max(0.85, time.basah) : time.basah;
+  const basah = opts.basah !== undefined && opts.basah !== null ? opts.basah : (def.wetRoad ? Math.max(0.85, time.basah) : time.basah);
+  const hujan = opts.hujan !== undefined && opts.hujan !== null ? opts.hujan : (time.hujan || 0);
+  const season = opts.season || 'normal';
   const peta = await muatPeta(def.id);
   await muatTambahanPeta(aset, peta);
   const group = new THREE.Group();
   scene.add(group);
 
   const langit = panggangLangit(renderer, time);
+  setKabutSkala(time.kabut + hujan * 0.00034);
   group.add(langit.kubah);
   scene.environment = langit.env;
   scene.environmentIntensity = time.envInt;
@@ -402,9 +405,9 @@ export async function buildTrack(renderer, scene, trackId, timeId, aset) {
   }
 
   const L = buatLintasan(def, peta);
-  const jalan = bangunJalan(L, time, basah, aset);
+  const jalan = bangunJalan(L, time, basah, aset, hujan);
   group.add(jalan.group);
-  const dunia = bangunDunia(L, time, aset, jalan);
+  const dunia = bangunDunia(L, time, aset, jalan, season);
   group.add(dunia.group);
 
   const pakai = new Map();
@@ -457,12 +460,27 @@ export async function buildTrack(renderer, scene, trackId, timeId, aset) {
     ...L,
     time,
     basah,
+    hujan,
+    season,
     group,
     sun,
+    sunNear,
     jalan,
     dunia,
     minimap: { pts, minX, maxX, minZ, maxZ, tutup: L.tutup },
     setGantryLights: jalan.setLampuStart,
+    setBasah(b) {
+      hasil.basah = b;
+      jalan.setBasah?.(b);
+    },
+    setHujan(h) {
+      hasil.hujan = h;
+      jalan.setHujan?.(h);
+      setKabutSkala(time.kabut + h * 0.00034);
+    },
+    setModeBalap(on) {
+      jalan.setModeBalap?.(on);
+    },
     aturFinis(laps) {
       if (laps === 0) {
         hasil.finis = L.finis = Infinity;
@@ -511,7 +529,7 @@ export async function buildTrack(renderer, scene, trackId, timeId, aset) {
           LAMPU[i * 4 + 3] = Math.max(1e-4, jalan.KUAT_LAMPU * redup);
         }
       }
-      jalan.update(s);
+      jalan.update(s, dt);
       dunia.update(dt, kamera);
     },
     dispose() {

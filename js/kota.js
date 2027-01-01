@@ -37,9 +37,9 @@ function rumah(T, x, z, y, w, d, sudut, h, jenis, benih, F = null) { // F = { D,
   const rk = benih + Math.round(Math.abs(x * 3 + z)) % 389, datar = jenis === 1 || r2 > 0.86, seng = jenis === 2 || r2 > 0.68, wa = seng ? SENG[Math.floor(r3 * SENG.length)] : GENTENG[Math.floor(r3 * GENTENG.length)], ka = seng ? JENIS.seng : JENIS.genteng;
   for (const [u0, v0, u1, v1] of muka) {
     const l = Math.hypot(u1 - u0, v1 - v0), p0 = t(u0, v0, 0), p1 = t(u1, v1, 0), P0 = [p0[0], p0[2]], P1 = [p1[0], p1[2]];
-    if (F && l > 2.4 && menghadap(P0, P1, F.hadap)) {
+    if (F && l > 2.4 && menghadap(P0, P1, F.hadap, F.jarak < 48 ? 0.08 : 0.35)) {
       if (jenis === 2) mukaGudang(T, F.D, P0, P1, y, { h, warna: dt }, rk);
-      else if (jenis === 1 || F.kota && F.jarak < 46 && pecah(rk * 0.77) > 0.35) mukaGedung(T, F.D, P0, P1, y, { h, warna: dt, toko: F.kota || pecah(rk * 0.31) > 0.6 }, rk);
+      else if (jenis === 1 || F.kota && F.jarak < 46 && pecah(rk * 0.77) > 0.35) mukaGedung(T, F.D, P0, P1, y, { h, warna: dt, toko: F.kota || pecah(rk * 0.31) > 0.6, infill: Boolean(F.infill) }, rk);
       else mukaRumah(T, F.D, P0, P1, y, { h, warna: dt, atap: wa, jenisAtap: ka, depan: F.jarak - 20 }, rk);
       continue;
     }
@@ -64,7 +64,7 @@ function blok(T, R, y, h, jenis, benih, dekatJalan = null) {
 }
 
 export function bahanBangunan(time, berjeruji = false) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }), nyala = { value: time.isNight ? 1.7 : time.pjuOn ? 0.42 : 0 };
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }), nyala = { value: time.isNight ? 2.15 : time.pjuOn ? (time.awan > 0.85 ? 1.25 : 0.72) : 0.06 };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNyala = nyala; sh.uniforms.uPapan = { value: teksturPapan() };
     sh.vertexShader = 'attribute vec4 aDd; varying vec4 vDd; varying vec3 vPosBangun;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDd = aDd; vPosBangun = position;');
@@ -73,12 +73,18 @@ export function bahanBangunan(time, berjeruji = false) {
       float a21(vec2 p){ p = mod(p, 509.0); p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float ng(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(a21(i), a21(i+vec2(1,0)), f.x), mix(a21(i+vec2(0,1)), a21(i+vec2(1,1)), f.x), f.y); }
       float kotakH(vec2 p, vec2 a, vec2 b, vec2 w){ vec2 q = smoothstep(a - w, a + w, p) * smoothstep(b + w, b - w, p); return q.x * q.y; }
-      // Jendela dalam satuan 0..1: kusen, daun tengah, gorden, bayangan kusen atas. Hasil: rgb warna, a = seberapa banyak kaca
+      // Jendela dalam satuan 0..1: kusen gelap, kaca reflektif biru-slate, profil cahaya plafon ruang dalam realistis (Afterglow/A_VUepzxwGA)
       vec4 jendela(vec2 p, vec2 e, float id, float halus){
-        vec3 kus = mix(vec3(0.62, 0.61, 0.58), vec3(0.10, 0.085, 0.07), step(0.55, a21(vec2(id, 3.0)))); vec2 t = vec2(0.055, 0.05);
-        float kaca = smoothstep(t.x, t.x + e.x, p.x) * smoothstep(1.0 - t.x, 1.0 - t.x - e.x, p.x) * smoothstep(t.y, t.y + e.y, p.y) * smoothstep(1.0 - t.y, 1.0 - t.y - e.y, p.y); kaca *= smoothstep(0.018, 0.018 + e.x, abs(p.x - 0.5)); kaca *= mix(1.0, smoothstep(0.016, 0.016 + e.y, abs(p.y - 0.72)), step(0.45, a21(vec2(id, 9.0))));
-        float g = a21(vec2(id, 17.0)), buka = 0.16 + 0.30 * a21(vec2(id, 23.0)); vec3 dalam = mix(vec3(0.020, 0.023, 0.027), vec3(0.055, 0.052, 0.046), p.y); vec3 gor = mix(vec3(0.42, 0.38, 0.31), vec3(0.30, 0.33, 0.34), a21(vec2(id, 31.0))) * (0.55 + 0.25 * sin(p.x * 70.0) * halus); dalam = mix(dalam, gor * 0.55, step(0.35, g) * step(buka, abs(p.x - 0.5)));
-        dalam *= 1.0 - 0.55 * smoothstep(0.70, 0.98, p.y); return vec4(mix(kus * (1.0 - 0.35 * smoothstep(0.9, 1.0, p.y)), dalam, kaca), kaca); }`)
+        vec3 kus = mix(vec3(0.18, 0.20, 0.23), vec3(0.06, 0.065, 0.075), step(0.45, a21(vec2(id, 3.0)))); vec2 t = vec2(0.055, 0.055);
+        float kaca = smoothstep(t.x, t.x + e.x, p.x) * smoothstep(1.0 - t.x, 1.0 - t.x - e.x, p.x) * smoothstep(t.y, t.y + e.y, p.y) * smoothstep(1.0 - t.y, 1.0 - t.y - e.y, p.y);
+        kaca *= smoothstep(0.018, 0.018 + e.x, abs(p.x - 0.5));
+        kaca *= mix(1.0, smoothstep(0.015, 0.015 + e.y, abs(p.y - 0.72)), step(0.42, a21(vec2(id, 9.0))));
+        float g = a21(vec2(id, 17.0)), buka = 0.22 + 0.28 * a21(vec2(id, 23.0));
+        vec3 dalam = mix(vec3(0.012, 0.016, 0.026), vec3(0.028, 0.036, 0.052), p.y);
+        vec3 gor = mix(vec3(0.24, 0.22, 0.20), vec3(0.18, 0.20, 0.23), a21(vec2(id, 31.0))) * (0.65 + 0.22 * sin(p.y * 30.0) * halus);
+        dalam = mix(dalam, gor * 0.52, step(0.38, g) * step(buka, abs(p.x - 0.5)));
+        dalam *= 1.0 - 0.45 * smoothstep(0.75, 1.0, p.y);
+        return vec4(mix(kus * (1.0 - 0.35 * smoothstep(0.88, 1.0, p.y)), dalam, kaca), kaca); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float u = vDd.x, v = vDd.y, jn = floor(vDd.z + 0.5), bn = floor(vDd.w + 0.5); vec2 fw = fwidth(vec2(u, v)) + 1e-4; float halus = 1.0 - smoothstep(0.35, 1.3, max(fw.x, fw.y)); gKas = 0.92; gNyala = vec3(0.0);
         float noda = ng(vec2(u * 0.35 + bn, v * 0.35)); vec3 c = diffuseColor.rgb;
@@ -86,27 +92,126 @@ export function bahanBangunan(time, berjeruji = false) {
         else if (jn > 4.5 && jn < 5.5) { c *= 0.80 + 0.30 * noda; c *= 1.0 - 0.16 * smoothstep(0.55, 1.0, abs(fract(u / 0.8) * 2.0 - 1.0)) * (1.0 - smoothstep(0.15, 0.4, fw.x)); gKas = 0.55; }
         else if (jn > 3.5 && jn < 4.5) { c *= 0.78 + 0.34 * noda; }
         else if (jn > 5.5) {
-          if (jn < 6.5) { c *= 0.84 + 0.22 * noda; c *= 1.0 - 0.10 * smoothstep(0.62, 0.95, ng(vec2(u * 1.9 + bn, v * 0.22))); gKas = 0.86; }
-          else if (jn < 7.5) { float id = bn + floor(dot(vPosBangun, vec3(0.31, 0.57, 0.43)) * 0.6); vec4 k = jendela(vec2(u, v), fw * 1.2, id, 1.0 - smoothstep(0.02, 0.06, fw.x)); c = k.rgb; gKas = mix(0.62, 0.10, k.a); gNyala = mix(vec3(1.0, 0.66, 0.34), vec3(0.85, 0.92, 1.0), step(0.8, a21(vec2(id, 5.0)))) * k.a * step(0.5, a21(vec2(id, 41.0))) * (0.35 + 0.6 * a21(vec2(id, 43.0))) * uNyala; }
+          if (jn < 6.5) {
+            float bata = step(0.72, fract(bn * 0.43));
+            float natB = max(1.0 - smoothstep(0.015, 0.032, fract(v / 0.14)), 1.0 - smoothstep(0.015, 0.032, fract((u + floor(v / 0.14) * 0.14) / 0.28)));
+            float pn = max(1.0 - smoothstep(0.018, 0.042, fract(v / 3.4)), 1.0 - smoothstep(0.018, 0.042, fract(u / 3.2)));
+            float drip = smoothstep(0.38, 0.0, fract(v / 3.4)) * 0.14;
+            float tie = (1.0 - smoothstep(0.04, 0.08, length(fract(vec2(u / 1.6, v / 1.7)) - 0.5))) * 0.06;
+            c *= mix(1.0, 1.0 - 0.15 * natB * halus, bata) * mix(1.0, 1.0 - 0.13 * pn * halus, 1.0 - bata);
+            c *= (0.82 + 0.22 * noda - drip * halus - tie * halus);
+            c *= mix(0.42, 1.0, smoothstep(-0.15, 1.6, v));
+            c *= 1.0 - 0.16 * smoothstep(0.56, 0.92, ng(vec2(u * 1.4 + bn, v * 0.16)));
+            gKas = 0.84;
+          }
+          else if (jn < 7.5) {
+            float id = bn + floor(dot(vPosBangun, vec3(0.31, 0.57, 0.43)) * 0.6);
+            vec4 k = jendela(vec2(u, v), fw * 1.2, id, 1.0 - smoothstep(0.02, 0.06, fw.x));
+            vec3 skyRef = mix(vec3(0.14, 0.20, 0.30), vec3(0.42, 0.26, 0.20), clamp(1.0 - uLangit[7].y, 0.0, 1.0)) * 0.30;
+            c = mix(k.rgb, k.rgb + skyRef, k.a * 0.55);
+            gKas = mix(0.62, 0.08, k.a);
+            float roomOn = step(0.50, a21(vec2(id, 41.0)));
+            float ceilGrad = smoothstep(0.28, 0.88, v) * (0.82 + 0.18 * sin(v * 26.0)) * smoothstep(0.08, 0.36, v);
+            vec3 wCol = a21(vec2(id, 5.0)) > 0.78 ? vec3(0.72, 0.86, 1.0) : (a21(vec2(id, 7.0)) > 0.42 ? vec3(1.0, 0.68, 0.34) : vec3(0.96, 0.90, 0.78));
+            gNyala = wCol * k.a * roomOn * ceilGrad * (0.38 + 0.55 * a21(vec2(id, 43.0))) * uNyala * 0.92;
+          }
           else if (jn < 8.5) { float g = abs(fract(v / 0.11) * 2.0 - 1.0); c *= mix(0.86, 0.62 + 0.42 * g, 1.0 - smoothstep(0.03, 0.09, fw.y)) * (0.80 + 0.28 * noda); gKas = 0.52; }
-          else if (jn < 9.5) { c = texture2D(uPapan, vec2(u, v)).rgb; gNyala = c * uNyala * 0.75; gKas = 0.45; }
+          else if (jn < 9.5) {
+            vec2 tl = vec2(fract(u * 4.0), fract(v * 12.0));
+            float bezel = smoothstep(0.0, 0.07, min(min(tl.x, 1.0 - tl.x), min(tl.y, 1.0 - tl.y)));
+            float topSh = mix(0.62, 1.0, smoothstep(0.0, 0.20, tl.y));
+            c = texture2D(uPapan, vec2(u, v)).rgb * (0.68 + 0.32 * bezel) * topSh;
+            gNyala = c * max(uNyala, 0.24) * 0.72 * (0.55 + 0.45 * bezel);
+            gKas = 0.20;
+          }
           else if (jn < 10.5) { float j = 1.0 - smoothstep(0.018, 0.018 + fw.x, abs(fract(u / 0.13) - 0.5) * 0.13); float r = max(1.0 - smoothstep(0.025, 0.025 + fw.y, abs(fract(v / 0.55 + 0.12) - 0.5) * 0.55), j); ${berjeruji ? 'r = mix(r, 0.62, smoothstep(0.05, 0.16, fw.x)); if (r < a21(gl_FragCoord.xy) * 0.9 + 0.05) discard;' : ''} gKas = 0.5; }
           else if (jn < 11.5) { vec2 p = vec2(u, v), q = abs(fract(p * vec2(2.0, 2.5)) - 0.5); float b = smoothstep(0.30, 0.34, max(q.x, q.y)); c *= mix(1.0, 0.70, b * (1.0 - smoothstep(0.05, 0.15, fw.x))) * (0.85 + 0.3 * noda); c = mix(c, vec3(0.6), step(length((p - vec2(0.88, 0.46)) * vec2(1.0, 2.0)), 0.035)); gKas = 0.5; }
-          else { vec2 p = vec2(u, v); float rg = smoothstep(0.022, 0.022 + fw.x, abs(fract(p.x * 3.0) - 0.5) < 0.5 ? min(fract(p.x * 3.0), 1.0 - fract(p.x * 3.0)) / 3.0 : 0.0) * smoothstep(0.03, 0.03 + fw.y, min(p.y, 1.0 - p.y)); float rak = step(0.35, fract(p.y * 5.0)) * step(p.y, 0.72); vec3 isi = mix(vec3(0.10, 0.09, 0.08), vec3(0.30, 0.25, 0.19) * (0.5 + a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn)) * (vec3(0.7) + 0.6 * vec3(a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn + 2.0), a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn + 4.0), a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn + 6.0))), rak); c = mix(vec3(0.16, 0.165, 0.17), isi * 0.55, rg); gKas = mix(0.4, 0.14, rg); gNyala = isi * vec3(1.0, 0.86, 0.66) * rg * max(uNyala, 0.10) * 2.2; }
+          else if (jn < 12.5) {
+            // Interior etalase paralaks 4-bay berkusen aluminium gelap + lampu downlight plafon hangat (gaya Afterglow V15 / A_VUepzxwGA)
+            vec2 p = vec2(u, v);
+            vec3 vDir = normalize(vPosBangun - cameraPosition);
+            vec2 pIn = clamp(p + vec2((vDir.x + vDir.z) * 0.055, vDir.y * 0.045), vec2(0.02), vec2(0.98));
+            float bay = smoothstep(0.022, 0.022 + fw.x, min(fract(p.x * 4.0), 1.0 - fract(p.x * 4.0)) / 4.0);
+            float transom = smoothstep(0.022, 0.022 + fw.y, abs(p.y - 0.72));
+            float rg = bay * transom * smoothstep(0.03, 0.03 + fw.y, min(p.y, 1.0 - p.y));
+            float rak = step(0.28, fract(pIn.y * 5.0)) * step(pIn.y, 0.72);
+            vec2 selR = floor(vec2(pIn.x * 26.0, pIn.y * 5.0)) + bn;
+            vec3 isi = mix(vec3(0.095, 0.085, 0.075), vec3(0.36, 0.29, 0.22) * (0.58 + a21(selR)) * (vec3(0.68) + 0.65 * vec3(a21(selR + 2.0), a21(selR + 4.0), a21(selR + 6.0))), rak);
+            float pend = smoothstep(0.095, 0.015, length((pIn - vec2(0.25, 0.86)) * vec2(1.8, 1.0))) + smoothstep(0.095, 0.015, length((pIn - vec2(0.50, 0.86)) * vec2(1.8, 1.0))) + smoothstep(0.095, 0.015, length((pIn - vec2(0.75, 0.86)) * vec2(1.8, 1.0)));
+            isi += vec3(1.0, 0.86, 0.58) * clamp(pend, 0.0, 1.0) * 0.96;
+            vec3 skyRef = mix(vec3(0.14, 0.20, 0.28), vec3(0.45, 0.26, 0.20), clamp(1.0 - uLangit[7].y, 0.0, 1.0)) * 0.26;
+            c = mix(vec3(0.09, 0.10, 0.115), isi * 0.72 + skyRef, rg); gKas = mix(0.40, 0.10, rg);
+            gNyala = isi * vec3(1.0, 0.86, 0.62) * rg * min(max(uNyala, 0.50), 1.35) * 1.55;
+          }
+          else {
+            // Blade sign neon vertikal 1:6 kaca gelap berbingkai baja menempel fasad
+            vec2 tl = vec2(fract((u - 0.75) * 16.0), fract(v * 2.0));
+            float bezel = smoothstep(0.0, 0.06, min(min(tl.x, 1.0 - tl.x), min(tl.y, 1.0 - tl.y)));
+            c = texture2D(uPapan, vec2(u, v)).rgb * (0.65 + 0.35 * bezel);
+            float lum = dot(c, vec3(0.299, 0.587, 0.114));
+            float nGlow = smoothstep(0.08, 0.32, lum);
+            gNyala = c * nGlow * (uNyala > 1.6 ? 2.65 : uNyala > 0.5 ? 1.25 : 0.14);
+            gKas = 0.14;
+          }
         }
         else {
           vec2 sel = jn < 1.5 ? vec2(2.7, 3.35) : jn < 2.5 ? vec2(3.1, 3.4) : vec2(5.5, 8.0); vec2 id = floor(vec2(u, v) / sel), q = fract(vec2(u, v) / sel) * sel; float ac = a21(id + bn * 1.7), jd = 0.0, rata; vec2 lw = max(fw * 0.7, vec2(0.02));
-          c *= 0.80 + 0.24 * noda; c *= mix(0.62, 1.0, smoothstep(-0.2, 0.9, v)); // lembap di kaki dinding
+          c *= 0.80 + 0.24 * noda; c *= mix(0.48, 1.0, smoothstep(-0.15, 1.35, v)); // contact AO lembap di kaki dinding
+          c *= 1.0 - 0.12 * smoothstep(0.60, 0.94, ng(vec2(u * 1.2 + bn, v * 0.15)));
           if (jn < 1.5) { jd = kotakH(q, vec2(0.72, 0.95), vec2(1.98, 2.25), lw) * step(0.34, ac); jd = max(jd, id.y < 0.5 ? kotakH(q, vec2(0.85, 0.0), vec2(1.75, 2.15), lw) * step(0.80, ac) : 0.0); rata = 0.15; c *= 1.0 - 0.25 * smoothstep(0.10, 0.0, abs(q.y - 3.25)) * halus; }
-          else if (jn < 2.5) { float tirai = step(0.55, fract(bn * 0.37)); jd = kotakH(q, mix(vec2(0.45, 1.0), vec2(0.08, 0.55), tirai), mix(vec2(2.65, 2.75), vec2(3.02, 3.32), tirai), lw); rata = mix(0.37, 0.77, tirai); }
+          else if (jn < 2.5) {
+            // Fasad menara modern: pilar struktural beton/baja vertikal + mullion + spandrel horizontal (tanpa belang penuh!)
+            float band = smoothstep(0.62, 0.76, q.y) * smoothstep(3.14, 2.98, q.y);
+            float pier = smoothstep(0.18, 0.28, abs(fract(u / 3.1) - 0.5) * 3.1);
+            float mull = smoothstep(0.04, 0.08, abs(fract(u / 1.55) - 0.5) * 1.55);
+            jd = band * mix(0.76, pier * mull, halus);
+            rata = 0.52;
+            vec3 spCol = mix(c * 0.64, vec3(0.13, 0.145, 0.165), 0.55) * mix(0.72, 1.0, smoothstep(2.98, 2.50, q.y));
+            c = mix(spCol, c * 0.80, band * 0.15);
+          }
           else { c *= 1.0 - 0.14 * step(0.5, fract(u / 0.5)) * (1.0 - smoothstep(0.1, 0.3, fw.x)); jd = kotakH(vec2(q.x, v), vec2(0.6, 5.2), vec2(4.9, 6.2), lw); rata = 0.08; }
-          if (v < -0.1) jd = 0.0; jd = mix(rata, jd, halus); vec3 kc = mix(vec3(0.030, 0.036, 0.042), vec3(0.075, 0.088, 0.095), a21(id + 3.3)); float tr = step(0.55, fract(bn * 0.37)); vec2 ja = jn < 1.5 ? vec2(0.72, 0.95) : mix(vec2(0.45, 1.0), vec2(0.08, 0.55), tr), jb = jn < 1.5 ? vec2(1.98, 2.25) : mix(vec2(2.65, 2.75), vec2(3.02, 3.32), tr); if (jn < 2.5 && jd > 0.5 && halus > 0.02) { vec4 k = jendela(clamp((q - ja) / (jb - ja), 0.0, 1.0), fw * 1.2, a21(id + bn) * 97.0, 0.0); kc = mix(kc, k.rgb, halus); } c = mix(c, kc, jd); gKas = mix(0.90, 0.16, jd * halus);
-          float hd = step(jn < 1.5 ? 0.45 : 0.62, a21(id * 1.31 + bn)); gNyala = mix(vec3(1.0, 0.66, 0.34), vec3(0.85, 0.92, 1.0), step(0.80, a21(id + bn + 8.0))) * jd * mix(0.42, hd, halus) * (0.35 + 0.65 * a21(id + 5.0)) * uNyala;
+          if (v < -0.1) jd = 0.0; jd = mix(rata, jd, halus); vec3 kc = jn >= 1.5 && jn < 2.5 ? vec3(0.015, 0.025, 0.042) : mix(vec3(0.014, 0.020, 0.032), vec3(0.042, 0.052, 0.068), a21(id + 3.3));
+          float tr = step(0.55, fract(bn * 0.37)); vec2 ja = jn < 1.5 ? vec2(0.72, 0.95) : mix(vec2(0.45, 0.76), vec2(0.18, 0.62), tr), jb = jn < 1.5 ? vec2(1.98, 2.25) : mix(vec2(2.65, 2.98), vec2(2.92, 3.14), tr);
+          float wy = jn < 2.5 ? clamp((q.y - ja.y) / max(jb.y - ja.y, 0.01), 0.0, 1.0) : 0.5;
+          if (jn < 1.5 && jd > 0.5 && halus > 0.02) { vec4 k = jendela(clamp((q - ja) / (jb - ja), 0.0, 1.0), fw * 1.2, a21(id + bn) * 97.0, 0.0); kc = mix(kc, k.rgb, halus); }
+          vec3 skyRef = mix(vec3(0.14, 0.20, 0.30), vec3(0.42, 0.26, 0.20), clamp(1.0 - uLangit[7].y, 0.0, 1.0)) * 0.28;
+          c = mix(c, kc + skyRef * (jn >= 1.5 && jn < 2.5 ? 0.82 : 0.62), jd); gKas = mix(0.88, jn >= 1.5 && jn < 2.5 ? 0.09 : 0.12, jd * halus);
+          float ceilBand = smoothstep(0.24, 0.88, wy) * (0.82 + 0.18 * sin(wy * 26.0)) * smoothstep(0.05, 0.34, wy);
+          if (jn >= 1.5 && jn < 2.5) {
+            float bayHash = a21(id * 1.37 + bn * 2.13);
+            float roomLit = step(0.62, bayHash) * (0.42 + 0.58 * a21(id + bn + 11.0));
+            float blind = 0.72 + 0.28 * sin(q.x * 4.8 + bayHash * 12.0);
+            vec3 wCol = a21(id + bn + 4.0) > 0.74 ? vec3(0.72, 0.86, 1.0) : (a21(id + bn + 7.0) > 0.42 ? vec3(1.0, 0.68, 0.34) : vec3(0.96, 0.90, 0.78));
+            gNyala = wCol * jd * roomLit * blind * mix(0.72, ceilBand, halus) * uNyala * 0.58;
+          } else {
+            float hd = step(0.52, a21(id * 1.31 + bn));
+            vec3 wCol = a21(id + bn + 8.0) > 0.78 ? vec3(0.72, 0.86, 1.0) : (a21(id + bn + 2.0) > 0.45 ? vec3(1.0, 0.68, 0.34) : vec3(0.96, 0.90, 0.78));
+            gNyala = wCol * jd * mix(0.28, hd, halus) * mix(0.75, ceilBand, halus) * (0.34 + 0.58 * a21(id + 5.0)) * uNyala * 0.72;
+          }
+          // Etalase toko lantai dasar otomatis pada sisi dinding non-depan gedung bertingkat kota
+          if (((jn >= 1.5 && jn < 2.5) || (jn >= 0.5 && jn < 1.5 && bn >= 5000.0)) && v > 0.06 && v < 3.16) {
+            float bayIdx = floor(u / 3.1);
+            float bayU = fract(u / 3.1);
+            float sfPier = smoothstep(0.08, 0.13, min(bayU, 1.0 - bayU));
+            float sfMull = smoothstep(0.025, 0.055, abs(bayU - 0.5));
+            float sfTransom = smoothstep(0.04, 0.10, abs(v - 2.38));
+            float sfV = smoothstep(0.08, 0.18, v) * smoothstep(3.16, 2.94, v);
+            float sfGlass = sfPier * sfMull * sfTransom * sfV;
+            float sfOpen = step(0.32, a21(vec2(bayIdx + bn * 1.3, 17.0)));
+            float sfRak = step(0.34, fract(v * 1.8)) * step(v, 2.30);
+            vec2 sfId = floor(vec2(u * 2.0, v * 1.8)) + bn;
+            vec3 sfCol = mix(vec3(0.055, 0.050, 0.048), vec3(0.28, 0.21, 0.14) * (0.55 + 0.55 * a21(sfId)), sfRak);
+            sfCol += vec3(0.95, 0.78, 0.52) * smoothstep(2.05, 2.86, v) * 0.36;
+            vec3 sfDark = vec3(0.018, 0.024, 0.034) + skyRef * 0.75;
+            c = mix(vec3(0.08, 0.088, 0.10), mix(sfDark, sfCol * 0.62 + skyRef * 0.45, sfOpen), sfGlass);
+            gKas = mix(0.45, 0.10, sfGlass);
+            gNyala = max(gNyala, sfCol * vec3(1.0, 0.84, 0.58) * sfGlass * sfOpen * min(max(uNyala, 0.35), 1.45) * 0.52);
+          }
         }
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gKas;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gNyala;');
   };
-  m.customProgramCacheKey = () => 'bangunan_rinci' + berjeruji;
+  m.customProgramCacheKey = () => 'bangunan_rinci_v4_' + berjeruji;
   return m;
 }
 
@@ -179,11 +284,12 @@ function papanLandmark(teksUtama, subTeks, bg, fg, aksen, time, w = 26, h = 4.6)
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.MeshStandardMaterial({
-    map: t, roughness: 0.35, metalness: 0.1,
+    map: t, roughness: 0.28, metalness: 0.12,
     emissive: 0xffffff, emissiveMap: t,
-    emissiveIntensity: time.isNight ? 3.0 : time.pjuOn ? 1.2 : 0.14,
+    emissiveIntensity: time.isNight ? 2.4 : time.pjuOn ? 0.95 : 0.12,
   });
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  const mFrame = new THREE.MeshStandardMaterial({ color: 0x15191f, roughness: 0.45, metalness: 0.65 });
+  return new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.42), [mFrame, mFrame, mFrame, mFrame, m, mFrame]);
 }
 
 /** Tekstur fasad kaca gedung pencakar langit modern Surabaya. */
@@ -665,33 +771,162 @@ function bundaranSatelit(x, y, z, yaw, time) {
 }
 
 /** Menyusun semua bangunan. tambah(objek, x, z, jarakTampil) didaftarkan oleh dunia.js. */
-export function bangunKota(L, time, tambah) {
+export function bangunKota(L, time, tambah, tinggiTanah = null) {
   const pt = L.peta, m = bahanBangunan(time), o = {}, PET = 320, petak = new Map(), jauh = new Tumpuk();
   const suar = [];
   const stepIdx = Math.max(40, Math.round(L.N / 180));
   const idx = (x, z) => { let b = 1e18, k = 0; for (let i = 0; i < L.N; i += stepIdx) { const d = (L.pos[i].x - x) ** 2 + (L.pos[i].z - z) ** 2; if (d < b) { b = d; k = i; } } return [k * L.langkah, Math.sqrt(b)]; };
   const perabot = new Map(), titikJ = new THREE.Vector3(), diKota = (q) => (pt.kota || []).some(([a, b]) => q >= a && q <= b);
+  const diSatuArah = (q) => (pt.satuArah || []).some(([a, b]) => q >= a && q <= b);
+  const diLayang = (q) => (pt.layang || []).some(([a, b]) => q >= a - 10 && q <= b + 10);
+  const isiKota = new Set(), isiKota16 = new Set(), tandaK = (x, z, r = 0) => {
+    const cx = Math.floor(x / 8), cz = Math.floor(z / 8), k = Math.ceil(r / 8);
+    for (let dx = -k; dx <= k; dx++) for (let dz = -k; dz <= k; dz++) isiKota.add((cx + dx) + ',' + (cz + dz));
+    const c16x = Math.floor(x / 16), c16z = Math.floor(z / 16), k16 = Math.ceil(r / 16);
+    for (let dx = -k16; dx <= k16; dx++) for (let dz = -k16; dz <= k16; dz++) isiKota16.add((c16x + dx) + ',' + (c16z + dz));
+  };
+  const adaKota = (x, z) => isiKota.has(Math.floor(x / 8) + ',' + Math.floor(z / 8));
+  for (const a of (pt.air || [])) for (let j = 0; j < a.length; j += 3) tandaK(a[j] / 10, a[j + 2] / 10, 7);
+  for (const ms of (pt.masjid || [])) tandaK(ms[0] / 10, ms[2] / 10, 20);
+  for (const sp of (pt.spbu || [])) tandaK(sp[0] / 10, sp[2] / 10, 18);
+  for (const lm of Object.values(pt.landmarks || {})) if (lm) tandaK(lm[0], lm[2], 34);
+  for (let i = 0; i < (pt.ruko || []).length; i += 5) tandaK(pt.ruko[i] / 10, pt.ruko[i + 2] / 10, 8);
+  for (const sp of (pt.simpang || [])) { L.titik(sp[0], 0, 0, titikJ); tandaK(titikJ.x, titikJ.z, 18); }
+
   const wadah = (x, z, h) => { const [s, d] = idx(x, z); if (h > 24 && d > 260 || d > 620) { o.jarak = 1e9; return jauh; } L.proyeksi(x, z, s, o); const j = o.jarak = Math.abs(o.lateral - 8), k = o.kunci = Math.floor(o.s / PET) * 4 + (o.lateral > 8 ? 1 : 0) + (j > 170 ? 2 : 0); if (!petak.has(k)) petak.set(k, new Tumpuk()); return petak.get(k); };
   /** Keterangan untuk bangunan tepi jalan; null bila terlalu jauh untuk dirinci. */
   const rinci = (batas) => { if (o.jarak > batas) return null; L.titik(o.s, 8, 0, titikJ); if (!perabot.has(o.kunci)) perabot.set(o.kunci, new Tumpuk()); return { D: perabot.get(o.kunci), hadap: [titikJ.x, titikJ.z], jarak: o.jarak, kota: diKota(o.s) }; };
   const R = pt.rumah;
   for (let i = 0; i < R.length; i += 9) {
-    const x = R[i] / 10, z = R[i + 1] / 10, y = R[i + 2] / 10, h = R[i + 6] / 10, T = wadah(x, z, h);
-    rumah(T, x, z, y, R[i + 3] / 10, R[i + 4] / 10, R[i + 5] / 1000, h, R[i + 7], R[i + 8], T === jauh ? null : rinci(R[i + 7] ? 95 : 66));
-    if (time.pjuOn && h > 36) suar.push([x, y + h + (h > 20 ? 3.8 : 0.8), z]);
+    const x = R[i] / 10, z = R[i + 1] / 10, y = R[i + 2] / 10, benih = R[i + 8];
+    let h = R[i + 6] / 10, jenis = R[i + 7];
+    tandaK(x, z, Math.max(R[i + 3], R[i + 4]) / 20 + 1.2);
+    const T = wadah(x, z, h);
+    // Padatkan ngarai gedung kota & ubah gudang polos tepi jalan kota menjadi gedung komersial modern!
+    if (T !== jauh && o.jarak < 80 && diKota(o.s)) {
+      if (jenis === 2 && o.jarak < 48) { jenis = 1; h = Math.max(h, 15 + pecah(benih + 31) * 14); }
+      else if (jenis !== 2) {
+        const rb = pecah(benih * 1.93 + x * 0.17 + z * 0.13);
+        if (rb > 0.72) h = Math.max(h, 26 + pecah(benih + 51) * 14);
+        else if (rb > 0.22) h = Math.max(h, 15 + pecah(benih + 17) * 10);
+        if (h > 11 && jenis === 0) jenis = 1;
+      }
+    }
+    rumah(T, x, z, y, R[i + 3] / 10, R[i + 4] / 10, R[i + 5] / 1000, h, jenis, benih, T === jauh ? null : rinci(jenis ? 95 : 66));
+    if (time.pjuOn && h > 34) suar.push([x, y + h + (h > 20 ? 3.8 : 0.8), z]);
   }
   for (const b of pt.blok) {
-    const y = b[0] / 10, h = b[1] / 10;
-    const T = wadah(b[4] / 10, b[5] / 10, h); blok(T, b.slice(4), y, h, b[2], b[3], h > 60 ? null : (x, z) => { const [q, d] = idx(x, z); if (d > 260) return null; L.proyeksi(x, z, q, o); o.jarak = Math.abs(o.lateral - 8); o.kunci = Math.floor(o.s / PET) * 4 + (o.lateral > 8 ? 1 : 0); return rinci(95); });
-    if (time.pjuOn && h > 36) {
+    const y = b[0] / 10, benih = b[3];
+    let h = b[1] / 10, jenis = b[2];
+    const bx = b[4] / 10, bz = b[5] / 10;
+    for (let j = 4; j < b.length; j += 2) tandaK(b[j] / 10, b[j + 1] / 10, 6);
+    const T = wadah(bx, bz, h);
+    if (T !== jauh && o.jarak < 95 && diKota(o.s)) {
+      if (jenis === 2 && o.jarak < 48) { jenis = 1; h = Math.max(h, 16 + pecah(benih + 41) * 14); }
+      else if (jenis !== 2) {
+        const rb = pecah(benih * 2.13 + bx * 0.09);
+        if (rb > 0.62) h = Math.max(h, 24 + pecah(benih + 29) * 16);
+        else if (rb > 0.18) h = Math.max(h, 15 + pecah(benih + 7) * 10);
+        if (h > 11 && jenis === 0) jenis = 1;
+      }
+    }
+    blok(T, b.slice(4), y, h, jenis, benih, h > 60 ? null : (x, z) => { const [q, d] = idx(x, z); if (d > 260) return null; L.proyeksi(x, z, q, o); o.jarak = Math.abs(o.lateral - 8); o.kunci = Math.floor(o.s / PET) * 4 + (o.lateral > 8 ? 1 : 0); return rinci(95); });
+    if (time.pjuOn && h > 34) {
       let cx = 0, cz = 0, cnt = (b.length - 4) / 2;
       for (let j = 4; j < b.length; j += 2) { cx += b[j] / 10; cz += b[j + 1] / 10; }
       suar.push([cx / cnt, y + h + 1.0, cz / cnt]);
     }
   }
-  for (const [k, T] of petak) { const g = T.jadi(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.castShadow = (k & 2) === 0; q.receiveShadow = true; tambah(q, g.boundingSphere, k & 2 ? 1100 : 1500); }
+  // Wall-to-wall commercial frontage infill di sepanjang koridor kota (gaya A_VUepzxwGA & Afterglow) — digabung per petak (0 draw call baru!)
+  if ((pt.kota || []).length) {
+    const pIn = new THREE.Vector3(), pCk = new THREE.Vector3(), pRoad = new THREE.Vector3(), cekI = {};
+    const simpS = (pt.simpang || []).map((sp) => sp[0]);
+    const gbgS = (pt.gerbang || []).map((g) => g[0]);
+    let infId = 0;
+    for (const [ka, kb] of pt.kota) {
+      for (let sIn = ka + 16; sIn < kb - 16; sIn += 23) {
+        if (diLayang(sIn) || simpS.some((x) => Math.abs(L.deltaS(x, sIn)) < 22) || gbgS.some((x) => Math.abs(L.deltaS(x, sIn)) < 28)) continue;
+        const sm = L.sampleTrack(sIn);
+        const roadAngle = Math.atan2(sm.tangent.z, sm.tangent.x);
+        const ow = diSatuArah(sIn);
+        for (const sisi of [-1, 1]) {
+          infId++;
+          const wB = 20.0 + pecah(infId * 3.71) * 2.2;
+          const dB = 12.6 + pecah(infId * 5.13) * 2.6;
+          const latF = sisi < 0 ? -(11.45 + dB * 0.5) : (ow ? (11.45 + dB * 0.5) : (27.65 + dB * 0.5));
+          L.titik(sIn, latF, 0, pIn);
+          let tabrak = false;
+          for (const ds of [-6, 0, 6]) {
+            for (const dl of [0, -sisi * 3]) {
+              L.titik(sIn + ds, latF + dl, 0, pCk);
+              if (adaKota(pCk.x, pCk.z)) { tabrak = true; break; }
+            }
+            if (tabrak) break;
+          }
+          if (tabrak) continue;
+          const yT = tinggiTanah ? tinggiTanah(pIn.x, pIn.z) : pIn.y;
+          if (Math.abs(yT - pIn.y) > 3.8) continue;
+          const [qN, dN] = idx(pIn.x, pIn.z);
+          if (dN < 14) continue;
+          L.proyeksi(pIn.x, pIn.z, qN, cekI);
+          if (Math.abs(cekI.lateral) < 13.5 && Math.abs(cekI.s - sIn) > 40) continue;
+          const hB = 17 + Math.floor(pecah(infId * 7.89 + L.def.benih) * 7) * 3.4;
+          const kPet = Math.floor(sIn / PET) * 4 + (sisi > 0 ? 1 : 0);
+          if (!petak.has(kPet)) petak.set(kPet, new Tumpuk());
+          if (!perabot.has(kPet)) perabot.set(kPet, new Tumpuk());
+          L.titik(sIn, ow ? 0 : 8, 0, pRoad);
+          const F = { D: perabot.get(kPet), hadap: [pRoad.x, pRoad.z], jarak: 16, kota: true, infill: true };
+          rumah(petak.get(kPet), pIn.x, pIn.z, Math.min(yT, pIn.y) - 0.1, wB, dB, roadAngle, hB, 1, 5000 + infId * 17, F);
+          tandaK(pIn.x, pIn.z, 8);
+        }
+      }
+    }
+  }
+  // Cakrawala 2-cincin (mid-ring 72..138m & far-ring 145..275m) pencakar langit metropolitan Surabaya — 0 draw call baru!
+  if ((pt.kota || []).length) {
+    const lmkPos = Object.values(pt.landmarks || {}).filter(Boolean).map((p) => [p[0], p[2]]);
+    const totKotaLen = pt.kota.reduce((a, [ka, kb]) => a + Math.max(0, kb - ka), 0);
+    const spasiTw = Math.max(92, Math.round(totKotaLen / 96));
+    const pTw = new THREE.Vector3(), cekO = {};
+    let twId = 0, twCount = 0;
+    for (const [ka, kb] of pt.kota) {
+      for (let sTw = ka + 45; sTw < kb - 45 && twCount < 165; sTw += spasiTw) {
+        const sm = L.sampleTrack(sTw);
+        const roadAngle = Math.atan2(sm.tangent.z, sm.tangent.x);
+        for (const sisi of [-1, 1]) {
+          for (const [rMin, rSpan, hMin, hSpan] of [[74, 62, 46, 86], [148, 125, 68, 110]]) {
+            if (twCount >= 165) break;
+            twId++;
+            const rs = pecah(twId * 7.31 + L.def.benih);
+            const lat = sisi < 0 ? -(rMin + rs * rSpan) : (rMin + 16 + rs * rSpan);
+            L.titik(sTw, lat, 0, pTw);
+            const [qNear, dNear] = idx(pTw.x, pTw.z);
+            if (dNear < 66) continue;
+            L.proyeksi(pTw.x, pTw.z, qNear, cekO);
+            if (Math.abs(cekO.lateral - 8) < 68) continue;
+            if (lmkPos.some(([lx, lz]) => (lx - pTw.x) ** 2 + (lz - pTw.z) ** 2 < 74 * 74)) continue;
+            const rw = 20 + pecah(twId * 3.17) * 20;
+            const rd = 18 + pecah(twId * 5.23) * 16;
+            const rh = hMin + pecah(twId * 9.71) ** 1.18 * hSpan;
+            const ty = Math.min(pTw.y, 4.0) - 1.5;
+            const ben = 9000 + twId * 13;
+            rumah(jauh, pTw.x, pTw.z, ty, rw, rd, roadAngle + (pecah(twId * 2.9) - 0.5) * 0.22, rh, 1, ben, null);
+            if (rh > 78) {
+              const h2 = 12 + pecah(twId * 4.7) * 24;
+              rumah(jauh, pTw.x, pTw.z, ty + rh, rw * 0.62, rd * 0.62, roadAngle, h2, 1, ben + 3, null);
+              if (time.pjuOn) suar.push([pTw.x, ty + rh + h2 + 1.2, pTw.z]);
+            } else if (time.pjuOn && rh > 64) {
+              suar.push([pTw.x, ty + rh + 1.2, pTw.z]);
+            }
+            twCount++;
+          }
+        }
+      }
+    }
+  }
+  for (const [k, T] of petak) { const g = T.jadi(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.castShadow = (k & 2) === 0; q.receiveShadow = true; tambah(q, g.boundingSphere, k & 2 ? 920 : 1180); }
   const mP = bahanBangunan(time, true);
-  for (const T of perabot.values()) if (T.n) { const g = T.jadi(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, mP); q.receiveShadow = true; tambah(q, g.boundingSphere, 380); }
+  for (const T of perabot.values()) if (T.n) { const g = T.jadi(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, mP); q.receiveShadow = true; tambah(q, g.boundingSphere, 240); }
   if (jauh.n) { const q = new THREE.Mesh(jauh.jadi(), m); tambah(q, null, 0); }
   for (const [x, y, z, n] of pt.masjid) if (/Akbar/.test(n)) {
     const a = alAkbar(x / 10, y / 10, z / 10); tambah(a, null, 0);
@@ -783,4 +1018,5 @@ export function bangunKota(L, time, tambah) {
     im.frustumCulled = false;
     tambah(im, null, 0);
   }
+  return isiKota16;
 }

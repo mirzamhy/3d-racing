@@ -70,9 +70,9 @@ export class RacingVFX {
       fragmentShader: 'varying vec2 vJ; varying float vD; void main(){ float t = 1.0 - pow(abs(vJ.x), 5.0); float alur = 0.82 + 0.18 * cos(vJ.x * 14.0); gl_FragColor = vec4(vec3(0.006), vJ.y * t * alur * exp(-vD * 0.006)); }' });
     this.jejak = new THREE.Mesh(jg, jm); this.jejak.frustumCulled = false; this.jejak.renderOrder = 1; this.group.add(this.jejak); this.jk = 0; this.ujung = new Map();
 
-    // Tirai hujan 3D instanced (hanya aktif saat t.hujan > 0.05)
+    // Tirai hujan 3D instanced (selalu dibuat sekali agar pergantian cuaca 0 ms tanpa rebuild!)
     this.hujanMesh = null;
-    if ((t.hujan || 0) > 0.05) {
+    {
       const rg = new THREE.InstancedBufferGeometry();
       rg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.011, -0.45, 0, 0.011, -0.45, 0, 0.011, 0.45, 0, -0.011, 0.45, 0]), 3));
       rg.setIndex([0, 1, 2, 0, 2, 3]);
@@ -89,7 +89,7 @@ export class RacingVFX {
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         uniforms: {
           uCam: { value: new THREE.Vector3() }, uVel: { value: new THREE.Vector3() },
-          uWaktu: { value: 0 }, uKuat: { value: t.hujan }, uLampu: { value: LAMPU },
+          uWaktu: { value: 0 }, uKuat: { value: t.hujan || 0 }, uLampu: { value: LAMPU },
         },
         vertexShader: /* glsl */ `
           attribute vec4 aTetes; uniform vec3 uCam, uVel; uniform float uWaktu;
@@ -118,9 +118,17 @@ export class RacingVFX {
       this.hujanMesh = new THREE.Mesh(rg, this.matHujan);
       this.hujanMesh.frustumCulled = false;
       this.hujanMesh.renderOrder = 7;
+      this.hujanMesh.visible = (t.hujan || 0) > 0.03;
       this.group.add(this.hujanMesh);
     }
     this._t = 0;
+  }
+
+  setWeather(hujan) {
+    if (!this.hujanMesh) return;
+    const h = Math.max(0, Math.min(1.2, hujan || 0));
+    this.matHujan.uniforms.uKuat.value = h;
+    this.hujanMesh.visible = h > 0.03;
   }
 
   tambah(jenis, x, y, z, vx, vy, vz, hidup, a, b, op, r, g, bl, grav = 0, seret = 1.5, pusar = 0) {
@@ -154,17 +162,18 @@ export class RacingVFX {
             1.25 + A() * 1.15, 0.32, 2.25 + A() * 1.5, 0.18 + k * 0.34, w, w, w * 1.02, -0.22, 1.25, 1.15);
         }
       }
-      // Semburan kabut & percikan air di belakang ban saat malam basah / hujan deras (gaya Afterglow & Holcdenis)
-      if (basah > 0.4 && v > 10) {
-        const rate = dt * v * (basah > 0.8 ? 1.55 : 0.85) * (r.depan ? 0.55 : 1.15);
+      // Semburan kabut air rooster-tail tipis rendah & bersih di belakang ban saat aspal basah (gaya A_VUepzxwGA)
+      if (basah > 0.35 && v > 11) {
+        const aiSkala = s.isPlayer ? 1.0 : 0.48;
+        const rate = dt * v * (basah > 0.8 ? 1.05 : 0.62) * (r.depan ? 0.35 : 1.10) * aiSkala;
         const cnt = Math.min(3, Math.floor(rate) + (A() < (rate % 1) ? 1 : 0));
         for (let m = 0; m < cnt; m++) {
-          const luarSisi = (r.kiri ? -1 : 1) * (0.35 + A() * 0.4);
-          this.tambah(ASAP, p.x + c * luarSisi * 0.25 + q * 0.4, p.y + 0.15 + A() * 0.22, p.z - q * luarSisi * 0.25 + c * 0.4,
-            s.vel.x * 0.40 + q * (2.6 + v * 0.07) + c * luarSisi * 1.8, 1.1 + v * 0.028 + A() * 1.1,
-            s.vel.z * 0.40 + c * (2.6 + v * 0.07) - q * luarSisi * 1.8,
-            0.38 + A() * 0.34, 0.18, 0.98 + v * 0.014, Math.min(0.14, 0.03 + v * 0.0016 * basah),
-            0.88, 0.93, 1.0, 2.5, 1.15, 0.5);
+          const luarSisi = (r.kiri ? -1 : 1) * (0.28 + A() * 0.36);
+          this.tambah(ASAP, p.x + c * luarSisi * 0.22 + q * 0.36, p.y + 0.12 + A() * 0.18, p.z - q * luarSisi * 0.22 + c * 0.36,
+            s.vel.x * 0.34 + q * (2.6 + v * 0.06) + c * luarSisi * 1.4, 0.62 + v * 0.018 + A() * 0.55,
+            s.vel.z * 0.34 + c * (2.6 + v * 0.06) - q * luarSisi * 1.4,
+            0.26 + A() * 0.22, 0.15, 0.78 + v * 0.008, Math.min(0.11, (0.022 + v * 0.0012) * basah) * (s.isPlayer ? 1.0 : 0.60),
+            0.88, 0.92, 0.98, 2.2, 1.18, 0.55);
         }
       } else if (bahu && v > 9 && A() < dt * (r.depan ? 26 : 58)) { // debu bahu jalan: mengepul di belakang roda lalu mengendap
         const g = 0.8 + A() * 0.35; this.tambah(ASAP, p.x + (A() - 0.5) * 0.4, p.y + 0.14, p.z + (A() - 0.5) * 0.4, s.vel.x * 0.34 + (A() - 0.5) * 2.2, 0.7 + A() * 1.1, s.vel.z * 0.34 + (A() - 0.5) * 2.2, 1.1 + A() * 0.9, 0.3, 2.4 + A() * 1.4, 0.25 + Math.min(0.17, v * 0.003), 0.56 * g, 0.45 * g, 0.33 * g, 0.12, 1.3, 0.7);
