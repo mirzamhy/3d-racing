@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Uji setir</title><body style="margin:0;background:#555">
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; import { buatKokpit } from '../js/setir.js';
+const q = new URLSearchParams(location.search), dekat = q.has('dekat'), W = innerWidth / 2, H = innerHeight / 2, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(1); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.setScissorTest(true); r.autoClear = false;
+const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture, M = { bmw_m4_gt3: 7900, ferrari_296_gt3: 8400, lamborghini_huracan_gt3: 8600, mercedes_amg_gt3: 7600 }; let n = 0;
+for (const id in M) {
+  const a = await new GLTFLoader().loadAsync(`../assets/models/${id}_balap.glb`); let em = null; a.scene.traverse((o) => { if (o.isMesh && o.material.name === 'T_emblem') em = o.material.map.image; });
+  const s = new THREE.Scene(); s.environment = env; s.background = new THREE.Color(0x3a3d42); const l = new THREE.DirectionalLight(0xffffff, 2); l.position.set(-1, 2, 2); s.add(l); const k = buatKokpit(id, [0, 0, 0], em); s.add(k.akar); (window.kanvasMuka ||= []).push(k.akar.children[0].children[0].children[0].material.map.image);
+  const st = { spec: { id, physics: { redlineRpm: M[id] } }, rpm: M[id] * 0.86, gear: 1, speed: 60.8, ers: 0.62, throttle: 0.8, brake: 0, abs: 0, tc: 0, boost: false, wheelSteerRad: +(q.get('belok') || 0) }; for (let i = 0; i < 6; i++) { k.gambar(st, { waktu: '1:23.4', sisa: '12.4 km' }); await new Promise((f) => setTimeout(f, 42)); } st.gear = 1; k.update(st, 0.016, +(q.get('malam') || 0));
+  const c = new THREE.PerspectiveCamera(dekat ? 44 : 50, W / H, 0.01, 10); if (q.has('mata')) c.rotation.x = -0.30; else { c.position.set(0, -0.262 + 0.55 * Math.sin(0.35), -0.47 + 0.55 * Math.cos(0.35)); c.lookAt(0, -0.262, -0.47); }
+  const x = (n % 2) * W, y = n < 2 ? H : 0; r.setViewport(x, y, W, H); r.setScissor(x, y, W, H); r.clear(); r.render(s, c); console.info(id, r.info.render.triangles, r.info.render.calls); window['tri_' + id] = [r.info.render.triangles, r.info.render.calls]; n++;
+}
+if (q.has('muka')) document.body.replaceChildren(...window.kanvasMuka); window.selesai = true;
+</script>

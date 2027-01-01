@@ -1,6 +1,6 @@
 // Memotret menu dan beberapa titik rute: node uji/lihat.mjs <folder> <rute> <waktu> [daftar pecahan putaran]
 import { buka } from './peramban.mjs';
-const [out, rute = 'waru_dupak', waktu = 'sunset', titik = '0.03,0.2,0.46', kam = '0', alamat = 'http://127.0.0.1:8096/?uji'] = process.argv.slice(2);
+const [out, rute = 'waru_dupak', waktu = 'sunset', titik = '0.03,0.2,0.46', kam = '0', alamat = 'http://127.0.0.1:8097/?uji'] = process.argv.slice(2);
 const b = await buka(`${alamat}&trackId=${rute}&timeId=${waktu}&laps=3`, { w: 1280, h: 740 });
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);

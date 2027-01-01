@@ -1,6 +1,6 @@
 // Pengemudi papan ketik: tombol hanya hidup/mati, keputusan tiap 0,1 s dengan jeda reaksi 0,2 s. node uji/papan_ketik.mjs <rute>
 import { buka } from './peramban.mjs';
-const [rute = 'waru_dupak'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8096/?kualitas=rendah&trackId=${rute}&manual=`);
+const [rute = 'waru_dupak'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8097/?kualitas=rendah&trackId=${rute}&manual=`);
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
   await b.js(`window.mulai=async(m,ban)=>{__apex.manual(false); if(__apex.s.mode!=='menu') await __apex.masukMenu(); __apex.pilihMobil(m); Object.assign(__apex.s.config,{laps:1,difficulty:'rookie',manual:false,bantuan:ban}); __apex.otomatis(null); for(const k in __apex.tombol)__apex.tombol[k]=false; await __apex.mulaiBalapan(); __apex.manual(true); __apex.lewati();};`);

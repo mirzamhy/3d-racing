@@ -382,7 +382,7 @@ export async function buildTrack(renderer, scene, trackId, timeId, aset) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.00035;
-  sun.shadow.normalBias = 0.055;
+  sun.shadow.normalBias = time.cahayaDir ? 0.16 : 0.055; // cahaya rendah hampir sejajar dinding: perlu jarak lebih agar tidak berbintik
   const SC = 96;
   Object.assign(sun.shadow.camera, { left: -SC, right: SC, top: SC, bottom: -SC, near: 1, far: 480 });
   sun.shadow.radius = 2.4;
@@ -395,7 +395,7 @@ export async function buildTrack(renderer, scene, trackId, timeId, aset) {
     sunNear.castShadow = true;
     sunNear.shadow.mapSize.set(2048, 2048);
     sunNear.shadow.bias = -0.00022;
-    sunNear.shadow.normalBias = 0.025;
+    sunNear.shadow.normalBias = time.cahayaDir ? 0.05 : 0.025;
     Object.assign(sunNear.shadow.camera, { left: -SC_NEAR, right: SC_NEAR, top: SC_NEAR, bottom: -SC_NEAR, near: 1, far: 260 });
     sunNear.shadow.radius = 1.6;
     group.add(sunNear, sunNear.target);
@@ -432,7 +432,7 @@ export async function buildTrack(renderer, scene, trackId, timeId, aset) {
   }
   jalan.update(L.mulai);
 
-  const sz = time.sunDir.clone(), sx = new THREE.Vector3(0, 1, 0).cross(sz).normalize(), sy = sz.clone().cross(sx);
+  const sz = (time.cahayaDir || time.sunDir).clone(), sx = new THREE.Vector3(0, 1, 0).cross(sz).normalize(), sy = sz.clone().cross(sx);
   const texel = (2 * SC) / 2048, texelNear = (2 * SC_NEAR) / 2048, _p = new THREE.Vector3();
 
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;

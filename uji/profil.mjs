@@ -1,6 +1,6 @@
 // fps nyata (tanpa vsync) pada beberapa rute dan profil CPU: node uji/profil.mjs <rute> <waktu>
 import { buka } from './peramban.mjs';
-const [rute = 'waru_dupak', waktu = 'sunset', kualitas = 'sedang'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8096/?trackId=${rute}&timeId=${waktu}&kualitas=${kualitas}&kamera=0`, { bebas: !process.env.VSYNC, h: 740 });
+const [rute = 'waru_dupak', waktu = 'sunset', kualitas = 'sedang'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8097/?trackId=${rute}&timeId=${waktu}&kualitas=${kualitas}&kamera=0`, { bebas: !process.env.VSYNC, h: 740 });
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
   await b.js("__apex.otomatis('pro'); __apex.s.config.laps=5; await __apex.mulaiBalapan(); __apex.lewati(); await __apex.audio.init().catch(()=>{});"); await b.tidur(4000);

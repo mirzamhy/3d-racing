@@ -17,7 +17,7 @@ export const TIME_PRESETS = {
   sunset: {
     // Gaya senja ungu-lavender di atas, awan kumulus oranye-peach bervolume kontras tinggi, matahari rendah di depan
     id: 'sunset', label: 'Senja', isNight: false, headlights: true, pjuOn: true, gayaLangit: 1,
-    sunDir: arah(176.0, 2.0), sunColor: new THREE.Color(1.0, 0.72, 0.46), sunIntensity: 1.8,
+    sunDir: arah(176.0, 2.0), cahayaDir: arah(172.0, 6.5), sunColor: new THREE.Color(1.0, 0.52, 0.25), sunIntensity: 3.1,
     zenit: V(0.27, 0.095, 0.50), tengah: V(0.86, 0.175, 0.37), kaki: V(2.65, 0.48, 0.14), kakiSurya: V(4.95, 1.26, 0.29),
     surya: V(3.50, 1.12, 0.29), tanah: V(0.11, 0.10, 0.092),
     kabut: 0.00009, giSkala: 0.18, kabutSkala: 0.55, awan: 0.70, awanTerang: V(4.80, 1.06, 0.20), awanGelap: V(0.46, 0.075, 0.13), bintang: 0,
@@ -27,12 +27,12 @@ export const TIME_PRESETS = {
   day: {
     // Gaya Oversteer Daylight: sinar matahari tajam kontras tinggi, aspal terang natural, bayangan teduh sejuk kebiruan!
     id: 'day', label: 'Siang', isNight: false, headlights: false, pjuOn: false,
-    sunDir: arah(-112, 40), sunColor: new THREE.Color(1.0, 0.95, 0.85), sunIntensity: 13.4,
+    sunDir: arah(-112, 40), sunColor: new THREE.Color(1.0, 0.95, 0.85), sunIntensity: 14.6,
     zenit: V(0.11, 0.27, 0.64), tengah: V(0.36, 0.58, 0.90), kaki: V(0.84, 0.92, 1.00), kakiSurya: V(1.30, 1.18, 1.02),
     surya: V(2.1, 1.85, 1.45), tanah: V(0.24, 0.23, 0.19),
     kabut: 0.00020, awan: 0.52, awanTerang: V(2.35, 2.28, 2.18), awanGelap: V(0.62, 0.70, 0.82), bintang: 0,
-    exposure: 0.94, bloom: 0.062, envInt: 1.08, basah: 0, hujan: 0,
-    grade: { bayang: V(0.96, 1.00, 1.06), terang: V(1.03, 1.01, 0.97), kontras: 1.15, saturasi: 1.14 },
+    exposure: 0.80, bloom: 0.045, envInt: 0.86, basah: 0, hujan: 0,
+    grade: { bayang: V(0.96, 1.00, 1.06), terang: V(1.03, 1.01, 0.97), kontras: 1.27, saturasi: 1.24 },
   },
   night: {
     // Gaya Afterglow Night: langit malam noir pekat agar lampu neon, PJU & refleksi basah sangat kontras!
@@ -41,7 +41,7 @@ export const TIME_PRESETS = {
     zenit: V(0.0022, 0.0038, 0.011), tengah: V(0.006, 0.010, 0.024), kaki: V(0.028, 0.026, 0.042), kakiSurya: V(0.040, 0.038, 0.062),
     surya: V(0.04, 0.055, 0.09), tanah: V(0.009, 0.009, 0.011),
     kabut: 0.00052, awan: 0.42, awanTerang: V(0.038, 0.036, 0.052), awanGelap: V(0.005, 0.007, 0.014), bintang: 1,
-    exposure: 1.62, bloom: 0.140, envInt: 1.32, basah: 0.65, hujan: 0,
+    exposure: 1.86, bloom: 0.140, envInt: 1.32, basah: 0.65, hujan: 0,
     grade: { bayang: V(0.92, 0.98, 1.09), terang: V(1.05, 1.00, 0.96), kontras: 1.18, saturasi: 1.22 },
   },
   rain: {
@@ -51,7 +51,7 @@ export const TIME_PRESETS = {
     zenit: V(0.0018, 0.0030, 0.009), tengah: V(0.005, 0.009, 0.021), kaki: V(0.022, 0.022, 0.040), kakiSurya: V(0.032, 0.030, 0.058),
     surya: V(0.035, 0.050, 0.085), tanah: V(0.010, 0.010, 0.015),
     kabut: 0.00072, awan: 0.72, awanTerang: V(0.040, 0.038, 0.062), awanGelap: V(0.005, 0.006, 0.014), bintang: 0,
-    exposure: 1.66, bloom: 0.168, envInt: 1.42, basah: 1.0, hujan: 1.0,
+    exposure: 1.92, bloom: 0.168, envInt: 1.42, basah: 1.0, hujan: 1.0,
     grade: { bayang: V(0.90, 0.97, 1.11), terang: V(1.06, 1.00, 0.96), kontras: 1.22, saturasi: 1.25 },
   },
 };
@@ -79,7 +79,10 @@ export const GLSL_LANGIT = /* glsl */ `
   }
   vec3 kabutLangit(vec3 d) {
     float sd = max(dot(d, uLangit[4]), 0.0);
-    return langitDasar(normalize(vec3(d.x, max(d.y, 0.015), d.z))) + uLangit[5] * pow(sd, 10.0) * 0.07;
+    vec3 c = langitDasar(normalize(vec3(d.x, max(d.y, 0.015), d.z)));
+    // Senja: jauh dari matahari langitnya lembayung redup, jadi kabutnya ikut, bukan oranye merata
+    float senja = 1.0 - clamp(uLangit[7].y, 0.0, 1.0); if (senja > 0.0) { float jauhSurya = smoothstep(0.75, -0.35, dot(d, uLangit[4])) * senja; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, vec3(0.62, 0.52, 0.80) * l, jauhSurya); }
+    return c + uLangit[5] * pow(sd, 10.0) * 0.07;
   }
 `;
 
@@ -127,6 +130,18 @@ export function pasangCahayaBersama() {
       }
     }
     #endif
+    #endif`;
+  // Senja: cahaya baur datang dari arah matahari. Sisi yang membelakanginya teduh kebiruan, sisi yang menghadapnya hangat.
+  C.lights_fragment_maps += `
+    #if defined(STANDARD) && !defined(TANPA_LAMPU) && defined(RE_IndirectDiffuse) && defined(USE_FOG)
+    { float senja = 1.0 - clamp(uLangit[7].y, 0.0, 1.0);
+      if (senja > 0.0) { vec3 nS = normalize(geometryNormal * mat3(viewMatrix)); float hs = dot(nS, normalize(vec3(uLangit[4].x, 0.22, uLangit[4].z))) * 0.5 + 0.5; hs = smoothstep(0.05, 0.95, hs);
+        iblIrradiance *= mix(vec3(1.0), mix(vec3(0.46, 0.47, 0.60), vec3(1.34, 1.10, 0.86), hs), senja);
+        #if defined(RE_IndirectSpecular) && !defined(USE_CLEARCOAT)
+          radiance *= mix(1.0, 0.42, senja); // langit di kaki cakrawala terhalang kota: dinding dan badan bus tidak memantulkannya utuh
+        #endif
+      }
+    }
     #endif`;
   for (const k of ['basic', 'lambert', 'phong', 'standard', 'physical', 'toon', 'sprite', 'points']) {
     const S = THREE.ShaderLib[k];
@@ -314,13 +329,13 @@ export function panggangLangit(renderer, t) {
   bola.frustumCulled = false; envScene.add(bola);
   if (t.pjuOn && t.isNight) {
     // Deret lampu jalan + pantulan neon kota beraneka warna yang terpantul memanjang di bodi mobil (gaya Afterglow).
-    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(11, 7.6, 4.4) });
+    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.5, 5.0, 2.7) });
     for (const z of [-15, -9, -4, 4, 9, 15]) for (const x of [2.6, 5.8]) {
       const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 0.6), m); b.position.set(x, 7.2, z); envScene.add(b);
     }
-    const mC = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 8.8, 11.5) });
-    const mM = new THREE.MeshBasicMaterial({ color: new THREE.Color(10.5, 1.8, 6.8) });
-    const mG = new THREE.MeshBasicMaterial({ color: new THREE.Color(10.0, 6.4, 1.6) });
+    const mC = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.30, 0.95, 1.25) });
+    const mM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.05, 0.40, 0.80) });
+    const mG = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.5, 0.55) });
     for (const z of [-14, -7, 0, 7, 14]) {
       const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.2, 0.5), mC); s1.position.set(-9.5, 3.8, z); envScene.add(s1);
       const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.8, 0.5), mM); s2.position.set(9.5, 4.0, z - 2); envScene.add(s2);

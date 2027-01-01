@@ -1,7 +1,7 @@
 // Pemain papan ketik yang wajar: melihat arah 0,5 s ke depan, mengetuk tombol (hanya hidup/mati), reaksi 0,2 s, mode Murni.
-// node uji/ketuk.mjs <rute> [stabil] ; APEX=http://127.0.0.1:8096 untuk alamat lain
+// node uji/ketuk.mjs <rute> [stabil] ; APEX=http://127.0.0.1:8097 untuk alamat lain
 import { buka } from './peramban.mjs';
-const [rute = 'waru_dupak', stabil = ''] = process.argv.slice(2), b = await buka(`${process.env.APEX || 'http://127.0.0.1:8096'}/?kualitas=rendah&trackId=${rute}&manual=`);
+const [rute = 'waru_dupak', stabil = ''] = process.argv.slice(2), b = await buka(`${process.env.APEX || 'http://127.0.0.1:8097'}/?kualitas=rendah&trackId=${rute}&manual=`);
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 100000);
   for (const m of (process.env.MOBIL || 'bmw_m4_gt3,mercedes_amg_gt3').split(',')) {

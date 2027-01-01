@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loader } from './aset.js';
 import { sederhanakan } from './aset.js';
+import { catkan, pasangCat } from './cat.js';
+import { buatKokpit } from './setir.js';
 
 export const CAR_CATALOG = [
   {
@@ -140,6 +142,7 @@ function buatBahanPolos(cacheKey = 'mobilPolos') {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vSifat.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vSifat.y;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= vSifat.z;');
+    pasangCat(sh, 'step(0.8, vSifat.z) * step(0.2, vSifat.x) * step(vSifat.x, 0.28) * step(vSifat.y, 0.5)');
   };
   m.customProgramCacheKey = () => cacheKey;
   return m;
@@ -194,12 +197,18 @@ function buatKerucutLampu() {
 }
 
 /** Menggabung mesh di bawah akar: bahan polos jadi satu, yang bertekstur/tembus/lampu tetap sendiri. */
-function gabung(akar, acuan) {
+/** Membuang segitiga yang seluruhnya berada di dalam kotak. */
+function pangkas(g, daftar) {
+  const p = g.attributes.position, simpan = [], v = new THREE.Vector3(); for (let i = 0; i < p.count; i += 3) { let dalam = false; for (const kotak of daftar) { let n = 0; for (let k = 0; k < 3; k++) if (kotak.containsPoint(v.fromBufferAttribute(p, i + k))) n++; if (n === 3) dalam = true; } if (!dalam) simpan.push(i, i + 1, i + 2); }
+  if (simpan.length === p.count) return g; const h = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) { const u = a.itemSize, z = new a.array.constructor(simpan.length * u); simpan.forEach((s, i) => { for (let j = 0; j < u; j++) z[i * u + j] = a.array[s * u + j]; }); h.setAttribute(k, new THREE.BufferAttribute(z, u, a.normalized)); } return h;
+}
+function gabung(akar, acuan, kotakBuang = null) {
   acuan.updateMatrixWorld(true); const balik = acuan.matrixWorld.clone().invert(), datar = [], lain = new Map();
   akar.traverse((o) => {
-    if (!o.isMesh) return; const m = o.material, M = balik.clone().multiply(o.matrixWorld), terbalik = M.determinant() < 0;
+    if (!o.isMesh || o.userData.buang) return; const m = o.material, M = balik.clone().multiply(o.matrixWorld), terbalik = M.determinant() < 0;
     let g = o.geometry.clone(); if (g.index) g = g.toNonIndexed(); g.applyMatrix4(M);
     if (terbalik) for (const a of Object.values(g.attributes)) { const d = a.array, k = a.itemSize; for (let i = 0; i < d.length; i += k * 3) for (let j = 0; j < k; j++) [d[i + k + j], d[i + 2 * k + j]] = [d[i + 2 * k + j], d[i + k + j]]; }
+    if (kotakBuang) { g = pangkas(g, kotakBuang); if (!g.attributes.position.count) return; }
     if (!m.map && !m.transparent && !m.normalMap && !TERPISAH.test(m.name) && !(m.emissiveMap)) {
       const n = g.attributes.position.count, C = new Float32Array(n * 3), S = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { C[i * 3] = m.color.r; C[i * 3 + 1] = m.color.g; C[i * 3 + 2] = m.color.b; S[i * 3] = Math.max(0.05, m.roughness); S[i * 3 + 1] = m.metalness; S[i * 3 + 2] = m.clearcoat || 0; }
@@ -218,8 +227,13 @@ export async function preloadAllCars(renderer, onProgress) {
   const an = Math.min(12, renderer.capabilities.getMaxAnisotropy()); let n = 0;
   await Promise.all(CAR_CATALOG.map(async (spec) => {
     const akar = (await loader.loadAsync(spec.glb)).scene; akar.updateMatrixWorld(true);
-    akar.traverse((o) => { if (!o.isMesh) return; const m = o.material; m.userData.awet = true; for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = an; if (m.transparent) { m.depthWrite = false; m.forceSinglePass = true; } });
-    const d = { badan: gabung(akar.getObjectByName('Bodi'), akar), roda: [] };
+    akar.traverse((o) => { if (!o.isMesh) return; const m = o.material; m.userData.awet = true; for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = an; if (m.transparent) { m.depthWrite = false; m.forceSinglePass = true; } else if (!TERPISAH.test(m.name) && m.map) catkan(m); });
+    let emblem = null; akar.traverse((o) => { if (o.isMesh && o.material.name === 'T_emblem') emblem = o.material.map?.image; });
+    // Layar balap lama di atas dasbor dibuang bersama rumahnya; speedometer baru dipasang oleh setir.js di belakang setir
+    const kotakLayar = new THREE.Box3(); akar.getObjectByName('Bodi').traverse((o) => { if (o.isMesh && o.material.name === 'T_layar') { kotakLayar.expandByObject(o); o.userData.buang = true; } }); if (!kotakLayar.isEmpty()) kotakLayar.expandByVector(new THREE.Vector3(0.022, 0.022, 0.035));
+    // Tiang setir lama juga dibuang: setir baru membawa tiangnya sendiri
+    const mata = spec.physics.cockpitCam, kotakTiang = new THREE.Box3(new THREE.Vector3(mata[0] - 0.075, mata[1] - 0.40, mata[2] - 0.79), new THREE.Vector3(mata[0] + 0.075, mata[1] - 0.13, mata[2] - 0.38));
+    const d = { badan: gabung(akar.getObjectByName('Bodi'), akar, [kotakLayar, kotakTiang]), roda: [], emblem };
     const st = akar.getObjectByName('Steering_Wheel'); if (st) d.setir = { bagian: gabung(st, st), p: st.position.clone(), q: st.quaternion.clone(), s: st.scale.clone() };
     for (const k of ['FL', 'FR', 'RL', 'RR']) {
       const w = akar.getObjectByName('Wheel_' + k), b = akar.getObjectByName('Brake_' + k);
@@ -242,17 +256,6 @@ function siapkanAlas() {
   texSorot = kanvasLembut(128, 256, (x) => { const d = x.createImageData(128, 256); for (let j = 0; j < 256; j++) for (let i = 0; i < 128; i++) { const t = 1 - j / 255, u = (i - 63.5) / 64, b = 0.22 + 0.7 * t, a = Math.exp(-(((u - 0.18) / b) ** 2) * 3) * 0.5 + Math.exp(-(((u + 0.18) / b) ** 2) * 3) * 0.5, k = a * Math.min(1, t * 9) * Math.exp(-t * 3.1) * Math.max(0, 1 - Math.abs(u)) ** 0.5; d.data.set([255, 255, 255, 255 * Math.min(1, k * 1.25)], (j * 128 + i) * 4); } x.putImageData(d, 0, 0); });
   texRem = kanvasLembut(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
 }
-/** Pengganti gambar diam pada layar dasbor, dengan ukuran dan arah uv yang sama. */
-function buatLayar(asal) {
-  const W = 512, H = Math.round(W * (asal?.image?.height || 1) / (asal?.image?.width || 2)), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; if (asal) { t.wrapS = asal.wrapS; t.wrapT = asal.wrapT; }
-  let lalu = 0; const tulis = (s, px, py, u, w, r = 'center') => { x.font = `600 ${u}px Bahnschrift, "Segoe UI", sans-serif`; x.textAlign = r; x.fillStyle = w; x.fillText(s, px, py); };
-  return { tekstur: t, gambar(s, putaran, selisih) {
-    const kini = performance.now(); if (kini - lalu < 60) return; lalu = kini; x.fillStyle = '#07090b'; x.fillRect(0, 0, W, H);
-    const k = Math.max(0, Math.min(1, (s.rpm / s.spec.physics.redlineRpm - 0.62) / 0.35)), n = 10, l = (W - 50) / n; for (let i = 0; i < n; i++) { x.fillStyle = i < k * n ? (i < 4 ? '#2fd06a' : i < 7 ? '#f5b51c' : '#f0402c') : '#22272b'; x.fillRect(25 + i * l, H * 0.07, l - 6, H * 0.12); }
-    tulis(s.gear < 0 ? 'R' : String(s.gear), W / 2, H * 0.72, H * 0.54, '#fff'); tulis(String(Math.round(Math.abs(s.speed) * 3.6)), W * 0.17, H * 0.50, H * 0.22, '#fff'); tulis('km/j', W * 0.17, H * 0.62, H * 0.095, '#93a0a8');
-    tulis(putaran, W * 0.82, H * 0.50, H * 0.17, '#fff'); tulis('waktu', W * 0.82, H * 0.62, H * 0.095, '#93a0a8'); tulis(`ERS ${Math.round(s.ers * 100)}%`, W * 0.17, H * 0.88, H * 0.13, '#f5b51c'); tulis(selisih, W * 0.82, H * 0.88, H * 0.13, "#fff"); t.needsUpdate = true;
-  } };
-}
 /** Kolam cahaya di aspal untuk mobil yang tidak membawa lampu sungguhan. */
 export function alasCahaya(jenis, lebar, panjang, warna, z) {
   siapkanAlas(); const rem = jenis === 'rem';
@@ -263,7 +266,7 @@ export function alasCahaya(jenis, lebar, panjang, warna, z) {
 export function createCarInstance(carId, { sorotAlas = 0, layarHidup = false } = {}) {
   const d = jadi.get(carId), spec = CAR_CATALOG.find((c) => c.id === carId); if (!d) throw new Error(`Model belum dimuat: ${carId}`);
   const root = new THREE.Group(), badan = new THREE.Group(), sasis = new THREE.Group(); root.add(sasis); sasis.add(badan);
-  const rem = [], depan = [], milik = [], bertingkat = [], rinci = [], reflektif = []; let layar = null, tingkat = 0;
+  const rem = [], depan = [], milik = [], bertingkat = [], rinci = [], reflektif = []; let tingkat = 0;
   // Mobil pemain mendapat salinan material polos tersendiri agar pantulan CubeCamera dinamis hanya pada mobil pemain
   let polosPemain = null;
   if (layarHidup) {
@@ -275,16 +278,17 @@ export function createCarInstance(carId, { sorotAlas = 0, layarHidup = false } =
     let m = m0;
     if (layarHidup && m0 === polos()) m = polosPemain;
     else if (TERPISAH.test(m.name)) { m = m0.clone(); milik.push(m); (m.name === 'LED' ? depan : rem).push(m); }
-    else if (layarHidup && m.name === 'T_layar') { m = m0.clone(); milik.push(m); layar = buatLayar(m0.map); for (const k of ['map', 'emissiveMap']) if (m0[k]) m[k] = layar.tekstur; milik.push(layar.tekstur); }
     else if (layarHidup && !m.transparent && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) && (m.roughness ?? 1) < 0.55) {
-      m = m0.clone(); milik.push(m); reflektif.push(m);
+      m = catkan(m0.clone()); milik.push(m); reflektif.push(m);
     }
     const o = new THREE.Mesh(g, m); o.castShadow = bayang && !m.transparent && !TERPISAH.test(m.name); o.receiveShadow = true; induk.add(o);
     if (!layarHidup) { if (g.attributes.aSifat) bertingkat.push([o, g, bagian.sedang[i][0], bagian.jauh[i][0]]); if (!bayang || m.transparent && !TERPISAH.test(m.name)) rinci.push(o); }
   } };
   mesh(d.badan, badan);
   const roda = d.roda.map((r) => { const w = new THREE.Group(); w.position.copy(r.p); mesh(r.bagian, w); sasis.add(w); let b = null; if (r.rem) { b = new THREE.Group(); b.position.copy(r.rem.p); mesh(r.rem.bagian, b, false); sasis.add(b); } return { ...r, w, b }; });
-  let setir = null; if (d.setir) { setir = new THREE.Group(); setir.position.copy(d.setir.p); setir.quaternion.copy(d.setir.q); setir.scale.copy(d.setir.s); mesh(d.setir.bagian, setir, false); badan.add(setir); }
+  // Pemain mendapat setir dan speedometer versi jalan raya mereknya; lawan cukup setir ringkas dari berkas model
+  const kokpit = layarHidup ? buatKokpit(carId, spec.physics.cockpitCam, d.emblem) : null; if (kokpit) { badan.add(kokpit.akar); milik.push(kokpit); }
+  let setir = null; if (d.setir && !kokpit) { setir = new THREE.Group(); setir.position.copy(d.setir.p); setir.quaternion.copy(d.setir.q); setir.scale.copy(d.setir.s); mesh(d.setir.bagian, setir, false); badan.add(setir); }
   const bayang = alasCahaya('bayang', 2.65, 5.45, 0x000000, 0); bayang.material.opacity = 0.94; root.add(bayang); milik.push(bayang.material);
   const kolamRem = alasCahaya('rem', 3.4, 4.6, new THREE.Color(1, 0.05, 0.03), 3.5); kolamRem.visible = false; root.add(kolamRem); milik.push(kolamRem.material);
   let kolam = null; if (sorotAlas > 0) { kolam = alasCahaya('sorot', 9, 34, new THREE.Color(1, 0.94, 0.82).multiplyScalar(sorotAlas), -19.6); root.add(kolam); milik.push(kolam.material); }
@@ -294,8 +298,8 @@ export function createCarInstance(carId, { sorotAlas = 0, layarHidup = false } =
   return {
     spec, root, badan, sasis, roda, kotak: d.kotak, putar: 0,
     kapsul: { F: [d.roda[0].p.z, d.roda[0].p.y, spec.physics.wheelRadiusF, Math.abs(d.roda[0].p.x) - 0.2], R: [d.roda[2].p.z, d.roda[2].p.y, spec.physics.wheelRadiusR, Math.abs(d.roda[2].p.x) - 0.22] },
-    /** Layar dasbor pemain: hanya digambar saat kamera kokpit dipakai. */
-    gambarLayar(s, waktuPutaran, selisih) { layar?.gambar(s, waktuPutaran, selisih); },
+    /** Speedometer dasbor pemain: hanya digambar saat kamera kokpit dipakai. */
+    gambarLayar(s, info) { kokpit?.gambar(s, info); },
     setHeadlights(kuat) { for (const m of depan) m.emissiveIntensity = kuat; },
     setEnvMap(tex, int = 1.15) { for (const m of reflektif) { m.envMap = tex; m.envMapIntensity = int; m.needsUpdate = true; } },
     /** s = keadaan fisika; pos = posisi yang sudah dihaluskan ke waktu gambar. */
@@ -307,6 +311,7 @@ export function createCarInstance(carId, { sorotAlas = 0, layarHidup = false } =
         q1.setFromAxisAngle(Y, r.depan ? s.wheelSteerRad : 0); q2.setFromAxisAngle(X, (r.kiri ? 1 : -1) * (r.depan ? putarF : putarR));
         r.w.quaternion.copy(q1).multiply(r.q).multiply(q2); if (r.b) r.b.quaternion.copy(q1).multiply(r.rem.q);
       }
+      kokpit?.update(s, dt, malam);
       if (setir) { q1.setFromAxisAngle(Y, -s.wheelSteerRad * 5.2); setir.quaternion.copy(d.setir.q).multiply(q1); }
       badan.rotation.set(-s.pitch, 0, -s.roll); badan.position.y = s.heave;
       for (const m of rem) if (m.name === 'LED_Merah') m.emissiveIntensity = 0.7 + malam * 1.4 + remKuat * 9;

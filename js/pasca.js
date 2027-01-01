@@ -30,6 +30,7 @@ export class Pasca {
     this.rtAO2 = this.rtAO.clone();
     this.rtSSR = new THREE.WebGLRenderTarget(4, 4, hf);
     this.rtB = new THREE.WebGLRenderTarget(4, 4, hf);
+    this.rtS = new THREE.WebGLRenderTarget(4, 4, { ...hf, type: THREE.UnsignedByteType }); this.surya = null; this._s4 = new THREE.Vector4();
     this.rtL = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     this.mip = Array.from({ length: 6 }, () => [new THREE.WebGLRenderTarget(4, 4, hf)][0]);
     this.naik = Array.from({ length: 5 }, () => new THREE.WebGLRenderTarget(4, 4, hf));
@@ -200,16 +201,16 @@ export class Pasca {
         vec4 v = texture2D(tV, vUv); vec3 c = warna(vUv, v.w, v.z); float px = length(v.xy * uRes);
         if (px < 0.75) { gl_FragColor = vec4(c, 1.0); return; }
         float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
-        float w = 1.0; float n = clamp(ceil(px / 3.0), 3.0, uLangkah);
+        float w = 1.0; float n = clamp(ceil(px / 3.0), 3.0, uLangkah); vec3 batas = max(c * 4.0, vec3(8.0)); // kilau satu piksel tidak menjadi deret titik
         for (float i = 0.0; i < 12.0; i++) {
           if (i >= n) break;
-          float t = (i + 0.5 + j * 0.9) / n - 0.5; vec2 u = vUv + v.xy * t;
+          float t = (i + 0.5 + j * 0.9) / n - 0.5; vec2 u = vUv + v.xy * t; u = (floor(u * uRes) + 0.5) / uRes; // tepat di tengah piksel: kilau tepi mobil tidak bocor ke jalan
           if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) continue;
           vec4 q = texture2D(tV, u);
           // Jangan mencampur mobil dengan jalan di belakangnya, dan benda depan yang diam tidak ikut terseret.
           float k = abs(q.z - v.z) > 0.5 ? 0.0 : 1.0;
           k *= q.w < v.w * 0.72 ? clamp(length(q.xy) / (length(v.xy) + 1e-6), 0.0, 1.0) : 1.0;
-          c += warna(u, q.w, q.z) * k; w += k;
+          c += min(warna(u, q.w, q.z), batas) * k; w += k;
         }
         gl_FragColor = vec4(c / w, 1.0);
       }`);
@@ -230,18 +231,28 @@ export class Pasca {
       varying vec2 vUv; uniform sampler2D tC; uniform vec2 e; uniform float uTajam;
       float L(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
       void main(){
-        vec3 m = texture2D(tC, vUv).rgb, nw = texture2D(tC, vUv + vec2(-0.75, -0.75) * e).rgb, ne = texture2D(tC, vUv + vec2(0.75, -0.75) * e).rgb, sw = texture2D(tC, vUv + vec2(-0.75, 0.75) * e).rgb, se = texture2D(tC, vUv + vec2(0.75, 0.75) * e).rgb;
+        vec4 m4 = texture2D(tC, vUv); float jauhnya = mix(1.0, 8.0, m4.a); vec3 m = m4.rgb, nw = texture2D(tC, vUv + vec2(-0.75, -0.75) * e).rgb, ne = texture2D(tC, vUv + vec2(0.75, -0.75) * e).rgb, sw = texture2D(tC, vUv + vec2(-0.75, 0.75) * e).rgb, se = texture2D(tC, vUv + vec2(0.75, 0.75) * e).rgb;
         float a = L(nw), b = L(ne), c = L(sw), d = L(se), q = L(m), lo = min(q, min(min(a, b), min(c, d))), hi = max(q, max(max(a, b), max(c, d)));
         vec3 rata = (nw + ne + sw + se) * 0.25, tajam = clamp(m + (m - rata) * uTajam, min(m, min(min(nw, ne), min(sw, se))), max(m, max(max(nw, ne), max(sw, se))));
         if (hi - lo < max(0.035, hi * 0.11)) { gl_FragColor = vec4(tajam, 1.0); return; }
-        vec2 r = vec2(-((a + b) - (c + d)), (a + c) - (b + d)); float k = max((a + b + c + d) * 0.03125, 0.0078125); r = clamp(r / (min(abs(r.x), abs(r.y)) + k), -8.0, 8.0) * e;
+        vec2 r = vec2(-((a + b) - (c + d)), (a + c) - (b + d)); float k = max((a + b + c + d) * 0.03125, 0.0078125); r = clamp(r / (min(abs(r.x), abs(r.y)) + k), -jauhnya, jauhnya) * e;
         vec3 A = 0.5 * (texture2D(tC, vUv - r * 0.166667).rgb + texture2D(tC, vUv + r * 0.166667).rgb), B = A * 0.5 + 0.25 * (texture2D(tC, vUv - r * 0.5).rgb + texture2D(tC, vUv + r * 0.5).rgb); float l = L(B);
         gl_FragColor = vec4(l < lo || l > hi ? A : B, 1.0);
       }`);
+    // Berkas cahaya matahari: langit di sekitar matahari dirambatkan ke luar, terpotong oleh gedung, truk, dan tiang (seperempat resolusi)
+    this.mBerkas = mk({ tV: null, uPos: new THREE.Vector2(), uAsp: 1.7 }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D tV; uniform vec2 uPos; uniform float uAsp;
+      void main(){
+        vec2 d = uPos - vUv; float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); j = 0.25 + j * 0.5; float s = 0.0, w = 0.0;
+        float p = length(d * vec2(uAsp, 1.0)); d *= min(1.0, 0.62 / max(p, 1e-3));
+        for (int i = 0; i < 16; i++) { float t = (float(i) + j) / 16.0; vec2 u = vUv + d * t; float k = 1.0 - t * 0.45; w += k;
+          if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) continue; vec2 q = (u - uPos) * vec2(uAsp, 1.0); s += k * step(3500.0, texture2D(tV, u).w) * exp(-dot(q, q) * 9.0); }
+        gl_FragColor = vec4(vec3(s / w * exp(-p * 1.5)), 1.0);
+      }`);
     this.mAkhir = mk({
-      tC: null, tBloom: null, tV: null, uBloom: 0.06, uExp: 1, uBayang: new THREE.Vector3(1, 1, 1), uTerang: new THREE.Vector3(1, 1, 1), uKontras: 1, uSat: 1, uWaktu: 0, uLaju: 0, uKejut: 0, uAsp: 1.7, uGelapkan: 0, uDof: 0, uFokus: 6.5, uRes: new THREE.Vector2(1280, 720),
+      tBerkas: null, uBerkas: new THREE.Vector3(), uPanas: 0, uHorizon: 0.5, tC: null, tBloom: null, tV: null, uBloom: 0.06, uExp: 1, uBayang: new THREE.Vector3(1, 1, 1), uTerang: new THREE.Vector3(1, 1, 1), uKontras: 1, uSat: 1, uWaktu: 0, uLaju: 0, uKejut: 0, uAsp: 1.7, uGelapkan: 0, uDof: 0, uFokus: 6.5, uRes: new THREE.Vector2(1280, 720),
     }, /* glsl */ `
-      varying vec2 vUv; uniform sampler2D tC, tBloom, tV; uniform float uBloom, uExp, uKontras, uSat, uWaktu, uLaju, uKejut, uAsp, uGelapkan, uDof, uFokus; uniform vec3 uBayang, uTerang; uniform vec2 uRes;
+      varying vec2 vUv; uniform sampler2D tC, tBloom, tV, tBerkas; uniform vec3 uBerkas; uniform float uPanas, uHorizon; uniform float uBloom, uExp, uKontras, uSat, uWaktu, uLaju, uKejut, uAsp, uGelapkan, uDof, uFokus; uniform vec3 uBayang, uTerang; uniform vec2 uRes;
       #define toneMappingExposure uExp
       vec3 agxKurva(vec3 x){ vec3 x2 = x*x, x4 = x2*x2; return 15.5*x4*x2 - 40.14*x4*x + 31.96*x4 - 6.868*x2*x + 0.4298*x2 + 0.1191*x - 0.00232; }
       vec3 agx(vec3 c) {
@@ -257,7 +268,14 @@ export class Pasca {
       void main() {
         vec2 q = vUv - 0.5; float r2 = dot(q * vec2(uAsp / 1.6, 1.0), q * vec2(uAsp / 1.6, 1.0));
         float ca = (0.0003 + 0.0008 * uLaju + 0.004 * uKejut) * smoothstep(0.02, 0.45, r2);
-        vec3 c; c.g = texture2D(tC, vUv).g; c.r = texture2D(tC, vUv - q * ca * 2.0).r; c.b = texture2D(tC, vUv + q * ca * 2.0).b;
+        vec2 U = vUv;
+        if (uPanas > 0.01) { // udara panas di atas aspal yang jauh: gambar bergelombang tipis di sekitar cakrawala
+          float dekat = smoothstep(0.075, 0.0, abs(vUv.y - uHorizon + 0.022));
+          if (dekat > 0.0) { float z = texture2D(tV, vUv).w; float a = dekat * smoothstep(70.0, 320.0, z) * uPanas; float g = uWaktu * 6.2831853;
+            vec2 o = vec2(sin(vUv.y * 610.0 + g * 1.0) + sin(vUv.y * 1130.0 - g * 2.0 + vUv.x * 40.0), 0.45 * sin(vUv.x * 260.0 + vUv.y * 500.0 + g * 1.0)) * a * 0.00075;
+            if (texture2D(tV, vUv + o).w > 60.0) U += o; }
+        }
+        vec3 c; c.g = texture2D(tC, U).g; c.r = texture2D(tC, U - q * ca * 2.0).r; c.b = texture2D(tC, U + q * ca * 2.0).b;
         // Cinematic Depth of Field (DoF): latar belakang showroom bokeh halus, mobil pemain tetap tajam sempurna
         if (uDof > 0.01) {
           vec4 vc = texture2D(tV, vUv);
@@ -277,13 +295,14 @@ export class Pasca {
           }
         }
         c = mix(c, texture2D(tBloom, vUv).rgb, uBloom);
+        if (uBerkas.x > 0.0) { vec2 e4 = 3.0 / uRes; float bk = 0.0; for (int i = 0; i < 8; i++) { float a = float(i) * 0.7853982; bk += texture2D(tBerkas, vUv + vec2(cos(a), sin(a)) * e4 * (mod(float(i), 2.0) < 0.5 ? 1.0 : 2.4)).x; } c += uBerkas * bk * 0.125 * mix(0.05, 1.0, smoothstep(8.0, 170.0, texture2D(tV, vUv).w)) * (texture2D(tV, vUv).w > 3500.0 ? 0.45 : 1.0); }
         c *= 1.0 - smoothstep(0.10, 0.75, r2) * (0.42 + 0.14 * uLaju);
         c = agx(c * uExp);
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= mix(uBayang, uTerang, smoothstep(0.0, 0.7, l));
         c *= 1.0 - uGelapkan;
         c = mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
         c += (hs(gl_FragCoord.xy) - 0.5) * 0.017;
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(c, texture2D(tV, vUv).w < 1.05 ? 0.0 : 1.0); // alfa 0 = setir dan speedometer di depan mata: tulisannya tidak boleh dihaluskan lebar
       }`);
   }
 
@@ -305,6 +324,7 @@ export class Pasca {
     u.uBayang.value.copy(t.grade.bayang); u.uTerang.value.copy(t.grade.terang); u.uKontras.value = t.grade.kontras; u.uSat.value = t.grade.saturasi;
     this.basah = basahOverride !== null ? basahOverride : (t.basah || 0);
     this.hujan = t.hujan || 0;
+    this.surya = t.isNight ? null : { arah: t.sunDir, warna: t.gayaLangit ? new THREE.Vector3(0.62, 0.25, 0.10) : new THREE.Vector3(0.24, 0.22, 0.18) }; this.panas = t.isNight ? 0 : t.gayaLangit ? 0.8 : 1;
     this.adaLama = false; for (const b of this.benda) b.baru = true;
   }
 
@@ -331,7 +351,7 @@ export class Pasca {
     if (w === this.w && h === this.h) return;
     this.w = w; this.h = h;
     this.rt.setSize(w, h); this.rtV.setSize(w, h); this.rtB.setSize(w, h); this.rtL.setSize(w, h);
-    const w2 = w >> 1, h2 = h >> 1; this.rtAO.setSize(w2, h2); this.rtAO2.setSize(w2, h2); this.rtSSR.setSize(w2, h2);
+    const w2 = w >> 1, h2 = h >> 1; this.rtAO.setSize(w2, h2); this.rtAO2.setSize(w2, h2); this.rtSSR.setSize(w2, h2); this.rtS.setSize(w >> 2, h >> 2);
     let a = w2, b = h2; this.mip.forEach((m, i) => { m.setSize(Math.max(2, a), Math.max(2, b)); if (i < 5) this.naik[i].setSize(Math.max(2, a), Math.max(2, b)); a >>= 1; b >>= 1; });
   }
 
@@ -377,6 +397,9 @@ export class Pasca {
     for (let i = 4; i >= 0; i--) { nn.tC.value = atas.texture; nn.tD.value = this.mip[i].texture; nn.e.value.set(1 / atas.width, 1 / atas.height); nn.uB.value = 0.62; this._pas(this.mNaik, this.naik[i]); atas = this.naik[i]; }
 
     const f = this.mAkhir.uniforms; f.tC.value = this.rtB.texture; f.tBloom.value = atas.texture; f.tV.value = this.rtV.texture; f.uWaktu.value = this.waktu; f.uLaju.value = this.laju; f.uKejut.value = this.kejut; f.uAsp.value = w / h; f.uDof.value = this.kualitas.ao ? this.dof : 0; f.uFokus.value = this.fokus; f.uRes.value.set(w, h);
+    f.uPanas.value = pakaiAO ? this.panas || 0 : 0; { const p = this._s4.set(-camera.matrixWorld.elements[8], 0, -camera.matrixWorld.elements[10], 0).normalize().applyMatrix4(this.vp); f.uHorizon.value = p.w > 0 ? p.y / p.w * 0.5 + 0.5 : -9; }
+    let kuat = 0; if (this.surya && pakaiAO) { const p = this._s4.set(this.surya.arah.x, this.surya.arah.y, this.surya.arah.z, 0).applyMatrix4(this.vp); if (p.w > 0) { const x = p.x / p.w, y = p.y / p.w; kuat = Math.max(0, 1 - Math.max(0, Math.max(Math.abs(x), Math.abs(y)) - 0.85) / 0.5); if (kuat > 0) { const b = this.mBerkas.uniforms; b.tV.value = this.rtV.texture; b.uPos.value.set(x * 0.5 + 0.5, y * 0.5 + 0.5); b.uAsp.value = w / h; this._pas(this.mBerkas, this.rtS); } } }
+    f.tBerkas.value = this.rtS.texture; if (kuat > 0) f.uBerkas.value.copy(this.surya.warna).multiplyScalar(kuat); else f.uBerkas.value.set(0, 0, 0);
     this._pas(this.mAkhir, this.rtL); this.mTepi.uniforms.tC.value = this.rtL.texture; this.mTepi.uniforms.e.value.set(1 / w, 1 / h); this._pas(this.mTepi, null);
 
     R.shadowMap.autoUpdate = bayangLama;
@@ -384,5 +407,5 @@ export class Pasca {
     for (const b of this.benda) if (b.kunci != null && b.kini) b.lama.copy(b.kini);
   }
 
-  dispose() { [this.rt, this.rtL, this.rtV, this.rtSSR, this.rtAO, this.rtAO2, this.rtB, ...this.mip, ...this.naik].forEach((r) => r.dispose()); }
+  dispose() { [this.rt, this.rtS, this.rtL, this.rtV, this.rtSSR, this.rtAO, this.rtAO2, this.rtB, ...this.mip, ...this.naik].forEach((r) => r.dispose()); }
 }

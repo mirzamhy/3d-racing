@@ -1,3 +1,4 @@
+import { DialLayar } from './spido.js';
 /** Semua tulisan dan panel di layar. Tidak menyentuh keadaan permainan; hanya menerima data lalu menggambarnya. */
 const $ = (id) => document.getElementById(id);
 export function formatWaktu(t) { if (!Number.isFinite(t) || t < 0) return '-:--.---'; const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(3).padStart(6, '0')}`; }
@@ -8,13 +9,13 @@ const kelas = (el, k, v) => { if (el && el['_' + k] !== v) { el['_' + k] = v; el
 export class Hud {
   constructor() {
     this.e = Object.fromEntries(['loading', 'menu', 'hud', 'pause', 'finish', 'loading-bar', 'loading-text', 'pos', 'lap', 'lap-label', 'loc-label', 'standings', 'race-time', 'lap-time', 'best-time', 'best-label', 'pesan', 'pesan-a', 'pesan-b', 'salah-arah', 'portal-pindah', 'portal-jarak', 'portal-nama', 'speed', 'gear', 'trans', 'ers-bar', 'gas-bar', 'rem-bar', 'tag-slip', 'tag-tc', 'tag-abs', 'lampu', 'cam-name', 'route-name', 'btn-mute', 'btn-sound', 'btn-end-free'].map((k) => [k, $(k)]));
-    this.peta = $('peta').getContext('2d'); this.tacho = $('tacho').getContext('2d'); this.pesanSisa = 0; this.akhirTampil = false; this.tik = 0; this.rpmHalus = 0;
+    this.peta = $('peta').getContext('2d'); this.dial = new DialLayar($('tacho')); this.pesanSisa = 0; this.akhirTampil = false; this.tik = 0;
   }
   muat(k, t) { this.e['loading-bar'].style.transform = `scaleX(${k})`; teks(this.e['loading-text'], t); if (k >= 1 && !t) this.e.loading.classList.remove('tampil'); }
   layar(m) { this.e.menu.classList.toggle('tampil', m === 'menu'); this.e.hud.classList.toggle('tampil', m === 'balap'); this.e.pause.classList.remove('tampil'); this.e.finish.classList.remove('tampil'); this.akhirTampil = false; }
   jeda(j, bebas = false) { this.e.pause.classList.toggle('tampil', j); if (this.e['btn-end-free']) this.e['btn-end-free'].style.display = bebas ? '' : 'none'; }
   bisu(b) { teks(this.e['btn-mute'], b ? 'Suara mati' : 'Suara'); teks(this.e['btn-sound'], b ? 'Suara mati' : 'Suara nyala'); }
-  kamera(n) { teks(this.e['cam-name'], n[0] + n.slice(1).toLowerCase()); }
+  kamera(n) { this.diKokpit = n === 'KOKPIT'; kelas(this.e.hud, 'kokpit', this.diKokpit); teks(this.e['cam-name'], n[0] + n.slice(1).toLowerCase()); }
   pesan(a, b = '', dur = 2) { teks(this.e['pesan-a'], a); teks(this.e['pesan-b'], b); this.e.pesan.classList.add('tampil'); this.pesanSisa = dur; }
   portal(kn, jarakM = 0) {
     const el = this.e['portal-pindah']; if (!el) return;
@@ -84,7 +85,7 @@ export class Hud {
     teks(e['best-label'], bebas ? 'Skor' : 'Terbaik');
     teks(e['best-time'], bebas ? '0' : formatWaktu(rekor));
     kelas(e['best-time'], 'kombo', false);
-    teks(e.trans, c.manual ? 'Manual Q/E' : 'Otomatis');
+    teks(e.trans, c.manual ? 'Manual Q/E' : 'Otomatis'); this.manualKini = c.manual;
     this.kamera(['KEJAR', 'DEKAT', 'KAP', 'KOKPIT'][c.kamera]);
     e.pesan.classList.remove('tampil');
     this.portal(null);
@@ -157,75 +158,8 @@ export class Hud {
     }
   }
 
-  _tacho(s, dt) {
-    // Takometer analog-digital melingkar transparan ala Oversteer & Soundergames!
-    const g = this.tacho, W = 380, H = 380, cx = W / 2, cy = H / 2, R = 158;
-    const red = s.spec.physics.redlineRpm;
-    this.rpmHalus += (s.rpm - this.rpmHalus) * Math.min(1, dt * 30);
-    const mak = Math.ceil(red / 1000) * 1000 + 500;
-    const a0 = Math.PI * 0.80, a1 = Math.PI * 2.20, span = a1 - a0;
-    const ang = (r) => a0 + span * Math.max(0, Math.min(1, r / mak));
-    const dekat = this.rpmHalus > red * 0.94;
-    const kedip = dekat && ((performance.now() / 55) | 0) % 2;
-
-    g.clearRect(0, 0, W, H);
-    // Lingkaran bayangan lembut agar angka putih selalu tajam di latar langit terang maupun malam
-    const bg = g.createRadialGradient(cx, cy, R * 0.35, cx, cy, R * 1.12);
-    bg.addColorStop(0, 'rgba(6, 9, 14, 0.34)');
-    bg.addColorStop(0.78, 'rgba(6, 9, 14, 0.24)');
-    bg.addColorStop(1, 'rgba(6, 9, 14, 0)');
-    g.fillStyle = bg; g.beginPath(); g.arc(cx, cy, R * 1.12, 0, Math.PI * 2); g.fill();
-
-    // Busur latar tipis & zona redline merah-oranye menyala
-    g.lineCap = 'round';
-    g.strokeStyle = 'rgba(255, 255, 255, 0.16)'; g.lineWidth = 7;
-    g.beginPath(); g.arc(cx, cy, R, a0, a1); g.stroke();
-    g.strokeStyle = 'rgba(255, 68, 38, 0.85)'; g.lineWidth = 7;
-    g.beginPath(); g.arc(cx, cy, R, ang(red), a1); g.stroke();
-
-    // Busur aktif RPM berpendar putih / oranye-merah saat dekat redline
-    const aCur = ang(this.rpmHalus);
-    g.save();
-    g.strokeStyle = kedip ? '#ff4a2e' : dekat ? '#ff5e2b' : '#ffffff';
-    g.shadowColor = dekat ? 'rgba(255, 76, 36, 0.9)' : 'rgba(255, 255, 255, 0.55)';
-    g.shadowBlur = 14; g.lineWidth = 8.5;
-    g.beginPath(); g.arc(cx, cy, R, a0, aCur); g.stroke();
-    g.restore();
-
-    // Garis skala tiap 500 & 1000 RPM + angka putih tajam
-    g.font = '600 22px Bahnschrift, "Segoe UI", sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let r = 0; r <= mak; r += 500) {
-      const a = ang(r), ca = Math.cos(a), sa = Math.sin(a);
-      const besar = r % 1000 === 0;
-      const inRed = r >= red;
-      const rIn = R - (besar ? 22 : 13), rOut = R - 4;
-      g.strokeStyle = inRed ? '#ff5e42' : (besar ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.42)');
-      g.lineWidth = besar ? 3.2 : 2;
-      g.beginPath(); g.moveTo(cx + ca * rIn, cy + sa * rIn); g.lineTo(cx + ca * rOut, cy + sa * rOut); g.stroke();
-      if (besar) {
-        g.fillStyle = inRed ? '#ff7659' : 'rgba(255,255,255,0.90)';
-        g.fillText(String(r / 1000), cx + ca * (R - 42), cy + sa * (R - 42));
-      }
-    }
-
-    // Jarum merah-oranye menyala tajam ala Oversteer / Porsche 911
-    const cn = Math.cos(aCur), sn = Math.sin(aCur);
-    g.save();
-    g.strokeStyle = '#ff5a26';
-    g.shadowColor = 'rgba(255, 84, 30, 0.9)'; g.shadowBlur = 12;
-    g.lineWidth = 4.5; g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(cx + cn * (R - 58), cy + sn * (R - 58));
-    g.lineTo(cx + cn * (R + 4), cy + sn * (R + 4));
-    g.stroke();
-    g.restore();
-
-    // Label kecil model mobil rapi di atas angka kecepatan (tidak bertumpuk)
-    g.font = '600 15px Bahnschrift, "Segoe UI", sans-serif';
-    g.fillStyle = 'rgba(255, 255, 255, 0.70)';
-    g.fillText(s.spec.shortName.toUpperCase(), cx, cy - 68);
-  }
+  /** Speedometer pojok memakai lukisan yang sama dengan dasbor mobilnya; di kamera kokpit cukup layar dasbor. */
+  _tacho(s) { if (!this.diKokpit) this.dial.gambar(s, { manual: this.manualKini }); }
 
   akhir(urut, pemain, c, rekorBaru, sesi = null) {
     const n = urut.indexOf(pemain) + 1, s = pemain.state; this.akhirTampil = true;

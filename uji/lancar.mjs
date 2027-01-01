@@ -1,6 +1,6 @@
-// Kelancaran nyata (terkunci 60 Hz, ukuran layar asli): menu, start, lalu jalan. DPR=1.5 node uji/lancar.mjs <rute:waktu,...>
+// Kelancaran nyata (terkunci 60 Hz, ukuran layar asli): menu, start, lalu jalan. DPR=1.5 node uji/lancar.mjs <rute:waktu,...> ; KAMERA=3 untuk kokpit
 import { buka } from './peramban.mjs';
-const b = await buka('http://127.0.0.1:8096/?kualitas=auto&laps=3&kamera=0', { h: 740 });
+const b = await buka('http://127.0.0.1:8097/?kualitas=auto&laps=3&kamera=' + (process.env.KAMERA || 0), { h: 740 });
 try { await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
   await b.js(`await __apex.audio.init().catch(()=>{}); window.fps=(d)=>new Promise(ok=>{const T=[];let l=performance.now(),t0=l;const f=()=>{const n=performance.now();T.push(n-l);l=n;n-t0<d?requestAnimationFrame(f):ok((T.shift(),T.sort((a,b)=>a-b),(1000*T.length/(l-t0)).toFixed(1)+' fps, p99 '+T[Math.floor(T.length*.99)].toFixed(0)+' ms, terburuk '+T.at(-1).toFixed(0)+' ms, skala '+__apex.s.skala.toFixed(2)))};requestAnimationFrame(f)});`);
   for (const x of (process.argv[2] || 'waru_dupak:sunset,waru_juanda:day,warugunung_krian:night').split(',')) { const [r, w] = x.split(':'); await b.js(`if(__apex.s.mode!=='menu') await __apex.masukMenu(); if(__apex.s.config.trackId!=='${r}') await __apex.ubah('trackId','${r}'); if(__apex.s.config.timeId!=='${w}') await __apex.ubah('timeId','${w}');`); await b.tidur(700);

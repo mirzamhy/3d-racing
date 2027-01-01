@@ -1,6 +1,6 @@
 // Memeriksa menu pada beberapa ukuran jendela: node uji/tata_letak.mjs <folder> ; tidak boleh ada tombol yang keluar dari panelnya
 import fs from 'node:fs'; import { buka } from './peramban.mjs';
-const out = process.argv[2] || '.'; fs.mkdirSync(out, { recursive: true }); const b = await buka('http://127.0.0.1:8096/?uji&kualitas=rendah');
+const out = process.argv[2] || '.'; fs.mkdirSync(out, { recursive: true }); const b = await buka('http://127.0.0.1:8097/?uji&kualitas=rendah');
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
   for (const [w, h] of [[1000, 620], [1080, 720], [1280, 720], [390, 800], [1920, 1080]]) {

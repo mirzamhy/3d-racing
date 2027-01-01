@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const [out, nama = 'game'] = process.argv.slice(2);
 if (!out) { console.log('pakai: node uji/banding.mjs <folder> <nama>'); process.exit(2); }
-const b = await buka('http://127.0.0.1:8096/?uji&trackId=waru_dupak&timeId=sunset&laps=3', { w: 720, h: 1280 });
+const b = await buka('http://127.0.0.1:8097/?uji&trackId=waru_dupak&timeId=sunset&laps=3', { w: 720, h: 1280 });
 let gagal = false;
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);

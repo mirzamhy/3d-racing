@@ -22,7 +22,7 @@ class Server(ThreadingHTTPServer):
 
 
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8096
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8097
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     print(f"Apex GT3 berjalan di http://127.0.0.1:{port}/  (tutup jendela ini untuk berhenti)")
     Server(("127.0.0.1", port), Penangan).serve_forever()

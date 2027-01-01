@@ -1,7 +1,10 @@
-# Menyusun beberapa foto uji jadi satu lembar: python lembar.py keluaran.jpg a.jpg b.jpg ...
+# Menyusun foto kokpit menjadi satu lembar: python uji/lembar.py <folder> <akhiran> <keluaran> [potong]
 import sys
 from PIL import Image
-a=[Image.open(f) for f in sys.argv[2:]]; w,h=1100,int(1100*a[0].height/a[0].width); k=2
-s=Image.new('RGB',(w*k,h*((len(a)+1)//k)))
-for i,x in enumerate(a): s.paste(x.resize((w,h),Image.LANCZOS),((i%k)*w,(i//k)*h))
-s.save(sys.argv[1],quality=88)
+d,a,o=sys.argv[1:4]; c=len(sys.argv)>4; N=['bmw_m4_gt3','ferrari_296_gt3','lamborghini_huracan_gt3','mercedes_amg_gt3']
+s=Image.new('RGB',(1920,1110))
+for i,n in enumerate(N):
+    m=Image.open(f'{d}/{n}_{a}.jpg')
+    if c: w,h=m.size; m=m.crop((int(w*.32),int(h*.5),int(w*.32)+int(w*.36),int(h*.5)+int(w*.36*555/960)))
+    s.paste(m.resize((960,555),Image.LANCZOS),((i%2)*960,(i//2)*555))
+s.save(o,quality=91)

@@ -83,7 +83,7 @@ function bahanAspal(time, basah, aset) {
         float gen = smoothstep(0.40, 0.64, ngf(vec2(lat * 0.46 + 9.0, S * 0.085))); gen = max(gen, jejak * 0.68);
         float air = uBasah * mix(0.55, 1.0, gen);
         as *= mix(1.0, 0.22, air);
-        gAspalKilap = mix(mix(0.86, 0.54, jejak * 0.82) - 0.12 * gMarka - 0.10 * butir, mix(0.28, 0.024, gen), air); gMiring = vec2(1.0 - air * 0.96);
+        gAspalKilap = mix(mix(0.86, 0.63, jejak * 0.82) - 0.12 * gMarka - 0.10 * butir, mix(0.28, 0.024, gen), air); gMiring = vec2(1.0 - air * 0.96);
         diffuseColor.rgb = as;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gAspalKilap, 0.022, 1.0);')
       .replace('#include <normal_fragment_maps>', `
@@ -744,7 +744,12 @@ export function bangunJalan(L, time, basah, aset) {
     // Lampu bawah atap
     const mLed = new THREE.MeshBasicMaterial({ color: time.pjuOn ? new THREE.Color(1, 0.93, 0.8).multiplyScalar(time.isNight ? 11 : 5) : new THREE.Color(0.8, 0.8, 0.8) });
     for (const x of [-5.6, -1.9, 1.9, 5.6, 12, 16, 20]) for (const z of [-3, 3]) { const y = 8.1 + Math.sin((x + 11.5) / 39.2 * Math.PI) * 2.7 - 0.34; const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.05, 0.22), mLed); b.position.set(x, y, z); g.add(b); }
-    if (time.isNight) for (const x of [-3, 16]) { const pl = new THREE.PointLight(0xffe9c8, 180, 34, 1.8); pl.position.set(x, 7.2, 0); g.add(pl); }
+    // Terang di bawah atap memakai kolam cahaya, bukan PointLight: grup ini disembunyikan menurut jarak, dan jumlah lampu yang berubah memaksa semua shader disusun ulang (macet belasan detik)
+    if (time.isNight) {
+      const tKol = kanvas(128, 128, (c, W, H) => { const r = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2); for (let i = 0; i <= 8; i++) { const q = Math.round(255 * (1 - i / 8) ** 1.8); r.addColorStop(i / 8, `rgb(${q},${q},${q})`); } c.fillStyle = r; c.fillRect(0, 0, W, H); });
+      const mKol = new THREE.MeshBasicMaterial({ map: tKol, color: new THREE.Color(0.30, 0.25, 0.18), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false });
+      for (const [x, w] of [[0, 17], [16, 15]]) { const k = new THREE.Mesh(new THREE.PlaneGeometry(w, 30), mKol); k.rotation.x = -Math.PI / 2; k.position.set(x, 0.035, 0); k.renderOrder = 3; g.add(k); }
+    }
     // Lampu start: satu balok menggantung di rangka
     if (!start) { petakDi(s).utama.add(g); return; }
     const y = 7.1, bl = new THREE.Mesh(mergeGeometries([kotak(5.6, 0.95, 0.3, 0, y, 6.4), kotak(0.1, 2.2, 0.1, -2.2, y + 1.4, 6.4), kotak(0.1, 2.2, 0.1, 2.2, y + 1.4, 6.4)]), mGelap); bl.castShadow = true; g.add(bl);

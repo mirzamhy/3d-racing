@@ -1,0 +1,7 @@
+// Lacak kemudi papan ketik dari garis start: node uji/lacak.mjs <rute>
+import { buka } from './peramban.mjs';
+const [rute = 'waru_dupak'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8097/?kualitas=rendah&trackId=${rute}&manual=`);
+try { await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
+  const r = await b.js(`const A=__apex; A.manual(false); Object.assign(A.s.config,{laps:1,difficulty:'rookie',manual:false,bantuan:true}); A.otomatis(null); await A.mulaiBalapan(); A.manual(true); A.lewati?.(); A.s.lalin.vehicles.length=0; const R=A.s.racers; for(const r of R.filter(r=>!r.state.isPlayer)) R.splice(R.indexOf(r),1);
+   const s=A.s.pemain,T=A.s.track,k=A.tombol,out=[]; k.w=true; for(let n=0;n<60*14;n++){ if(n%6===0){ const hd=T.sampleTrack(s.trackS).yaw, latv=-Math.max(12,s.speed)*Math.sin(Math.atan2(-s.vel.x,-s.vel.z)-hd), pr=s.lateral+latv*0.55; const d=pr>0.9?1:pr<-0.9?-1:0; k.a=d>0;k.d=d<0; k.w=s.speed<45; if(n%30===0) out.push([(n/60).toFixed(1),s.trackS.toFixed(0),(s.speed*3.6).toFixed(0),'lat',s.lateral.toFixed(1),'latv',latv.toFixed(1),'yaw-hd',(Math.atan2(Math.sin(s.yaw-hd),Math.cos(s.yaw-hd))*57.3).toFixed(1),d,'roda',(s.wheelSteerRad*57.3).toFixed(1),'R',(1/T.curvAt(s.trackS)).toFixed(0)].join(' ')); } A.simulasi(1); } return out;`); console.log(r.join('\n'));
+} catch (e) { console.log('GALAT', e.message.slice(0, 500)); } await b.tutup(); process.exit(0);

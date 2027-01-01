@@ -1,6 +1,6 @@
 // Uji A/B fps pada loop asli: tiap varian diselingi keadaan normal. node uji/ab.mjs <rute> <waktu>
 import { buka } from './peramban.mjs';
-const [rute = 'waru_dupak', waktu = 'sunset', kualitas = 'sedang'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8096/?trackId=${rute}&timeId=${waktu}&kualitas=${kualitas}&kamera=0`, { bebas: !process.env.VSYNC, h: 740 });
+const [rute = 'waru_dupak', waktu = 'sunset', kualitas = 'sedang'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8097/?trackId=${rute}&timeId=${waktu}&kualitas=${kualitas}&kamera=0`, { bebas: !process.env.VSYNC, h: 740 });
 try { await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
   await b.js("__apex.otomatis('pro'); __apex.s.config.laps=3; await __apex.mulaiBalapan(); __apex.lewati(); await __apex.audio.init().catch(()=>{});"); await b.tidur(2500);
   await b.js(`window.fps=(d)=>new Promise(ok=>{const T=[];let l=performance.now(),t0=l;const f=()=>{const n=performance.now();T.push(n-l);l=n;n-t0<d?requestAnimationFrame(f):ok((T.shift(),T.sort((a,b)=>a-b),[(1000*T.length/(l-t0)).toFixed(1),T[T.length>>1].toFixed(1)+' ms, >20ms '+(100*T.filter(x=>x>20).length/T.length).toFixed(0)+'%']))};requestAnimationFrame(f)});`);

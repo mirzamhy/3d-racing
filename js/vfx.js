@@ -53,8 +53,9 @@ export class RacingVFX {
           // Pendaran merah lampu rem mobil menembus asap drift & kabut air belakang
           if (uRemKuat > 0.02) {
             vec3 qr = uRemPos - vW;
-            cah += vec3(2.8, 0.12, 0.06) * uRemKuat / (dot(qr, qr) * 0.28 + 1.1);
+            cah += vec3(1.1, 0.07, 0.04) * uRemKuat / (dot(qr, qr) * 0.28 + 1.1);
           }
+          { float senja = 1.0 - clamp(uLangit[7].y, 0.0, 1.0); float l = dot(cah, vec3(0.2126, 0.7152, 0.0722)); cah = mix(cah, vec3(1.05, 1.00, 0.94) * l, senja * 0.90); } // asap memantulkan warna rata-rata langit, bukan merah mudanya saja
           vec3 c = vC.rgb * cah; float kab = 1.0 - exp(-d * uLangit[7].x); c = mix(c, kabutLangit(k / max(d, 1e-3)), kab);
           gl_FragColor = vec4(c * a, a);
         }`,
@@ -165,8 +166,10 @@ export class RacingVFX {
             0.38 + A() * 0.34, 0.18, 0.98 + v * 0.014, Math.min(0.14, 0.03 + v * 0.0016 * basah),
             0.88, 0.93, 1.0, 2.5, 1.15, 0.5);
         }
-      } else if (bahu && v > 14 && !r.depan && A() < dt * 28) {
-        this.tambah(ASAP, p.x, p.y + 0.12, p.z, s.vel.x * 0.4 + (A() - 0.5) * 1.5, 0.6 + A() * 0.6, s.vel.z * 0.4 + (A() - 0.5) * 1.5, 0.8 + A() * 0.5, 0.25, 1.9, 0.14, 0.50, 0.42, 0.32, 0.2, 1.3, 0.4);
+      } else if (bahu && v > 9 && A() < dt * (r.depan ? 26 : 58)) { // debu bahu jalan: mengepul di belakang roda lalu mengendap
+        const g = 0.8 + A() * 0.35; this.tambah(ASAP, p.x + (A() - 0.5) * 0.4, p.y + 0.14, p.z + (A() - 0.5) * 0.4, s.vel.x * 0.34 + (A() - 0.5) * 2.2, 0.7 + A() * 1.1, s.vel.z * 0.34 + (A() - 0.5) * 2.2, 1.1 + A() * 0.9, 0.3, 2.4 + A() * 1.4, 0.25 + Math.min(0.17, v * 0.003), 0.56 * g, 0.45 * g, 0.33 * g, 0.12, 1.3, 0.7);
+      } else if (!bahu && basah < 0.3 && v > 38 && !r.depan && Math.abs(s.lateral) > 4.6 && A() < dt * 16) { // pasir tipis di tepi lajur terangkat angin mobil
+        this.tambah(ASAP, p.x, p.y + 0.10, p.z, s.vel.x * 0.5 + (A() - 0.5) * 2, 0.4 + A() * 0.5, s.vel.z * 0.5 + (A() - 0.5) * 2, 0.6 + A() * 0.5, 0.2, 1.7, 0.07, 0.55, 0.46, 0.35, 0.1, 1.4, 0.4);
       }
     }
     // Letupan kecil di ujung knalpot saat pindah gigi atau gas dilepas di putaran tinggi

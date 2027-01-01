@@ -25,7 +25,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 const pasca = new Pasca(renderer), audio = new RacingAudio(), hud = new Hud();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.12, 9000), scene = new THREE.Scene();
 // Real-time Dynamic Car-Paint Reflections (CubeCamera 64px mipmapped, di-update bertahap setiap 18 frame agar 60 FPS mulus)
-const cubeRT = new THREE.WebGLCubeRenderTarget(64, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, type: THREE.HalfFloatType });
+const cubeRT = new THREE.WebGLCubeRenderTarget(128, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, type: THREE.HalfFloatType });
 const cubeCam = new THREE.CubeCamera(0.8, 240, cubeRT);
 let cubeTick = 0, cubeSiap = false;
 const _remPos = new THREE.Vector3();
@@ -170,6 +170,7 @@ async function ubah(k, v) {
 }
 
 /* ---------- Balapan ---------- */
+let sudahBalap = false;
 async function mulaiBalapan() {
   if (sibuk) return; sibuk = true; audio.init(); gelapTuju = 1; await tidur(280);
   const def = TRACK_CATALOG.find((t) => t.id === config.trackId) || TRACK_CATALOG[0];
@@ -197,6 +198,8 @@ async function mulaiBalapan() {
   if (isBebas) hud.pesan(track.tutup ? `Jelajah · ${track.def.name}` : 'Mode Jelajah Bebas', 'Tekan [F] di simpang biru-emas untuk pindah map Surabaya tanpa jeda!', 3.4);
   else if (isTur) hud.pesan('Tur Trans Surabaya · 35,1 km', 'Etape 1/3: Tol Warugunung – Krian · Bisa pindah map di tiap simpang!', 3.2);
   else if (track.tutup) hud.pesan(`${track.def.name} · ${track.def.lengthLabel}`, 'Tekan [F] di simpang penghubung untuk nyambung ke map Surabaya lain', 3.4);
+  // Balapan pertama: kartu grafis baru menyiapkan bahan saat pertama kali digambar (tersendat 3 x 0,35 detik); tunggu di balik layar gelap, lalu ulangi hitung mundur
+  if (!sudahBalap && !manualFrame) { sudahBalap = true; const h0 = hitung; hitung = 99; await new Promise((ok) => { const t0 = performance.now(); let l = t0, lancar = 0; const f = () => { const n = performance.now(); lancar = n - l < 60 ? lancar + 1 : 0; l = n; if (lancar >= 30 || n - t0 > 3500) ok(); else requestAnimationFrame(f); }; f(); }); hitung = h0; tahapLampu = -1; }
   sibuk = false; gelapTuju = 0;
 }
 
@@ -415,7 +418,7 @@ function kameraBalap(dt) {
     fov = (dekat ? 49 : 46) + 16 * u ** 1.35 + (s.boost ? 4.5 : 0);
   } else {
     const c = m === 'KAP' ? s.spec.physics.hoodCam : s.spec.physics.cockpitCam; pemain.mobil.root.updateMatrixWorld(true); _a.set(c[0] + gx * 0.4, c[1] + gy * 0.6, c[2] + Math.max(-0.03, Math.min(0.05, -s.longG * 0.02))); pemain.mobil.badan.localToWorld(_a); camera.position.copy(_a);
-    pemain.mobil.root.getWorldQuaternion(_q); camera.quaternion.copy(_q); kam.pit += (s.pitch - kam.pit) * (1 - Math.exp(-dt * 9)); _e.set(-kam.pit * 0.7 - 0.028 + gy * 0.1, s.wheelSteerRad * (m === 'KAP' ? 0.12 : 0.28), -s.roll * 0.6 + gx * 0.1); camera.quaternion.multiply(_q.setFromEuler(_e)); fov = (m === 'KAP' ? 56 : 58) + 11 * u ** 1.4 + (s.boost ? 2.5 : 0);
+    pemain.mobil.root.getWorldQuaternion(_q); camera.quaternion.copy(_q); kam.pit += (s.pitch - kam.pit) * (1 - Math.exp(-dt * 9)); _e.set(-kam.pit * 0.7 - (m === 'KAP' ? 0.028 : 0.062) + gy * 0.1, s.wheelSteerRad * (m === 'KAP' ? 0.12 : 0.28), -s.roll * 0.6 + gx * 0.1); camera.quaternion.multiply(_q.setFromEuler(_e)); fov = (m === 'KAP' ? 56 : 58) + 11 * u ** 1.4 + (s.boost ? 2.5 : 0);
   }
   camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   _b.copy(camera.position).sub(kam.lama).divideScalar(Math.max(dt, 1e-3)); if (_b.lengthSq() < 140 * 140) kam.v.lerp(_b, 1 - Math.exp(-dt * 20)); kam.lama.copy(camera.position);
@@ -432,7 +435,7 @@ function gambar(dt) {
   if (mode === 'balap' && KAM[config.kamera] === 'KOKPIT') {
     const s = pemain.state, L = Math.max(0, waktu - s.lapStartTime);
     const info = sesi.mode === 'bebas' ? `${((sesi.jarakLalu + Math.max(0, track.tutup ? s.totalProgress : s.trackS - track.mulai)) / 1000).toFixed(1)} km` : `${Math.max(0, ((track.tutup ? track.finis - Math.max(0, s.totalProgress) : track.finis - s.trackS)) / 1000).toFixed(1)} km`;
-    pemain.mobil.gambarLayar(s, formatWaktu(L).slice(0, -2), info);
+    pemain.mobil.gambarLayar(s, { waktu: formatWaktu(L).slice(0, -2), sisa: info, manual: config.manual });
   }
   const p = pemain.state, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); track.update(jeda ? 0 : dt, pemain.pos, fx, fz, camera, p.trackS);
   const remPemain = p.brake > 0.05 && p.gear > 0 ? 1 : p.handbrake ? 0.8 : (malam > 0.5 ? 0.35 : 0);

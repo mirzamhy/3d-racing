@@ -1,75 +1,112 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CAT, RINCI, lisplang, mukaGedung, mukaGudang, mukaRumah, teksturPapan } from './fasad.js';
 
 /** Bangunan Surabaya dari tapak OpenStreetMap: satu bahan, digabung per petak. */
 
 const pecah = (k) => { const s = Math.sin(k * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const w3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
-const DINDING = [0xd9d2c3, 0xe0dbd0, 0xcfc5b2, 0xd6cdbb, 0xc4cbc0, 0xd8c6ae, 0xbfc7cb, 0xcbb79d, 0xdad6cc, 0xb9b3a6, 0xc9bfae, 0xd2bfb0].map(w3);
+const DINDING = CAT;
 const GENTENG = [0x7a3f2a, 0x864a30, 0x6b3a2a, 0x8f5136, 0x5f382b, 0x74452f, 0x553a30, 0x7d4c38].map(w3);
 const SENG = [0x8b8f90, 0x7b8486, 0x9a9b96, 0x5f7480, 0x6f7d72, 0x86776a].map(w3);
+const SENG_DINDING = [0xb9bcb8, 0xa8b4ba, 0xc4bda9, 0x8fa0a6, 0xbfc4bb, 0x9aa99b].map(w3);
 const JENIS = { genteng: 0, rumah: 1, tinggi: 2, gudang: 3, dak: 4, seng: 5 };
 
 class Tumpuk {
-  constructor() { this.P = []; this.N = []; this.C = []; this.D = []; this.I = []; }
+  constructor(isi = 512) { this.n = 0; this.m = 0; this.isi = isi; this.P = new Float32Array(isi * 3); this.N = new Int8Array(isi * 3); this.C = new Uint8Array(isi * 3); this.D = new Float32Array(isi * 4); this.I = new Uint32Array(isi * 2); }
+  _tumbuh() { this.isi *= 2; for (const [k, l] of [['P', 3], ['N', 3], ['C', 3], ['D', 4], ['I', 2]]) { const b = new this[k].constructor(this.isi * l); b.set(this[k]); this[k] = b; } }
   segi(titik, uv, warna, jenis, benih) { // segi tiga atau segi empat datar, berlawanan jarum jam dari luar
-    const [a, b, c] = titik, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    const k = this.P.length / 3; titik.forEach((p, i) => { this.P.push(p[0], p[1], p[2]); this.N.push(nx, ny, nz); this.C.push(warna[0], warna[1], warna[2]); this.D.push(uv[i][0], uv[i][1], jenis, benih); }); this.I.push(k, k + 1, k + 2); if (titik.length > 3) this.I.push(k, k + 2, k + 3);
+    if (this.n + 4 > this.isi) this._tumbuh();
+    const [a, b, c] = titik, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx = Math.round(nx / l * 127); ny = Math.round(ny / l * 127); nz = Math.round(nz / l * 127);
+    const k = this.n, r = warna[0] * 255 + 0.5, g = warna[1] * 255 + 0.5, bl = warna[2] * 255 + 0.5; let q = k * 3, d = k * 4;
+    for (let i = 0; i < titik.length; i++) { const p = titik[i]; this.P[q] = p[0]; this.P[q + 1] = p[1]; this.P[q + 2] = p[2]; this.N[q] = nx; this.N[q + 1] = ny; this.N[q + 2] = nz; this.C[q] = r; this.C[q + 1] = g; this.C[q + 2] = bl; q += 3; this.D[d] = uv[i][0]; this.D[d + 1] = uv[i][1]; this.D[d + 2] = jenis; this.D[d + 3] = benih; d += 4; }
+    this.n += titik.length; const I = this.I; I[this.m++] = k; I[this.m++] = k + 1; I[this.m++] = k + 2; if (titik.length > 3) { I[this.m++] = k; I[this.m++] = k + 2; I[this.m++] = k + 3; }
   }
   jadi() {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); const u8 = (A, ny) => { const o = ny ? new Int8Array(A.length) : new Uint8Array(A.length); for (let i = 0; i < A.length; i++) o[i] = Math.round(Math.max(ny ? -1 : 0, Math.min(1, A[i])) * (ny ? 127 : 255)); return o; };
-    g.setAttribute('normal', new THREE.BufferAttribute(u8(this.N, true), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(u8(this.C), 3, true)); g.setAttribute('aDd', new THREE.Float32BufferAttribute(this.D, 4)); g.setIndex(this.I); return g;
+    const g = new THREE.BufferGeometry(), n = this.n; g.setAttribute('position', new THREE.BufferAttribute(this.P.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.N.slice(0, n * 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(this.C.slice(0, n * 3), 3, true)); g.setAttribute('aDd', new THREE.BufferAttribute(this.D.slice(0, n * 4), 4)); g.setIndex(new THREE.BufferAttribute(this.I.slice(0, this.m), 1)); this.P = this.N = this.C = this.D = this.I = null; return g;
   }
 }
+const PETAK_JENDELA = { 1: [2.7, 3.35], 2: [3.1, 3.4] }, bulat = (l, s) => Math.max(1, Math.round(l / s)) * s;
+/** Menentukan apakah sisi P0-P1 menghadap jalan. hadap = [x, z] titik jalan terdekat. */
+const menghadap = (P0, P1, hadap, batas = 0.35) => { const dx = P1[0] - P0[0], dz = P1[1] - P0[1], l = Math.hypot(dx, dz) || 1, ax = hadap[0] - (P0[0] + P1[0]) / 2, az = hadap[1] - (P0[1] + P1[1]) / 2, a = Math.hypot(ax, az) || 1; return (-dz * ax + dx * az) / (l * a) > batas; };
 
-function rumah(T, x, z, y, w, d, sudut, h, jenis, benih) {
-  const c = Math.cos(sudut), s = Math.sin(sudut), r = pecah(benih), r2 = pecah(benih + 40), r3 = pecah(benih + 90); if (d > w) { return rumah(T, x, z, y, d, w, sudut + Math.PI / 2, h, jenis, benih); }
-  const t = (u, v, yy) => [x + c * u - s * v, yy, z + s * u + c * v], a = w / 2, b = d / 2, dk = jenis === 0 ? DINDING[Math.floor(r * DINDING.length)] : DINDING[Math.floor(r * 4)];
-  const kd = jenis === 0 ? JENIS.rumah : jenis === 2 ? JENIS.gudang : JENIS.tinggi, dasar = y - 1.2, atas = y + h, muka = [[-a, b, a, b], [a, b, a, -b], [a, -b, -a, -b], [-a, -b, -a, b]];
-  for (const [u0, v0, u1, v1] of muka) { const l = Math.hypot(u1 - u0, v1 - v0); T.segi([t(u0, v0, dasar), t(u1, v1, dasar), t(u1, v1, atas), t(u0, v0, atas)], [[0, -1.2], [l, -1.2], [l, h], [0, h]], dk, kd, benih); }
-  const datar = jenis === 1 || r2 > 0.86;
+function rumah(T, x, z, y, w, d, sudut, h, jenis, benih, F = null) { // F = { D, hadap, jarak, kota } bila bangunan ini dekat jalan
+  const c = Math.cos(sudut), s = Math.sin(sudut), r = pecah(benih), r2 = pecah(benih + 40), r3 = pecah(benih + 90); if (d > w) { return rumah(T, x, z, y, d, w, sudut + Math.PI / 2, h, jenis, benih, F); }
+  const t = (u, v, yy) => [x + c * u - s * v, yy, z + s * u + c * v], a = w / 2, b = d / 2, dk = jenis === 0 ? DINDING[Math.floor(r * DINDING.length)] : DINDING[Math.floor(r * DINDING.length)], rt2 = pecah(benih * 0.71 + x * 0.37 + z * 0.11), dt = jenis === 2 ? SENG_DINDING[Math.floor(rt2 * SENG_DINDING.length)] : DINDING[Math.floor(rt2 * DINDING.length)];
+  const kd = jenis === 2 ? JENIS.gudang : jenis === 0 || h < 13 ? JENIS.rumah : JENIS.tinggi, dasar = y - 1.2, atas = y + h, muka = [[-a, b, a, b], [a, b, a, -b], [a, -b, -a, -b], [-a, -b, -a, b]];
+  const rk = benih + Math.round(Math.abs(x * 3 + z)) % 389, datar = jenis === 1 || r2 > 0.86, seng = jenis === 2 || r2 > 0.68, wa = seng ? SENG[Math.floor(r3 * SENG.length)] : GENTENG[Math.floor(r3 * GENTENG.length)], ka = seng ? JENIS.seng : JENIS.genteng;
+  for (const [u0, v0, u1, v1] of muka) {
+    const l = Math.hypot(u1 - u0, v1 - v0), p0 = t(u0, v0, 0), p1 = t(u1, v1, 0), P0 = [p0[0], p0[2]], P1 = [p1[0], p1[2]];
+    if (F && l > 2.4 && menghadap(P0, P1, F.hadap)) {
+      if (jenis === 2) mukaGudang(T, F.D, P0, P1, y, { h, warna: dt }, rk);
+      else if (jenis === 1 || F.kota && F.jarak < 46 && pecah(rk * 0.77) > 0.35) mukaGedung(T, F.D, P0, P1, y, { h, warna: dt, toko: F.kota || pecah(rk * 0.31) > 0.6 }, rk);
+      else mukaRumah(T, F.D, P0, P1, y, { h, warna: dt, atap: wa, jenisAtap: ka, depan: F.jarak - 20 }, rk);
+      continue;
+    }
+    const s = PETAK_JENDELA[kd], lu = s ? bulat(l, s[0]) : l, hv = s ? bulat(h, s[1]) : h; T.segi([t(u0, v0, dasar), t(u1, v1, dasar), t(u1, v1, y), t(u0, v0, y)], [[0, -1.2], [lu, -1.2], [lu, 0], [0, 0]], dt, JENIS.dak, benih); T.segi([t(u0, v0, y), t(u1, v1, y), t(u1, v1, atas), t(u0, v0, atas)], [[0, 0], [lu, 0], [lu, hv], [0, hv]], dt, kd, rk);
+  }
   if (datar) { T.segi([t(-a, b, atas), t(a, b, atas), t(a, -b, atas), t(-a, -b, atas)], [[0, 0], [w, 0], [w, d], [0, d]], [0.36, 0.35, 0.33], JENIS.dak, benih); if (h > 20) { const q = Math.min(a, b) * 0.35, e = atas + 3.2; for (const [u0, v0, u1, v1] of [[-q, q, q, q], [q, q, q, -q], [q, -q, -q, -q], [-q, -q, -q, q]]) T.segi([t(u0, v0, atas), t(u1, v1, atas), t(u1, v1, e), t(u0, v0, e)], [[0, 0], [1, 0], [1, 3], [0, 3]], [0.5, 0.49, 0.47], JENIS.dak, benih); T.segi([t(-q, q, e), t(q, q, e), t(q, -q, e), t(-q, -q, e)], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.36, 0.35, 0.33], JENIS.dak, benih); } return; }
-  const seng = jenis === 2 || r2 > 0.68, wa = seng ? SENG[Math.floor(r3 * SENG.length)] : GENTENG[Math.floor(r3 * GENTENG.length)], ka = seng ? JENIS.seng : JENIS.genteng, e = jenis === 2 ? 0.3 : 0.55, A = a + e, B = b + e, ht = B * (jenis === 2 ? 0.22 : 0.52), y0 = atas - e * (jenis === 2 ? 0.2 : 0.45), y1 = y0 + ht, pel = !seng && r > 0.45, R = pel ? Math.max(0, A - B * 0.95) : A, lr = Math.hypot(B, ht);
+  const e = jenis === 2 ? 0.3 : 0.55, A = a + e, B = b + e, ht = B * (jenis === 2 ? 0.22 : 0.52), y0 = atas - e * (jenis === 2 ? 0.2 : 0.45), y1 = y0 + ht, pel = !seng && r > 0.45, R = pel ? Math.max(0, A - B * 0.95) : A, lr = Math.hypot(B, ht);
   T.segi([t(-A, B, y0), t(A, B, y0), t(R, 0, y1), t(-R, 0, y1)], [[-A, 0], [A, 0], [R, lr], [-R, lr]], wa, ka, benih); T.segi([t(A, -B, y0), t(-A, -B, y0), t(-R, 0, y1), t(R, 0, y1)], [[-A, 0], [A, 0], [R, lr], [-R, lr]], wa, ka, benih);
   if (pel) { T.segi([t(A, B, y0), t(A, -B, y0), t(R, 0, y1)], [[-B, 0], [B, 0], [0, lr]], wa, ka, benih); T.segi([t(-A, -B, y0), t(-A, B, y0), t(-R, 0, y1)], [[-B, 0], [B, 0], [0, lr]], wa, ka, benih); }
-  else for (const q of [1, -1]) T.segi([t(a * q, b * q, atas), t(a * q, -b * q, atas), t(a * q, 0, y1 - 0.1)], [[0, 0], [d, 0], [d / 2, ht]], dk, JENIS.dak, benih);
+  else for (const q of [1, -1]) T.segi([t(a * q, b * q, atas), t(a * q, -b * q, atas), t(a * q, 0, y1 - 0.1)], [[0, 0], [d, 0], [d / 2, ht]], dt, JENIS.dak, benih);
+  if (F && jenis !== 2) lisplang(T, t, A, B, y0, R, y1, benih, r3 > 0.45 ? [0.62, 0.60, 0.55] : [0.20, 0.11, 0.07]);
 }
 
-function blok(T, R, y, h, jenis, benih) {
-  const V = []; for (let i = 0; i < R.length; i += 2) V.push(new THREE.Vector2(R[i] / 10, R[i + 1] / 10)); if (THREE.ShapeUtils.area(V) > 0) V.reverse(); // dilihat dari atas dengan z ke bawah
-  const r = pecah(benih), dk = DINDING[Math.floor(r * DINDING.length)], kd = jenis === 2 ? JENIS.gudang : jenis === 1 ? JENIS.tinggi : JENIS.rumah, atas = y + h, n = V.length;
-  for (let i = 0; i < n; i++) { const a = V[i], b = V[(i + 1) % n], l = a.distanceTo(b); if (l < 0.2) continue; T.segi([[b.x, y - 1.2, b.y], [a.x, y - 1.2, a.y], [a.x, atas + 0.6, a.y], [b.x, atas + 0.6, b.y]].map((p) => p), [[l, -1.2], [0, -1.2], [0, h + 0.6], [l, h + 0.6]], dk, kd, benih); }
+function blok(T, R, y, h, jenis, benih, dekatJalan = null) {
+  const V = []; for (let i = 0; i < R.length; i += 2) V.push(new THREE.Vector2(R[i] / 10, R[i + 1] / 10)); if (THREE.ShapeUtils.area(V) < 0) V.reverse(); // supaya dinding b ke a menghadap ke luar
+  const r = pecah(benih), dk = jenis === 2 ? SENG_DINDING[Math.floor(r * SENG_DINDING.length)] : DINDING[Math.floor(r * DINDING.length)], kd = jenis === 2 ? JENIS.gudang : jenis === 1 && h > 13 ? JENIS.tinggi : JENIS.rumah, atas = y + h, n = V.length;
+  for (let i = 0; i < n; i++) { const a = V[i], b = V[(i + 1) % n], l = a.distanceTo(b); if (l < 0.2) continue;
+    const F = l > 3 ? dekatJalan?.((a.x + b.x) / 2, (a.y + b.y) / 2) : null, P0 = [b.x, b.y], P1 = [a.x, a.y];
+    if (F && menghadap(P0, P1, F.hadap, 0.1)) { if (jenis === 2) mukaGudang(T, F.D, P0, P1, y, { h, warna: dk }, benih + i); else mukaGedung(T, F.D, P0, P1, y, { h, warna: dk, toko: F.kota }, benih); continue; }
+    const s = PETAK_JENDELA[kd], lu = s ? bulat(l, s[0]) : l, hv = s ? bulat(h, s[1]) : h; T.segi([[b.x, y - 1.2, b.y], [a.x, y - 1.2, a.y], [a.x, y, a.y], [b.x, y, b.y]], [[0, -1.2], [lu, -1.2], [lu, 0], [0, 0]], dk, JENIS.dak, benih); T.segi([[b.x, y, b.y], [a.x, y, a.y], [a.x, atas, a.y], [b.x, atas, b.y]], [[0, 0], [lu, 0], [lu, hv], [0, hv]], dk, kd, benih); T.segi([[b.x, atas, b.y], [a.x, atas, a.y], [a.x, atas + 0.6, a.y], [b.x, atas + 0.6, b.y]], [[0, 0], [lu, 0], [lu, 0.6], [0, 0.6]], dk, JENIS.dak, benih); }
   const wa = jenis === 2 ? SENG[Math.floor(pecah(benih + 9) * SENG.length)] : [0.36, 0.35, 0.33]; for (const f of THREE.ShapeUtils.triangulateShape(V, [])) { const q = f.map((i) => [V[i].x, atas, V[i].y]), nrm = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]); if (nrm < 0) q.reverse(); T.segi(q, q.map((p) => [p[0] % 500, p[2] % 500]), wa, jenis === 2 ? JENIS.seng : JENIS.dak, benih); }
 }
 
-export function bahanBangunan(time) {
+export function bahanBangunan(time, berjeruji = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }), nyala = { value: time.isNight ? 1.7 : time.pjuOn ? 0.42 : 0 };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uNyala = nyala;
-    sh.vertexShader = 'attribute vec4 aDd; varying vec4 vDd;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDd = aDd;');
+    sh.uniforms.uNyala = nyala; sh.uniforms.uPapan = { value: teksturPapan() };
+    sh.vertexShader = 'attribute vec4 aDd; varying vec4 vDd; varying vec3 vPosBangun;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDd = aDd; vPosBangun = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vDd; uniform float uNyala; float gKas; vec3 gNyala;
+      varying vec4 vDd; varying vec3 vPosBangun; uniform float uNyala; uniform sampler2D uPapan; float gKas; vec3 gNyala;
       float a21(vec2 p){ p = mod(p, 509.0); p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float ng(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(a21(i), a21(i+vec2(1,0)), f.x), mix(a21(i+vec2(0,1)), a21(i+vec2(1,1)), f.x), f.y); }
-      float kotakH(vec2 p, vec2 a, vec2 b, vec2 w){ vec2 q = smoothstep(a - w, a + w, p) * smoothstep(b + w, b - w, p); return q.x * q.y; }`)
+      float kotakH(vec2 p, vec2 a, vec2 b, vec2 w){ vec2 q = smoothstep(a - w, a + w, p) * smoothstep(b + w, b - w, p); return q.x * q.y; }
+      // Jendela dalam satuan 0..1: kusen, daun tengah, gorden, bayangan kusen atas. Hasil: rgb warna, a = seberapa banyak kaca
+      vec4 jendela(vec2 p, vec2 e, float id, float halus){
+        vec3 kus = mix(vec3(0.62, 0.61, 0.58), vec3(0.10, 0.085, 0.07), step(0.55, a21(vec2(id, 3.0)))); vec2 t = vec2(0.055, 0.05);
+        float kaca = smoothstep(t.x, t.x + e.x, p.x) * smoothstep(1.0 - t.x, 1.0 - t.x - e.x, p.x) * smoothstep(t.y, t.y + e.y, p.y) * smoothstep(1.0 - t.y, 1.0 - t.y - e.y, p.y); kaca *= smoothstep(0.018, 0.018 + e.x, abs(p.x - 0.5)); kaca *= mix(1.0, smoothstep(0.016, 0.016 + e.y, abs(p.y - 0.72)), step(0.45, a21(vec2(id, 9.0))));
+        float g = a21(vec2(id, 17.0)), buka = 0.16 + 0.30 * a21(vec2(id, 23.0)); vec3 dalam = mix(vec3(0.020, 0.023, 0.027), vec3(0.055, 0.052, 0.046), p.y); vec3 gor = mix(vec3(0.42, 0.38, 0.31), vec3(0.30, 0.33, 0.34), a21(vec2(id, 31.0))) * (0.55 + 0.25 * sin(p.x * 70.0) * halus); dalam = mix(dalam, gor * 0.55, step(0.35, g) * step(buka, abs(p.x - 0.5)));
+        dalam *= 1.0 - 0.55 * smoothstep(0.70, 0.98, p.y); return vec4(mix(kus * (1.0 - 0.35 * smoothstep(0.9, 1.0, p.y)), dalam, kaca), kaca); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float u = vDd.x, v = vDd.y, jn = floor(vDd.z + 0.5), bn = floor(vDd.w + 0.5); vec2 fw = fwidth(vec2(u, v)) + 1e-4; float halus = 1.0 - smoothstep(0.35, 1.3, max(fw.x, fw.y)); gKas = 0.92; gNyala = vec3(0.0);
         float noda = ng(vec2(u * 0.35 + bn, v * 0.35)); vec3 c = diffuseColor.rgb;
         if (jn < 0.5) { float brs = fract(v / 0.34); c *= 0.74 + 0.42 * noda; c *= 1.0 - 0.30 * smoothstep(0.72, 1.0, brs) * (1.0 - smoothstep(0.06, 0.2, fw.y)); c *= 0.94 + 0.12 * a21(floor(vec2(u / 0.27, v / 0.34))) * (1.0 - smoothstep(0.05, 0.18, fw.y)); }
-        else if (jn > 4.5) { c *= 0.80 + 0.30 * noda; c *= 1.0 - 0.16 * smoothstep(0.55, 1.0, abs(fract(u / 0.8) * 2.0 - 1.0)) * (1.0 - smoothstep(0.15, 0.4, fw.x)); gKas = 0.55; }
-        else if (jn > 3.5) { c *= 0.78 + 0.34 * noda; }
+        else if (jn > 4.5 && jn < 5.5) { c *= 0.80 + 0.30 * noda; c *= 1.0 - 0.16 * smoothstep(0.55, 1.0, abs(fract(u / 0.8) * 2.0 - 1.0)) * (1.0 - smoothstep(0.15, 0.4, fw.x)); gKas = 0.55; }
+        else if (jn > 3.5 && jn < 4.5) { c *= 0.78 + 0.34 * noda; }
+        else if (jn > 5.5) {
+          if (jn < 6.5) { c *= 0.84 + 0.22 * noda; c *= 1.0 - 0.10 * smoothstep(0.62, 0.95, ng(vec2(u * 1.9 + bn, v * 0.22))); gKas = 0.86; }
+          else if (jn < 7.5) { float id = bn + floor(dot(vPosBangun, vec3(0.31, 0.57, 0.43)) * 0.6); vec4 k = jendela(vec2(u, v), fw * 1.2, id, 1.0 - smoothstep(0.02, 0.06, fw.x)); c = k.rgb; gKas = mix(0.62, 0.10, k.a); gNyala = mix(vec3(1.0, 0.66, 0.34), vec3(0.85, 0.92, 1.0), step(0.8, a21(vec2(id, 5.0)))) * k.a * step(0.5, a21(vec2(id, 41.0))) * (0.35 + 0.6 * a21(vec2(id, 43.0))) * uNyala; }
+          else if (jn < 8.5) { float g = abs(fract(v / 0.11) * 2.0 - 1.0); c *= mix(0.86, 0.62 + 0.42 * g, 1.0 - smoothstep(0.03, 0.09, fw.y)) * (0.80 + 0.28 * noda); gKas = 0.52; }
+          else if (jn < 9.5) { c = texture2D(uPapan, vec2(u, v)).rgb; gNyala = c * uNyala * 0.75; gKas = 0.45; }
+          else if (jn < 10.5) { float j = 1.0 - smoothstep(0.018, 0.018 + fw.x, abs(fract(u / 0.13) - 0.5) * 0.13); float r = max(1.0 - smoothstep(0.025, 0.025 + fw.y, abs(fract(v / 0.55 + 0.12) - 0.5) * 0.55), j); ${berjeruji ? 'r = mix(r, 0.62, smoothstep(0.05, 0.16, fw.x)); if (r < a21(gl_FragCoord.xy) * 0.9 + 0.05) discard;' : ''} gKas = 0.5; }
+          else if (jn < 11.5) { vec2 p = vec2(u, v), q = abs(fract(p * vec2(2.0, 2.5)) - 0.5); float b = smoothstep(0.30, 0.34, max(q.x, q.y)); c *= mix(1.0, 0.70, b * (1.0 - smoothstep(0.05, 0.15, fw.x))) * (0.85 + 0.3 * noda); c = mix(c, vec3(0.6), step(length((p - vec2(0.88, 0.46)) * vec2(1.0, 2.0)), 0.035)); gKas = 0.5; }
+          else { vec2 p = vec2(u, v); float rg = smoothstep(0.022, 0.022 + fw.x, abs(fract(p.x * 3.0) - 0.5) < 0.5 ? min(fract(p.x * 3.0), 1.0 - fract(p.x * 3.0)) / 3.0 : 0.0) * smoothstep(0.03, 0.03 + fw.y, min(p.y, 1.0 - p.y)); float rak = step(0.35, fract(p.y * 5.0)) * step(p.y, 0.72); vec3 isi = mix(vec3(0.10, 0.09, 0.08), vec3(0.30, 0.25, 0.19) * (0.5 + a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn)) * (vec3(0.7) + 0.6 * vec3(a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn + 2.0), a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn + 4.0), a21(floor(vec2(p.x * 26.0, p.y * 5.0)) + bn + 6.0))), rak); c = mix(vec3(0.16, 0.165, 0.17), isi * 0.55, rg); gKas = mix(0.4, 0.14, rg); gNyala = isi * vec3(1.0, 0.86, 0.66) * rg * max(uNyala, 0.10) * 2.2; }
+        }
         else {
           vec2 sel = jn < 1.5 ? vec2(2.7, 3.35) : jn < 2.5 ? vec2(3.1, 3.4) : vec2(5.5, 8.0); vec2 id = floor(vec2(u, v) / sel), q = fract(vec2(u, v) / sel) * sel; float ac = a21(id + bn * 1.7), jd = 0.0, rata; vec2 lw = max(fw * 0.7, vec2(0.02));
           c *= 0.80 + 0.24 * noda; c *= mix(0.62, 1.0, smoothstep(-0.2, 0.9, v)); // lembap di kaki dinding
           if (jn < 1.5) { jd = kotakH(q, vec2(0.72, 0.95), vec2(1.98, 2.25), lw) * step(0.34, ac); jd = max(jd, id.y < 0.5 ? kotakH(q, vec2(0.85, 0.0), vec2(1.75, 2.15), lw) * step(0.80, ac) : 0.0); rata = 0.15; c *= 1.0 - 0.25 * smoothstep(0.10, 0.0, abs(q.y - 3.25)) * halus; }
           else if (jn < 2.5) { float tirai = step(0.55, fract(bn * 0.37)); jd = kotakH(q, mix(vec2(0.45, 1.0), vec2(0.08, 0.55), tirai), mix(vec2(2.65, 2.75), vec2(3.02, 3.32), tirai), lw); rata = mix(0.37, 0.77, tirai); }
           else { c *= 1.0 - 0.14 * step(0.5, fract(u / 0.5)) * (1.0 - smoothstep(0.1, 0.3, fw.x)); jd = kotakH(vec2(q.x, v), vec2(0.6, 5.2), vec2(4.9, 6.2), lw); rata = 0.08; }
-          if (v < -0.1) jd = 0.0; jd = mix(rata, jd, halus); vec3 kc = mix(vec3(0.030, 0.036, 0.042), vec3(0.075, 0.088, 0.095), a21(id + 3.3)); c = mix(c, kc, jd); gKas = mix(0.90, 0.16, jd * halus);
+          if (v < -0.1) jd = 0.0; jd = mix(rata, jd, halus); vec3 kc = mix(vec3(0.030, 0.036, 0.042), vec3(0.075, 0.088, 0.095), a21(id + 3.3)); float tr = step(0.55, fract(bn * 0.37)); vec2 ja = jn < 1.5 ? vec2(0.72, 0.95) : mix(vec2(0.45, 1.0), vec2(0.08, 0.55), tr), jb = jn < 1.5 ? vec2(1.98, 2.25) : mix(vec2(2.65, 2.75), vec2(3.02, 3.32), tr); if (jn < 2.5 && jd > 0.5 && halus > 0.02) { vec4 k = jendela(clamp((q - ja) / (jb - ja), 0.0, 1.0), fw * 1.2, a21(id + bn) * 97.0, 0.0); kc = mix(kc, k.rgb, halus); } c = mix(c, kc, jd); gKas = mix(0.90, 0.16, jd * halus);
           float hd = step(jn < 1.5 ? 0.45 : 0.62, a21(id * 1.31 + bn)); gNyala = mix(vec3(1.0, 0.66, 0.34), vec3(0.85, 0.92, 1.0), step(0.80, a21(id + bn + 8.0))) * jd * mix(0.42, hd, halus) * (0.35 + 0.65 * a21(id + 5.0)) * uNyala;
         }
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gKas;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gNyala;');
   };
+  m.customProgramCacheKey = () => 'bangunan_rinci' + berjeruji;
   return m;
 }
 
@@ -633,16 +670,19 @@ export function bangunKota(L, time, tambah) {
   const suar = [];
   const stepIdx = Math.max(40, Math.round(L.N / 180));
   const idx = (x, z) => { let b = 1e18, k = 0; for (let i = 0; i < L.N; i += stepIdx) { const d = (L.pos[i].x - x) ** 2 + (L.pos[i].z - z) ** 2; if (d < b) { b = d; k = i; } } return [k * L.langkah, Math.sqrt(b)]; };
-  const wadah = (x, z, h) => { const [s, d] = idx(x, z); if (h > 24 && d > 260 || d > 620) return jauh; L.proyeksi(x, z, s, o); const j = Math.abs(o.lateral - 8), k = Math.floor(o.s / PET) * 4 + (o.lateral > 8 ? 1 : 0) + (j > 170 ? 2 : 0); if (!petak.has(k)) petak.set(k, new Tumpuk()); return petak.get(k); };
+  const perabot = new Map(), titikJ = new THREE.Vector3(), diKota = (q) => (pt.kota || []).some(([a, b]) => q >= a && q <= b);
+  const wadah = (x, z, h) => { const [s, d] = idx(x, z); if (h > 24 && d > 260 || d > 620) { o.jarak = 1e9; return jauh; } L.proyeksi(x, z, s, o); const j = o.jarak = Math.abs(o.lateral - 8), k = o.kunci = Math.floor(o.s / PET) * 4 + (o.lateral > 8 ? 1 : 0) + (j > 170 ? 2 : 0); if (!petak.has(k)) petak.set(k, new Tumpuk()); return petak.get(k); };
+  /** Keterangan untuk bangunan tepi jalan; null bila terlalu jauh untuk dirinci. */
+  const rinci = (batas) => { if (o.jarak > batas) return null; L.titik(o.s, 8, 0, titikJ); if (!perabot.has(o.kunci)) perabot.set(o.kunci, new Tumpuk()); return { D: perabot.get(o.kunci), hadap: [titikJ.x, titikJ.z], jarak: o.jarak, kota: diKota(o.s) }; };
   const R = pt.rumah;
   for (let i = 0; i < R.length; i += 9) {
-    const x = R[i] / 10, z = R[i + 1] / 10, y = R[i + 2] / 10, h = R[i + 6] / 10;
-    rumah(wadah(x, z, h), x, z, y, R[i + 3] / 10, R[i + 4] / 10, R[i + 5] / 1000, h, R[i + 7], R[i + 8]);
+    const x = R[i] / 10, z = R[i + 1] / 10, y = R[i + 2] / 10, h = R[i + 6] / 10, T = wadah(x, z, h);
+    rumah(T, x, z, y, R[i + 3] / 10, R[i + 4] / 10, R[i + 5] / 1000, h, R[i + 7], R[i + 8], T === jauh ? null : rinci(R[i + 7] ? 95 : 66));
     if (time.pjuOn && h > 36) suar.push([x, y + h + (h > 20 ? 3.8 : 0.8), z]);
   }
   for (const b of pt.blok) {
     const y = b[0] / 10, h = b[1] / 10;
-    blok(wadah(b[4] / 10, b[5] / 10, h), b.slice(4), y, h, b[2], b[3]);
+    const T = wadah(b[4] / 10, b[5] / 10, h); blok(T, b.slice(4), y, h, b[2], b[3], h > 60 ? null : (x, z) => { const [q, d] = idx(x, z); if (d > 260) return null; L.proyeksi(x, z, q, o); o.jarak = Math.abs(o.lateral - 8); o.kunci = Math.floor(o.s / PET) * 4 + (o.lateral > 8 ? 1 : 0); return rinci(95); });
     if (time.pjuOn && h > 36) {
       let cx = 0, cz = 0, cnt = (b.length - 4) / 2;
       for (let j = 4; j < b.length; j += 2) { cx += b[j] / 10; cz += b[j + 1] / 10; }
@@ -650,7 +690,9 @@ export function bangunKota(L, time, tambah) {
     }
   }
   for (const [k, T] of petak) { const g = T.jadi(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.castShadow = (k & 2) === 0; q.receiveShadow = true; tambah(q, g.boundingSphere, k & 2 ? 1100 : 1500); }
-  if (jauh.P.length) { const q = new THREE.Mesh(jauh.jadi(), m); tambah(q, null, 0); }
+  const mP = bahanBangunan(time, true);
+  for (const T of perabot.values()) if (T.n) { const g = T.jadi(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, mP); q.receiveShadow = true; tambah(q, g.boundingSphere, 380); }
+  if (jauh.n) { const q = new THREE.Mesh(jauh.jadi(), m); tambah(q, null, 0); }
   for (const [x, y, z, n] of pt.masjid) if (/Akbar/.test(n)) {
     const a = alAkbar(x / 10, y / 10, z / 10); tambah(a, null, 0);
     if (time.pjuOn) {

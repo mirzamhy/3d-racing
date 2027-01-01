@@ -1,6 +1,6 @@
 // Biaya tiap bagian gambar (ms per frame, tanpa vsync): node uji/laju.mjs <rute> <waktu>
 import { buka } from './peramban.mjs';
-const [rute = 'waru_dupak', waktu = 'sunset'] = process.argv.slice(2), b = await buka('http://127.0.0.1:8096/', { bebas: true, h: 740 });
+const [rute = 'waru_dupak', waktu = 'sunset'] = process.argv.slice(2), b = await buka('http://127.0.0.1:8097/', { bebas: true, h: 740 });
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
   await b.js(`__apex.setSkala(1); __apex.s.config.kamera=0; await __apex.ubah('trackId','${rute}'); await __apex.ubah('timeId','${waktu}'); __apex.otomatis('pro'); await __apex.mulaiBalapan(); __apex.manual(true); __apex.lewati(); __apex.langkah(5); __apex.pindah(__apex.s.track.length*0.2,55,3.4); __apex.langkah(30);

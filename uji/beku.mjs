@@ -1,6 +1,6 @@
 // Berapa lama layar membeku saat ganti waktu / rute / mulai balapan (tanpa ?uji, profil Chrome baru)
 import { buka } from './peramban.mjs';
-const t00 = Date.now(), b = await buka('http://127.0.0.1:8096/?trackId=waru_dupak&timeId=day', { w: 1280, h: 720 });
+const t00 = Date.now(), b = await buka('http://127.0.0.1:8097/?trackId=waru_dupak&timeId=day', { w: 1280, h: 720 });
 await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 90000);
 console.log('buka sampai menu', ((Date.now() - t00) / 1000).toFixed(1), 's', JSON.stringify(await b.js('return window.__muat')));
 await b.js("window.__maks=0; window.__l=performance.now(); (function f(){ const n=performance.now(); window.__maks=Math.max(window.__maks,n-window.__l); window.__l=n; requestAnimationFrame(f); })();");

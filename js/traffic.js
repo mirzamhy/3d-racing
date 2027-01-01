@@ -53,7 +53,7 @@ function buatBahan() {
     sh.uniforms.uNyala = nyala;
     sh.vertexShader = 'attribute vec3 aSifat; attribute vec2 aLampu; varying vec4 vSifat; varying vec2 vSein;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSifat = vec4(aSifat, aLampu.x); vSein = vec2(aLampu.y, position.x);');
     sh.fragmentShader = 'varying vec4 vSifat; varying vec2 vSein; uniform float uNyala;\n' + sh.fragmentShader
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * max(vSifat.x, 0.16);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vSifat.y;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * max(vSifat.x, 0.27);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vSifat.y;')
       .replace('#include <emissivemap_fragment>', `
         if (vSifat.z > 2.5) {
           float seinAktif = step(0.1, abs(vSein.x)) * step(0.15, vSein.y * sign(vSein.x));
@@ -76,10 +76,11 @@ export class TollTrafficManager {
     this.scene = scene; this.track = track; this.group = new THREE.Group(); scene.add(this.group); this.vehicles = []; this.kelompok = []; this.jam = 0;
     const B = buatBahan(), t = track.time, R = acak(2026 + track.def.benih); this.rng = R; B.nyala.value = t.isNight ? 1 : t.headlights ? 0.7 : 0.10;
     const mulaiSama = track.mulai + 185, rentangSama = Math.max(400, (track.tutup ? track.length - 360 : track.length - mulaiSama - 140));
-    const nSama = Math.min(110, Math.round(rentangSama / 185 * kepadatan)), nLawan = Math.min(115, Math.round(track.length / 150 * kepadatan));
+    // Lintasan melingkar: kendaraan dipusatkan di sekitar pemain (lihat daur ulang), jadi jalan ramai tanpa menghitung ratusan mobil yang tak terlihat
+    const pusat = track.tutup, nSama = pusat ? Math.round(38 * kepadatan) : Math.min(110, Math.round(rentangSama / 185 * kepadatan)), nLawan = pusat ? Math.round(60 * kepadatan) : Math.min(115, Math.round(track.length / 150 * kepadatan)), jarakSama = pusat ? Math.min(rentangSama, 1650) : rentangSama;
     const pilih = (k) => { const a = JENIS.filter((j) => j.kelas === k && !(j.id === 'bus_kota' && R() < 0.4) && !(j.id === 'mobil_polisi' && R() < 0.65)); return a[(R() * a.length) | 0]; };
-    for (let i = 0; i < nSama; i++) { const lj = R() < 0.56 ? 0 : 1, j = pilih(lj ? 'sedang' : R() < 0.25 ? 'sedang' : 'lambat'); this.tambah(j, mulaiSama + (i + R() * 0.6) / nSama * rentangSama, LAJUR[lj], 1, j.v * (0.92 + R() * 0.16), R); }
-    for (let i = 0; i < nLawan; i++) { const lj = (R() * 3) | 0, j = pilih(lj === 2 ? 'lambat' : 'sedang'); this.tambah(j, 60 + (i + R() * 0.7) / nLawan * (track.length - 120), 12.1 + lj * 3.75, -1, j.v * (0.95 + R() * 0.2) * (lj === 0 ? 1.18 : 1), R); }
+    for (let i = 0; i < nSama; i++) { const lj = R() < 0.56 ? 0 : 1, j = pilih(lj ? 'sedang' : R() < 0.25 ? 'sedang' : 'lambat'); this.tambah(j, mulaiSama + (i + R() * 0.6) / nSama * jarakSama, LAJUR[lj], 1, j.v * (0.92 + R() * 0.16), R); }
+    for (let i = 0; i < nLawan; i++) { const lj = (R() * 3) | 0, j = pilih(lj === 2 ? 'lambat' : 'sedang'); this.tambah(j, pusat ? track.mulai - 300 + (i + R() * 0.7) / nLawan * 2000 : 60 + (i + R() * 0.7) / nLawan * (track.length - 120), 12.1 + lj * 3.75, -1, j.v * (0.95 + R() * 0.2) * (lj === 0 ? 1.18 : 1), R); }
     // Lalu lintas khas jalan kota Surabaya: Suroboyo Bus merah, Angkot/Lyn, dan Sepeda Motor di lajur kiri (KHUSUS ruas kota!)
     const zonaKota = track.peta?.kota || [];
     if (zonaKota.length) {
@@ -188,10 +189,10 @@ export class TollTrafficManager {
           }
         }
         // Daur ulang dinamis di sekitar pemain agar 39,8 km penuh selalu hidup dengan lalu lintas
-        if (refPemain && v.arah > 0) {
-          const rel = dS(v.s, refPemain.trackS);
-          if (rel < -480 && rel > -2400) {
-            const cand = T.wrapS(refPemain.trackS + 850 + this.rng() * 520);
+        if (refPemain && !(v.jenis.kotaOnly && !diKota(refPemain.trackS))) {
+          const rel = dS(v.s, refPemain.trackS), lawan = v.arah < 0;
+          if (rel < (lawan ? -260 : -480) || rel > 1800) {
+            const loncat = Math.abs(rel) > 2600, cand = T.wrapS(refPemain.trackS + (loncat ? 110 + this.rng() * 1500 : lawan ? 1380 + this.rng() * 330 : 900 + this.rng() * 600));
             if ((!v.jenis.kotaOnly || diKota(cand)) && this._lajurAman({ ...v, s: cand }, v.lajur, racers)) { v.s = cand; v.lat = v.lajur; v.terguncang = 0; v.v = v.v0 * (v.jenis.kotaOnly ? 1 : diKota(cand) ? 0.68 : 1); }
           }
         }
