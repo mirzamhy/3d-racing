@@ -1,10 +1,7 @@
-# Menyusun foto kokpit menjadi satu lembar: python uji/lembar.py <folder> <akhiran> <keluaran> [potong]
+# Menyusun foto menjadi satu lembar: python uji/lembar.py <keluaran> <kolom> <foto...>
 import sys
 from PIL import Image
-d,a,o=sys.argv[1:4]; c=len(sys.argv)>4; N=['bmw_m4_gt3','ferrari_296_gt3','lamborghini_huracan_gt3','mercedes_amg_gt3']
-s=Image.new('RGB',(1920,1110))
-for i,n in enumerate(N):
-    m=Image.open(f'{d}/{n}_{a}.jpg')
-    if c: w,h=m.size; m=m.crop((int(w*.32),int(h*.5),int(w*.32)+int(w*.36),int(h*.5)+int(w*.36*555/960)))
-    s.paste(m.resize((960,555),Image.LANCZOS),((i%2)*960,(i//2)*555))
-s.save(o,quality=91)
+o,k,*F=sys.argv[1:]; k=int(k); G=[Image.open(f).convert('RGB') for f in F]; w=1920//k; h=round(w*G[0].height/G[0].width)
+s=Image.new('RGB',(w*k,h*-(-len(G)//k)))
+for i,g in enumerate(G): s.paste(g.resize((w,h),Image.LANCZOS),((i%k)*w,(i//k)*h))
+s.save(o,quality=90)

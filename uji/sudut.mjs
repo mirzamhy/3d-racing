@@ -1,7 +1,7 @@
 // BAGIAN=0/2 dan BAGIAN=1/2 membagi foto ke dua proses.
 // Foto tetap untuk membandingkan tiap langkah: node uji/sudut.mjs <folder> <mobil|kota|game> [id mobil] [waktu]
 import { buka } from './peramban.mjs';
-const [out, isi = 'mobil', id = 'bmw_m4_gt3', waktu = 'sunset'] = process.argv.slice(2);
+const [out, isi = 'mobil', id = 'bmw_m4', waktu = 'sunset'] = process.argv.slice(2);
 const [bag, dari] = (process.env.BAGIAN || '0/1').split('/').map(Number), ambil = (a) => a.filter((_, i) => i % dari === bag);
 const b = await buka(`http://127.0.0.1:8097/?uji&trackId=waru_dupak&timeId=${waktu}&laps=1`, { w: 1280, h: 740 });
 // Mobil: [nama, sudut putar dari belakang (derajat), jarak, tinggi, tinggi sasaran, fov]
@@ -10,7 +10,7 @@ const M = [['belakang', 0, 6.2, 1.7, 0.7, 40], ['sayap', 28, 3.6, 1.6, 1.0, 38],
 const K = [[0.456, 2, 1.6, -28, 55], [0.475, 2, 1.8, 0, 62], [0.53, 2, 1.8, -35, 55], [0.60, 2, 1.8, 30, 55], [0.70, 2, 1.8, -20, 55], [0.80, 2, 1.8, 22, 55], [0.10, 2, 1.8, -30, 55], [0.25, 2, 1.8, -25, 55]];
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
-  await b.js(`const A=__apex; A.setSkala(1); if('${id}'!=='bmw_m4_gt3') await A.pilihMobil('${id}'); A.otomatis('pro'); await A.mulaiBalapan(); A.manual(true); A.lewati(); A.langkah(20,1/60,false);
+  await b.js(`const A=__apex; A.setSkala(1); if('${id}'!=='bmw_m4') await A.pilihMobil('${id}'); A.otomatis('pro'); await A.mulaiBalapan(); A.manual(true); A.lewati(); A.langkah(20,1/60,false);
     if (!${isi === 'game'}) { const st=document.createElement('style'); st.textContent='body>*:not(#game-canvas){visibility:hidden!important} body>*:not(#game-canvas) *{visibility:hidden!important}'; document.head.append(st);
     const asli=A.pasca.render.bind(A.pasca); window.sudut=null; A.pasca.render=(sc,cam,dt)=>{ if(!window.sudut) return asli(sc,cam,dt); const p=cam.position.clone(),q=cam.quaternion.clone(),f=cam.fov; window.sudut(cam); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); asli(sc,cam,dt); cam.position.copy(p); cam.quaternion.copy(q); cam.fov=f; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }; }`);
   if (isi === 'mobil') for (const [n, a, j, t, ts, fov] of ambil(M)) {

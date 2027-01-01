@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Uji speedometer</title><body style="background:#777;margin:0;display:grid;grid-template-columns:repeat(2,auto);gap:6px;justify-content:start">
 <script type="module">
 import { buatSpidoDasbor, DialLayar } from '../js/spido.js';
-const M = { bmw_m4_gt3: 7900, ferrari_296_gt3: 8400, lamborghini_huracan_gt3: 8600, mercedes_amg_gt3: 7300 }, k = +(new URLSearchParams(location.search).get('rpm') || 0.8);
+const M = { bmw_m4: 7900, ferrari_296: 8400, lamborghini_huracan: 8600, mercedes_amg_gt: 7300 }, k = +(new URLSearchParams(location.search).get('rpm') || 0.8);
 for (const id in M) { const s = { spec: { id, physics: { redlineRpm: M[id] } }, rpm: M[id] * k, gear: 5, speed: 60.8, ers: 0.62, throttle: 0.8, brake: 0.1, abs: 0, tc: 1, boost: false }, i = { waktu: '1:23.4', sisa: '12.4 km' };
   const w = document.createElement('div'); w.style.cssText = 'display:flex;gap:6px'; const a = buatSpidoDasbor(id); a.kanvas.style.width = '560px'; const c = document.createElement('canvas'); c.width = c.height = 460; c.style.width = c.style.height = '230px'; const d = new DialLayar(c);
   for (let n = 0; n < 12; n++) { a.gambar(s, i); d.gambar(s, i); await new Promise((r) => setTimeout(r, 42)); } w.append(a.kanvas, c); document.body.append(w); }

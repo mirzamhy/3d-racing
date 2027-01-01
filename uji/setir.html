@@ -3,7 +3,7 @@
 <script type="module">
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; import { buatKokpit } from '../js/setir.js';
 const q = new URLSearchParams(location.search), dekat = q.has('dekat'), W = innerWidth / 2, H = innerHeight / 2, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(1); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.setScissorTest(true); r.autoClear = false;
-const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture, M = { bmw_m4_gt3: 7900, ferrari_296_gt3: 8400, lamborghini_huracan_gt3: 8600, mercedes_amg_gt3: 7600 }; let n = 0;
+const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture, M = { bmw_m4: 7900, ferrari_296: 8400, lamborghini_huracan: 8600, mercedes_amg_gt: 7600 }; let n = 0;
 for (const id in M) {
   const a = await new GLTFLoader().loadAsync(`../assets/models/${id}_balap.glb`); let em = null; a.scene.traverse((o) => { if (o.isMesh && o.material.name === 'T_emblem') em = o.material.map.image; });
   const s = new THREE.Scene(); s.environment = env; s.background = new THREE.Color(0x3a3d42); const l = new THREE.DirectionalLight(0xffffff, 2); l.position.set(-1, 2, 2); s.add(l); const k = buatKokpit(id, [0, 0, 0], em); s.add(k.akar); (window.kanvasMuka ||= []).push(k.akar.children[0].children[0].children[0].material.map.image);

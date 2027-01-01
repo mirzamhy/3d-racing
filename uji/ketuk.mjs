@@ -4,7 +4,7 @@ import { buka } from './peramban.mjs';
 const [rute = 'waru_dupak', stabil = ''] = process.argv.slice(2), b = await buka(`${process.env.APEX || 'http://127.0.0.1:8097'}/?kualitas=rendah&trackId=${rute}&manual=`);
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 100000);
-  for (const m of (process.env.MOBIL || 'bmw_m4_gt3,mercedes_amg_gt3').split(',')) {
+  for (const m of (process.env.MOBIL || 'bmw_m4,mercedes_amg_gt').split(',')) {
     const r = await b.js(`__apex.manual(false); if(__apex.s.mode!=='menu') await __apex.masukMenu(); await __apex.pilihMobil('${m}'); Object.assign(__apex.s.config,{laps:1,difficulty:'rookie',manual:false,bantuan:${!!stabil}}); __apex.otomatis(null); await __apex.mulaiBalapan(); __apex.manual(true); __apex.lewati(); __apex.s.lalin.vehicles.length=0;
       const R=__apex.s.racers; for(const r of R.filter(r=>!r.state.isPlayer)){ r.mobil.root.visible=false; R.splice(R.indexOf(r),1); }
       const catat=[]; let v0=0, antri=0, kini=null; const T=__apex.s.track, s=__apex.s.pemain, k=__apex.tombol, antre=[]; let dinding=0,pw=0,spin=0,selip=0,maks=0,ganti=0,pd=0,jarak=0,n=0,tepi=0;

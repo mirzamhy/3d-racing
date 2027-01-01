@@ -1,6 +1,6 @@
 // Merekam suara asli permainan dari browser (tanpa pengeras suara): node uji/rekam.mjs <folder> [mobil] ; menulis wav, spektrum, dan porsi tiap sumber
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { buka } from './peramban.mjs';
-const [out, mobil = 'bmw_m4_gt3'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8097/?uji&kualitas=rendah&trackId=transjawa&timeId=day&carId=${mobil}&kamera=0`); fs.mkdirSync(out, { recursive: true });
+const [out, mobil = 'bmw_m4'] = process.argv.slice(2), b = await buka(`http://127.0.0.1:8097/?uji&kualitas=rendah&trackId=transjawa&timeId=day&carId=${mobil}&kamera=0`); fs.mkdirSync(out, { recursive: true });
 try {
   await b.siap("window.__apex?.s.mode==='menu' && !window.__apex.s.sibuk && !document.querySelector('#loading.tampil')", 60000);
   await b.js(`const A=__apex.audio; await A.init(); const c=A.ctx; window.R={on:false,L:[],R:[]}; const sp=c.createScriptProcessor(4096,2,1); sp.onaudioprocess=e=>{ if(R.on){R.L.push(new Float32Array(e.inputBuffer.getChannelData(0)));R.R.push(new Float32Array(e.inputBuffer.getChannelData(1)));} }; A.n.master.connect(sp); sp.connect(c.destination);
