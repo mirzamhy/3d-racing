@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TIME_PRESETS, panggangLangit, setKabutSkala, LAMPU, N_LAMPU } from './cahaya.js';
+import { TIME_PRESETS, muatLangit, panggangLangit, setKabutSkala, LAMPU, N_LAMPU } from './cahaya.js';
 import { muatTambahanPeta } from './aset.js';
 import { bangunJalan } from './jalan.js';
 import { bangunDunia } from './dunia.js';
@@ -370,6 +370,7 @@ export async function buildTrack(renderer, scene, trackId, timeId, aset, opts = 
   const group = new THREE.Group();
   scene.add(group);
 
+  await muatLangit(time);
   const langit = panggangLangit(renderer, time);
   setKabutSkala(time.kabut + hujan * 0.00034);
   group.add(langit.kubah);

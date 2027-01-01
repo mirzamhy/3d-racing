@@ -4,7 +4,36 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Pemuat bersama. Model kota digabung menjadi satu geometri berwarna per titik: satu panggilan gambar per kelas bahan. */
 
-const TEKSTUR = ['aspal', 'rumput', 'tanah', 'beton'];
+const TEKSTUR = ['aspal', 'rumput', 'tanah', 'beton', 'paving'];
+/** Larik lapisan tekstur gedung, dipakai bahan_gedung.js */
+export const GEDUNG = { warna: null, sifat: null };
+const LAPIS_WARNA = 24, LAPIS_SIFAT = 16, LAPIS_KACA = 8;
+async function muatGedung(an) {
+  if (GEDUNG.warna) return; const P = new THREE.ImageLoader(), c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), dua = (i) => String(i).padStart(2, '0');
+  const isi = (im, n, tujuan, awal, tulis) => { c.width = c.height = n; k.setTransform(1, 0, 0, -1, 0, n); k.drawImage(im, 0, 0, n, n); tulis(k.getImageData(0, 0, n, n).data, tujuan, awal); };
+  const larik = (data, n, l, ruang) => { const t = new THREE.DataArrayTexture(data, n, n, l); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = ruang; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = an; t.userData.awet = true; t.needsUpdate = true; return t; };
+  const W = new Uint8Array(1024 * 1024 * 4 * LAPIS_WARNA), S = new Uint8Array(512 * 512 * 4 * LAPIS_SIFAT), semua = (n, f) => Promise.all(Array.from({ length: n }, (_, i) => f(i)));
+  await semua(LAPIS_WARNA, async (i) => isi(await ambil(P, `./assets/gedung/w${dua(i)}.jpg`), 1024, W, i * 4194304, (d, t, a) => t.set(d, a)));
+  await Promise.all([
+    semua(LAPIS_KACA, async (i) => isi(await ambil(P, `./assets/gedung/m${dua(i)}.png`), 1024, W, i * 4194304, (d, t, a) => { for (let j = 0; j < d.length; j += 4) t[a + j + 3] = d[j]; })),
+    semua(LAPIS_SIFAT, async (i) => isi(await ambil(P, `./assets/gedung/n${dua(i)}.jpg`), 512, S, i * 1048576, (d, t, a) => t.set(d, a))),
+  ]);
+  GEDUNG.warna = larik(W, 1024, LAPIS_WARNA, THREE.SRGBColorSpace); GEDUNG.sifat = larik(S, 512, LAPIS_SIFAT, THREE.NoColorSpace);
+}
+/** Atlas daun, alfa, kulit batang, dan letak gugus daun; dipakai pohon.js */
+export const POHON = { atlas: null, alfa: null, kulit: {}, data: null };
+async function muatPohon(L, an) {
+  if (POHON.data) return; const t = async (f, srgb) => { const x = await ambil(L, `./assets/pohon/${f}`); x.anisotropy = Math.min(6, an); x.userData.awet = true; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
+  const [a, b, d] = await Promise.all([t('atlas.jpg', true), t('atlas_a.png', false), ambil(new THREE.FileLoader().setResponseType('json'), './assets/pohon/pohon.json')]); POHON.atlas = a; POHON.alfa = b;
+  await Promise.all(['mahoni', 'angsana', 'trembesi'].map(async (n) => { const k = await t(`kulit_${n}.jpg`, true); k.wrapS = k.wrapT = THREE.RepeatWrapping; k.flipY = true; POHON.kulit[n] = k; })); POHON.data = d;
+}
+/** Perabot jalan hasil pindai yang disederhanakan: satu atlas, satu GLB, satu simpul per benda. */
+export const PERABOT = { atlas: null, geo: null };
+async function muatPerabot(L, an) {
+  if (PERABOT.geo) return; const [t, g] = await Promise.all([ambil(L, './assets/perabot/perabot.jpg'), loader.loadAsync('./assets/perabot/perabot.glb')]);
+  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(4, an); t.userData.awet = true; t.needsUpdate = true; PERABOT.atlas = t;
+  const G = {}; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (!o.isMesh) return; const s = o.geometry, k = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'uv']) k.setAttribute(a, s.attributes[a]); k.setIndex(s.index); k.applyMatrix4(o.matrixWorld); G[o.name] = k; }); PERABOT.geo = G;
+}
 const gltf = new GLTFLoader();
 /** Server bawaan Python menolak sebagian koneksi bila diminta serentak: paling banyak 3 berkas sekaligus, gagal dicoba lagi. */
 let jalan = 0; const antre = [];
@@ -18,11 +47,14 @@ export const loader = { loadAsync: (url) => ambil(gltf, url) };
 
 export async function muatTekstur(renderer) {
   const L = new THREE.TextureLoader(), T = {}, an = Math.min(12, renderer.capabilities.getMaxAnisotropy());
+  const gedung = Promise.all([muatGedung(an), muatPohon(L, an), muatPerabot(L, an)]);
   await Promise.all(TEKSTUR.flatMap((n) => ['d', 'n'].map(async (k) => {
     const t = await ambil(L, `./assets/tekstur/${n}_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; t.userData.awet = true;
     if (k === 'd') t.colorSpace = THREE.SRGBColorSpace; T[`${n}_${k}`] = t;
   })));
-  T.beton_ulang = T.beton_d.clone(); T.beton_ulang.repeat.set(1, 1); T.beton_ulang.userData.awet = true;
+  // aspal_d: R butir halus, G aspal retak, B aspal gelap (semua rata .5). aspal_m: R noda & bekas ban 30 m, G kekasarannya, B kekasaran aspal retak
+  T.aspal_d.colorSpace = THREE.NoColorSpace; T.aspal_m = await ambil(L, './assets/tekstur/aspal_m.jpg'); T.aspal_m.wrapS = T.aspal_m.wrapT = THREE.RepeatWrapping; T.aspal_m.anisotropy = an; T.aspal_m.userData.awet = true;
+  await gedung; T.beton_ulang = T.beton_d.clone(); T.beton_ulang.repeat.set(1, 1); T.beton_ulang.userData.awet = true;
   return T;
 }
 

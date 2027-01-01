@@ -39,11 +39,11 @@ function bahanAspal(time, basah, aset, hujan = 0) {
   m.userData.uBasah = uBasah; m.userData.uHujan = uHujan;
   m.defines = { ...m.defines, TANPA_LAMPU: '' };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tAspal: { value: aset.tekstur.aspal_d }, tAspalN: { value: aset.tekstur.aspal_n }, uBasah, uHujan, uWaktu: uWaktuJalan, uLampuJalan: { value: time.isNight ? KUAT_LAMPU : time.pjuOn ? KUAT_LAMPU * (time.awan > 0.8 ? 0.52 : 0.22) : 0 } });
+    Object.assign(sh.uniforms, { tAspal: { value: aset.tekstur.aspal_d }, tAspalN: { value: aset.tekstur.aspal_n }, tAspalM: { value: aset.tekstur.aspal_m }, uBasah, uHujan, uWaktu: uWaktuJalan, uLampuJalan: { value: time.isNight ? KUAT_LAMPU : time.pjuOn ? KUAT_LAMPU * (time.awan > 0.8 ? 0.52 : 0.22) : 0 } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aKanan; attribute vec4 aJalan; varying vec4 vJ; varying vec3 vKn;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vJ = aJalan; vKn = aKanan;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vJ; varying vec3 vKn; uniform sampler2D tAspal, tAspalN; uniform float uBasah, uHujan, uWaktu, uLampuJalan, uMulai, uFinis, uPanjang;
+      varying vec4 vJ; varying vec3 vKn; uniform sampler2D tAspal, tAspalN, tAspalM; uniform float uBasah, uHujan, uWaktu, uLampuJalan, uMulai, uFinis, uPanjang;
       ${GLSL_ACAK}
       float garis(float x, float c, float l){ float w = fwidth(x) + 1e-5; return smoothstep(l + w, l - w * 0.2, abs(x - c)) * min(1.0, l * 2.0 / w); }
       vec2 riakHujan(vec2 p, float t){
@@ -63,14 +63,18 @@ function bahanAspal(time, basah, aset, hujan = 0) {
       float gAspalKilap; float gMarka; float gGen; vec2 gMiring;`)
       .replace('#include <map_fragment>', `
         float lat = vJ.x, S = vJ.y, isKota = vJ.z, absCurv = vJ.w; bool utama = lat < 8.0; float la = utama ? lat : 16.2 - lat; // jalur seberang dicerminkan
-        vec2 uvA = vec2(lat, S) / 3.2;
-        vec3 t0 = texture2D(tAspal, uvA * 1.85 + 0.13).rgb, t1 = texture2D(tAspal, uvA).rgb, t2 = texture2D(tAspal, uvA * 0.173 + 0.37).rgb;
+        // Aspal hasil pindai: butir 4 m, aspal retak 3 m yang muncul berkelompok, noda dan bekas ban 30 m (dua fase supaya ulangannya tidak terbaca)
+        vec2 uvA = vec2(lat, S) / 3.0;
         float makro = ngf(vec2(lat * 0.30, S * 0.038));
-        float butir = t0.r * 0.26 + t1.r * 0.46 + t2.r * 0.28;
-        vec3 as = vec3(0.165, 0.169, 0.175) * (0.66 + butir * 0.60) * (0.80 + makro * 0.40) * mix(1.0, 0.86, isKota);
+        vec3 t1 = texture2D(tAspal, uvA * 0.75).rgb, tR = texture2D(tAspal, uvA).rgb;
+        vec3 m1 = texture2D(tAspalM, vec2(lat + 3.0, S) / 30.0).rgb, m2 = texture2D(tAspalM, vec2(S + 11.0, lat * 1.0 + 9.0) / 47.0).rgb;
+        float tua = smoothstep(0.42, 0.58, ngf(vec2(lat * 0.085 + 31.0, S * 0.0105))); // ruas aspal lama yang retak
+        float butir = mix(t1.r, tR.g, tua);
+        float noda = mix(m1.r, m2.r, 0.42) * 2.0;
+        vec3 as = vec3(0.100, 0.100, 0.101) * (0.10 + butir * 1.80) * (0.30 + 0.70 * noda) * (0.82 + makro * 0.36) * mix(1.0, 0.90, tua);
         // variasi hangat/dingin halus supaya aspal tidak pernah datar seragam (gaya FH6)
         float blt = ngf(vec2(lat * 0.14 + 12.0, S * 0.015));
-        as *= mix(vec3(0.95, 0.98, 1.03), vec3(1.05, 1.00, 0.94), blt);
+        as *= mix(vec3(0.96, 0.99, 1.03), vec3(1.05, 1.00, 0.94), blt);
         // jejak ban per lajur: lebih gelap dan lebih licin (menangkap pantulan senja & matahari rendah)
         float dl = abs(fract((la + 5.7) / 3.8) - 0.5) * 3.8; float jejak = exp(-pow((dl - 0.82) / 0.36, 2.0)) * step(abs(la), 5.7);
         as *= 1.0 - jejak * (0.26 + 0.12 * makro);
@@ -81,7 +85,7 @@ function bahanAspal(time, basah, aset, hujan = 0) {
         float tb = step(0.86, hTb) * step(abs(la), 5.6);
         vec3 tbCol = hTb > 0.93 ? vec3(0.90, 0.87, 0.83) : vec3(0.79, 0.80, 0.83);
         float tbTepi = tb * max(smoothstep(0.06, 0.0, min(pFr.x, 1.0 - pFr.x)), smoothstep(0.032, 0.0, min(pFr.y, 1.0 - pFr.y)));
-        as *= mix(vec3(1.0), tbCol, tb);
+        as = mix(as, vec3(0.072, 0.072, 0.075) * (0.25 + t1.b * 1.5) * tbCol * 1.15, tb * 0.82); // tambalan: aspal baru lebih gelap dan kasar
         as *= 1.0 - 0.18 * min(tbTepi, 1.0);
         // sambungan beton tol tiap 35 m (tidak ada di aspal kota)
         float samb = garis(mod(S + 17.5, 35.0), 17.5, 0.065) * (1.0 - isKota); as *= 1.0 - 0.55 * samb;
@@ -92,11 +96,11 @@ function bahanAspal(time, basah, aset, hujan = 0) {
         float S0 = uPanjang > 1.0 ? mod(S - uMulai + uPanjang * 0.5, uPanjang) - uPanjang * 0.5 : S - uMulai;
         // Zona anti-selip terakota kusam & pita penggaduh optik pada tikungan tajam (hindari area garis start!)
         float bukanStart = smoothstep(75.0, 140.0, abs(S0));
-        float zTer = isKota > 0.5 ? smoothstep(0.0024, 0.0036, absCurv) : smoothstep(0.0036, 0.0052, absCurv);
-        float pita = smoothstep(0.0018, 0.0026, absCurv) * (1.0 - smoothstep(0.0030, 0.0040, absCurv));
+        float zTer = isKota > 0.5 ? smoothstep(0.0100, 0.0125, absCurv) : smoothstep(0.0036, 0.0052, absCurv);
+        float pita = (1.0 - isKota) * smoothstep(0.0018, 0.0026, absCurv) * (1.0 - smoothstep(0.0030, 0.0040, absCurv));
         float barPita = smoothstep(0.45, 0.62, fract(S * 0.34)) * step(abs(la), 5.6);
         float kTer = clamp(zTer * 0.84 + pita * barPita * 0.68, 0.0, 0.88) * step(abs(la), 5.65) * bukanStart;
-        vec3 colTer = vec3(0.36, 0.14, 0.12) * (0.72 + butir * 0.45) * (1.0 - jejak * 0.22);
+        vec3 colTer = vec3(0.235, 0.070, 0.052) * (0.35 + butir * 1.1) * (0.6 + 0.4 * noda) * (1.0 - jejak * 0.22);
         as = mix(as, colTer, kTer * 0.72);
         // bayangan kanopi pohon belang-belang murah pada lajur tepi boulevard kota (siang & senja)
         float kanopi = (isKota > 0.5 && uLampuJalan < 50.0) ? smoothstep(1.2, 5.2, abs(la)) * smoothstep(0.44, 0.72, ngf(vec2(lat * 0.16 + 3.0, S * 0.042))) : 0.0;
@@ -114,7 +118,8 @@ function bahanAspal(time, basah, aset, hujan = 0) {
         float Sf = abs(S0) < 3.0 ? S0 : S - uFinis; if (utama && abs(Sf) < 1.2) { float ct = mod(floor(Sf / 0.6) + floor((lat + 20.0) / 0.6), 2.0); as = mix(as, vec3(mix(0.03, 0.62, ct)), step(abs(lat), 7.3) * 0.92); mk = 0.0; kn = 0.0;
         }
         float knDbl = isKota > 0.5 ? max(garis(la, 5.56, 0.068), garis(la, 5.82, 0.068)) : kn;
-        as = mix(as, vec3(0.84, 0.84, 0.81), mk * aus); as = mix(as, vec3(0.88, 0.62, 0.14), knDbl * aus);
+        aus *= smoothstep(0.16, 0.40, butir + 0.10 * noda); // cat rontok mengikuti retak dan butir aspal
+        as = mix(as, vec3(0.70, 0.70, 0.67), mk * aus); as = mix(as, vec3(0.72, 0.45, 0.07), knDbl * aus);
         gMarka = max(mk, knDbl) * aus;
         // Debu dan pasir di tepi (lebih bersih di jalan kota bertrotoar) + Contact AO selokan kaki kanstin & median
         float tepi = smoothstep(6.1, 7.4, abs(la)) * (0.35 + 0.65 * makro) * mix(1.0, 0.32, isKota); as = mix(as, vec3(0.18, 0.15, 0.11), tepi * 0.48 * (1.0 - uBasah * 0.7));
@@ -127,17 +132,17 @@ function bahanAspal(time, basah, aset, hujan = 0) {
         float air = uBasah * mix(0.55, 1.0, gen);
         float airPud = uBasah * smoothstep(0.35, 0.72, gen);
         as *= mix(1.0, 0.22, air);
-        float kasKering = mix(mix(0.87, 0.58, jejak * 0.85), 0.90, kTer * 0.6) - 0.12 * gMarka - 0.10 * butir;
+        float kasKering = mix(mix(0.90, 0.66, jejak * 0.85), 0.90, kTer * 0.6) - 0.14 * gMarka + (m1.g - 0.78) * 0.55 + (tR.b - 0.77) * 0.5 * tua;
         gAspalKilap = mix(kasKering, mix(0.36, 0.055, smoothstep(0.35, 0.72, gen)), air);
         gMiring = vec2(mix(1.0, 0.02, airPud));
         diffuseColor.rgb = as;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gAspalKilap, 0.055, 1.0);')
       .replace('#include <normal_fragment_maps>', `
         vec3 kn3 = normalize(vKn), tg3 = normalize(cross(vec3(0.0, 1.0, 0.0), kn3));
-        vec3 nm = texture2D(tAspalN, uvA * 2.0).xyz * 2.0 - 1.0;
-        vec3 nm2 = texture2D(tAspalN, uvA * 0.63 + 0.21).xyz * 2.0 - 1.0;
+        vec3 nm = texture2D(tAspalN, uvA).xyz * 2.0 - 1.0;
+        vec3 nm2 = texture2D(tAspalN, uvA * 2.3 + 0.21).xyz * 2.0 - 1.0;
         float jr = length(vKabut);
-        nm.xy = (nm.xy * 0.72 + nm2.xy * 0.28) * gMiring * 1.28 * exp(-jr * 0.0085);
+        nm.xy = (nm.xy * mix(0.45, 1.3, tua) + nm2.xy * 0.55) * gMiring * 1.5 * exp(-jr * 0.0085);
         if (uBasah > 0.25 && uHujan > 0.05 && gGen > 0.38) {
           float rk = uHujan * uBasah * smoothstep(0.38, 0.72, gGen) * exp(-jr * 0.032);
           nm.xy += riakHujan(vec2(lat, S) * 1.15, uWaktu) * rk;
@@ -161,7 +166,7 @@ function bahanAspal(time, basah, aset, hujan = 0) {
         }`);
     sh.uniforms.uMulai = { value: bahanAspal.mulai }; sh.uniforms.uFinis = bahanAspal.finis; sh.uniforms.uPanjang = { value: bahanAspal.panjang };
   };
-  m.customProgramCacheKey = () => 'aspal_aaa_v5';
+  m.customProgramCacheKey = () => 'aspal_pindai_v7';
   return m;
 }
 
@@ -170,9 +175,9 @@ function bahanMeter(aset, nama, opsi) {
   const key = 'meter_' + opsi.ubin.toFixed(2) + (opsi.glsl || ''); // isi shader, bukan nomor urut: bahan yang sama memakai program yang sama
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, ...opsi.bahan });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.tD = { value: aset.tekstur[nama + '_d'] };
+    sh.uniforms.tD = { value: aset.tekstur[nama + '_d'] }; sh.uniforms.tPv = { value: aset.tekstur.paving_d }; sh.uniforms.tRp = { value: aset.tekstur.rumput_d };
     sh.vertexShader = 'varying vec2 vJ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vJ = uv;').replace('#include <common>', '#include <common>\n #ifndef USE_UV\n #endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n varying vec2 vJ; uniform sampler2D tD; ${GLSL_ACAK}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n varying vec2 vJ; uniform sampler2D tD, tPv, tRp; ${GLSL_ACAK}`)
       .replace('#include <map_fragment>', `vec3 tx = texture2D(tD, vJ / ${opsi.ubin.toFixed(2)}).rgb; float mk = ngf(vec2(vJ.x * 0.7, vJ.y * 0.11)); diffuseColor.rgb *= tx * (0.72 + 0.5 * mk);\n${opsi.glsl || ''}`);
   };
   m.customProgramCacheKey = () => key;
@@ -284,17 +289,16 @@ export function bangunJalan(L, time, basah, aset, hujan = 0) {
         float bibir = min(1.0, step(vJ.x, 0.35) + step(4.08, vJ.x));
         float belang = step(0.5, fract(vJ.y * 0.55));
         vec3 kanst = mix(vec3(0.06, 0.065, 0.075), vec3(0.82, 0.82, 0.79), belang);
-        vec2 uPv = vec2(vJ.x * 3.33, vJ.y * 3.33);
-        vec2 fPv = fract(uPv);
-        float nat = smoothstep(0.07, 0.0, min(min(fPv.x, 1.0 - fPv.x), min(fPv.y, 1.0 - fPv.y)));
-        float varPv = 0.90 + 0.16 * a21(floor(uPv));
-        vec3 trot = diffuseColor.rgb * varPv * (1.0 - 0.16 * nat);
+        // ubin hasil pindai; jalur tepi bata merah khas Darmo & Tunjungan, tengah abu hangat
+        vec3 ub = texture2D(tPv, vJ / 1.8).rgb, ub2 = texture2D(tPv, vJ / 9.7 + 0.3).rgb; float lUb = dot(ub, vec3(0.33)) * (0.55 + 0.9 * ub2.g);
+        float merah = max(step(vJ.x, 1.25) * step(0.35, vJ.x), step(3.18, vJ.x));
+        vec3 trot = mix(ub * vec3(0.66, 0.64, 0.60) * (0.55 + 0.9 * ub2.g), vec3(0.50, 0.205, 0.135) * lUb * 1.25, merah) * (0.80 + 0.35 * mk);
         float aoT = smoothstep(0.0, 0.42, vJ.x) * smoothstep(4.44, 4.02, vJ.x);
         // Guiding block kuning tunanetra simetris di tengah trotoar kiri & kanan
         float gb = smoothstep(1.90, 1.93, vJ.x) * smoothstep(2.48, 2.45, vJ.x);
         float alur = 0.80 + 0.20 * sin(vJ.x * 58.0);
         float sbGb = smoothstep(0.05, 0.0, min(fract(vJ.y * 3.33), 1.0 - fract(vJ.y * 3.33)));
-        vec3 colGb = vec3(0.74, 0.58, 0.12) * alur * (1.0 - 0.22 * sbGb);
+        vec3 colGb = vec3(0.55, 0.39, 0.075) * alur * (1.0 - 0.22 * sbGb);
         trot = mix(trot, colGb, gb);
         trot *= 0.68 + 0.32 * aoT;
         diffuseColor.rgb = mix(trot, kanst * (0.72 + 0.28 * aoT), bibir);`,
@@ -321,7 +325,7 @@ export function bangunJalan(L, time, basah, aset, hujan = 0) {
         float belang = step(0.5, fract(vJ.y * 0.55));
         vec3 kanst = mix(vec3(0.06, 0.065, 0.075), vec3(0.82, 0.82, 0.79), belang);
         float rn = ngf(vec2(vJ.x * 2.8, vJ.y * 0.45));
-        vec3 rumput = mix(vec3(0.052, 0.102, 0.026), vec3(0.115, 0.145, 0.042), rn);
+        float gRp = dot(texture2D(tRp, vJ / 1.7).rgb, vec3(0.33)); vec3 rumput = mix(vec3(0.060, 0.118, 0.026), vec3(0.120, 0.150, 0.040), rn) * (0.25 + 2.6 * gRp);
         vec3 tanah = vec3(0.125, 0.095, 0.062) * (0.8 + 0.3 * rn);
         float aoM = smoothstep(0.0, 0.18, vJ.x) * smoothstep(1.46, 1.28, vJ.x);
         diffuseColor.rgb = mix(kanst * (0.64 + 0.36 * aoM), mix(tanah, rumput, smoothstep(0.32, 0.62, rn)), atas);`,
@@ -474,9 +478,9 @@ export function bangunJalan(L, time, basah, aset, hujan = 0) {
     const diLay0 = (s) => layangS0.some(([a, b]) => s >= a - 6 && s <= b + 6);
     const halteS0 = (peta.halte || []).map((h) => L.proyeksi(h[0] / 10, h[2] / 10, NaN, {}).s);
     const tManhole = kanvas(128, 128, (c, W, H) => {
-      c.fillStyle = '#252629'; c.fillRect(0, 0, W, H);
-      c.strokeStyle = '#3b3d42'; c.lineWidth = 6; c.beginPath(); c.arc(W / 2, H / 2, W * 0.44, 0, 7); c.stroke();
-      c.strokeStyle = '#181a1d'; c.lineWidth = 3;
+      c.fillStyle = '#55565a'; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#77797e'; c.lineWidth = 6; c.beginPath(); c.arc(W / 2, H / 2, W * 0.44, 0, 7); c.stroke();
+      c.strokeStyle = '#3a3c40'; c.lineWidth = 3;
       for (let i = 16; i < W - 16; i += 14) { c.beginPath(); c.moveTo(i, 22); c.lineTo(i, H - 22); c.stroke(); c.beginPath(); c.moveTo(22, i); c.lineTo(W - 22, i); c.stroke(); }
     });
     const mManhole = new THREE.MeshStandardMaterial({ map: tManhole, metalness: 0.65, roughness: 0.68, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

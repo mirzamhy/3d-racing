@@ -1,16 +1,23 @@
 import * as THREE from 'three';
+import { FASAD } from './bahan_gedung.js';
 
 /**
  * Bentuk rinci bangunan di tepi jalan: jendela masuk ke dinding, kusen, kanopi, pintu toko, papan nama, pagar, talang, toren.
  * Hanya sisi yang menghadap jalan yang dirinci. Semua memakai bahan bangunan yang sama (kode jenis dibaca shader di kota.js),
  * jadi tidak menambah panggilan gambar untuk dinding dan hanya satu untuk perabot kecil per petak.
  */
-export const RINCI = { polos: 6, kaca: 7, rolling: 8, papan: 9, pagar: 10, pintu: 11, etalase: 12, neon: 13 };
+export const RINCI = { polos: 6, kaca: 7, rolling: 8, papan: 9, pagar: 10, pintu: 11, etalase: 12, neon: 13, lampu: 14, foto: 20 };
 const pecah = (k) => { const s = Math.sin(k * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const w3 = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const kali = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
-/** Palet fasad metropolitan Surabaya: beton, batu kapur, slate, bata gelap, dan arang (bukan pastel mainan). */
-export const CAT = [0x909294, 0x7e848b, 0x6b7078, 0xa8a6a0, 0x9b9790, 0xb6b4ae, 0x7e5848, 0x6b4b3e, 0x363b44, 0x454c57, 0x282d36, 0x545f6b, 0x636c77, 0x968c80, 0x78746d, 0x3e4248].map(w3);
+/** Palet cat gedung Surabaya siang hari: krem, putih gading, abu muda, terakota, hijau dan biru pucat; gelap hanya sebagian kecil. */
+export const CAT = [0xdcd5c7, 0xe4e1da, 0xd3c8b4, 0xe0d5bc, 0xcfcdc8, 0xbfc0be, 0xdac4a2, 0xcbab8a, 0xb9826a, 0xab6a50, 0xc3cbc9, 0xb2bdbb, 0x9aa0a1, 0x70767b, 0xdfd6cc, 0xd2bfa8].map(w3);
+/** Fasad foto untuk dinding bertingkat: memilih lapisan menurut benih dan membulatkan ke petak jendela utuh. */
+const URUT_TINGGI = [0, 5, 0, 4, 6, 7, 5, 0, 1, 4], URUT_SEDANG = [1, 3, 2, 7, 1, 6, 0, 3, 4, 2];
+export function ukurFoto(benih, l, h) {
+  const k = (h > 42 ? URUT_TINGGI : URUT_SEDANG)[Math.floor(pecah(benih * 0.83 + 5.1) * 10)], [mx, my] = FASAD[k].m, u = Math.max(1, Math.round(l / mx)), v = Math.max(1, Math.round(h / my));
+  return { k, jenis: RINCI.foto + k, u, v, uv: [[0, 0], [u, 0], [u, v], [0, v]] };
+}
 const AKSEN = [0x2a2f38, 0x3b424c, 0x1e2b38, 0x4a3b30, 0x263a31, 0x4f2629, 0x323b44, 0x25282e].map(w3);
 const PUTIH = w3(0xc8c7c2), KELABU = w3(0x6e7278), GELAP = w3(0x1e2228), BETON = w3(0x7c7a74);
 const KANOPI = [0x20352b, 0x4e2120, 0x1d2e42, 0x2c3138, 0x4b3826, 0x252a30].map(w3), TOREN = [0xd0641c, 0x2a5c94, 0x3a3d40, 0x585c62].map(w3), DAUN_PINTU = [0x46301f, 0x363b40, 0x2e3c36, 0x523c28].map(w3);
@@ -131,14 +138,15 @@ function antena(D, S, u, v, k) { S.kotak(u, v, u + 0.05, v + 2.6, k, k + 0.05, K
  */
 export function mukaGedung(T, D, P0, P1, y, o, benih) {
   const S = new Sisi(T, P0, P1, y, benih), l = S.l, r = (k) => pecah(benih * 1.37 + k * 3.1 + l), nl = Math.max(1, Math.round(o.h / 3.4)), tl = o.h / nl, n = Math.max(1, Math.round(l / 3.3)), lb = l / n;
-  const gaya = (o.h >= 16 && r(1) > 0.52) ? 4 : Math.floor(r(1) * 4); // 0 pita, 1 lubang, 2 balkon, 3 sirip, 4 curtain-wall gelap modern
-  const w = o.warna, W2 = gaya === 3 ? PUTIH : gaya === 4 ? kali(GELAP, 1.35) : kali(w, 0.82);
+  const foto = o.h >= 14.5 && l > 6 && r(5) > 0.22 ? ukurFoto(benih, l, o.h - tl) : null; // gedung lima lantai ke atas: dinding foto di atas deret toko
+  const gaya = foto ? 5 : (o.h >= 16 && r(1) > 0.76) ? 4 : Math.floor(r(1) * 4); // 0 pita, 1 lubang, 2 balkon, 3 sirip, 4 curtain-wall gelap modern, 5 foto
+  const w = o.warna, W2 = gaya === 3 ? PUTIH : gaya === 4 ? kali(GELAP, 1.35) : foto ? (r(6) > 0.5 ? PUTIH : kali(w, 0.9)) : kali(w, 0.82);
   S.dep(0, -1.2, l, 0, 0, kali(BETON, 0.7));
-  for (let f = 0; f < nl; f++) {
+  for (let f = 0; f < (foto ? 1 : nl); f++) {
     const va = f * tl, vb = va + tl, L = [];
     for (let i = 0; i < n; i++) {
       const a = i * lb, b = a + lb, q = r(20 + i + f * 13);
-      if (f === 0 && o.toko) { const kaca = q > 0.14, m = Math.min(0.22, lb * 0.065); L.push([a + m, b - m, 0.02, Math.min(tl - 0.55, 3.15), kaca ? RINCI.etalase : RINCI.rolling, kaca ? KOTAK01 : [[0, 0], [lb, 0], [lb, 3.0], [0, 3.0]], kaca ? [1, 1, 1] : [KELABU, w3(0x3a4a58), w3(0x4b4f54), w3(0x36453c)][Math.floor(r(60 + i) * 4)]]); }
+      if (f === 0 && o.toko) { const kaca = q > 0.14, m = Math.min(0.22, lb * 0.065); const ta = Math.min(tl - 0.55, 3.15); L.push([a + m, b - m, 0.02, ta, kaca ? RINCI.etalase : RINCI.rolling, kaca ? [[a + m, 0], [b - m, 0], [b - m, ta], [a + m, ta]] : [[0, 0], [lb, 0], [lb, 3.0], [0, 3.0]], kaca ? [1, 1, 1] : [KELABU, w3(0x3a4a58), w3(0x4b4f54), w3(0x36453c)][Math.floor(r(60 + i) * 4)]]); }
       else if (gaya === 4) L.push([a + 0.08, b - 0.08, va + 0.52, vb - 0.36, RINCI.kaca, KOTAK01, [1, 1, 1]]);
       else if (gaya === 0) L.push([a + (i ? 0.06 : 0.35), b - (i < n - 1 ? 0.06 : 0.35), va + 0.90, vb - 0.58, RINCI.kaca, KOTAK01, [1, 1, 1]]);
       else if (gaya === 2 && q > 0.32) L.push([a + lb * 0.2, b - lb * 0.2, va + 0.12, va + Math.min(2.55, tl - 0.55), RINCI.kaca, KOTAK01, [1, 1, 1]]);
@@ -149,6 +157,12 @@ export function mukaGedung(T, D, P0, P1, y, o, benih) {
     if (gaya === 2 && f > 0) { S.dep(0, va + 0.12, l, va + 1.04, 0.99, [0.16, 0.18, 0.21], RINCI.pagar, null, D); }
     if (gaya === 1) for (const [a, b, , d] of L) if (f > 0 || !o.toko) S.kotak(a - 0.14, d + 0.02, b + 0.14, d + 0.14, 0, 0.56, W2, T, 3);
     if (f > 0 && !o.infill) for (let i = 0; i < n; i++) if (r(90 + i * 3 + f * 17) > 0.60) unitAC(S, D, i * lb + lb / 2 - 0.4, va + 0.16);
+  }
+  if (foto) {
+    S.dep(0, tl, l, o.h, 0, w, foto.jenis, [[0, 1], [foto.u, 1], [foto.u, foto.v + 1], [0, foto.v + 1]]); // baris 0 dikhususkan untuk muka toko
+    S.kotak(-0.04, tl - 0.20, l + 0.04, tl + 0.16, 0, 0.42, W2, T, 15);
+    for (const u of [0, l - 0.42]) S.kotak(u, tl, u + 0.42, o.h + 0.3, 0, 0.24, W2, T, 13);
+    if (foto.k !== 0 && foto.k !== 5) { const mx = l / foto.u, lt = (o.h - tl) / foto.v; for (let f = 2; f < foto.v; f += 3) S.kotak(0.42, tl + f * lt - 0.10, l - 0.42, tl + f * lt + 0.10, 0, 0.20, W2, T, 3); if (!o.infill) for (let i = 0; i < foto.u; i++) for (let f = 0; f < Math.min(5, foto.v); f++) if (r(400 + i * 3 + f * 17) > 0.74) unitAC(S, D, i * mx + mx * 0.5 - 0.41, tl + f * lt + 0.05); }
   }
   if (gaya === 3 || gaya === 0 || gaya === 4) for (let i = 0; i <= n; i += gaya === 0 ? 2 : 1) { const u = Math.min(l - 0.3, Math.max(0, i * lb - 0.15)); S.kotak(u, o.toko ? tl : 0, u + (gaya === 4 ? 0.18 : 0.3), o.h + 0.5, 0, gaya === 4 ? 0.26 : 0.30, W2, T, 13); }
   // Pipa talang vertikal di sudut dinding & cornice atap lebih tegas
@@ -165,7 +179,7 @@ export function mukaGedung(T, D, P0, P1, y, o, benih) {
       const L = Math.min(b - a - 0.20, t * 4.4), m = (a + b) / 2;
       S.dep(m - L / 2, v + 0.03, m + L / 2, v + 0.04 + t, 0.255, [1, 1, 1], RINCI.papan, uvPapan(ix));
       // Garis soffit hangat tipis di bawah fascia lightbox
-      if (r(180 + i) > 0.20) S.dep(a + 0.10, v - 0.07, b - 0.10, v - 0.02, 0.24, [1.0, 0.90, 0.74], RINCI.etalase, KOTAK01);
+      if (r(180 + i) > 0.20) S.dep(a + 0.10, v - 0.07, b - 0.10, v - 0.02, 0.24, [1.0, 0.90, 0.74], RINCI.lampu, KOTAK01);
       if (r(200 + i) > 0.36) {
         const kw = KANOPI[Math.floor(r(210 + i) * KANOPI.length)], mj = 1.20 + r(220 + i) * 0.65;
         T.segi([S.t(a, v - 0.34, mj), S.t(b, v - 0.34, mj), S.t(b, v - 0.04, 0.02), S.t(a, v - 0.04, 0.02)], [[0, 0], [b - a, 0], [b - a, 1.4], [0, 1.4]], kw, 5, benih);
@@ -179,8 +193,8 @@ export function mukaGedung(T, D, P0, P1, y, o, benih) {
           const z = Math.floor(r(250 + i) * 8), uvV = uvPapanV(z), y0b = tl + 0.35, y1b = y0b + hBlade, yMid = (y0b + y1b) * 0.5;
           S.kotak(u - 0.09, y0b, u + 0.09, y1b, 0.28, 1.28, GELAP, D, 15);
           for (const yb of [y0b + 0.22, yMid, y1b - 0.32]) S.kotak(u - 0.05, yb, u + 0.05, yb + 0.12, 0, 0.32, kali(GELAP, 1.15), D, 15);
-          D.segi([S.t(u - 0.095, y0b + 0.10, 1.24), S.t(u - 0.095, y0b + 0.10, 0.32), S.t(u - 0.095, y1b - 0.10, 0.32), S.t(u - 0.095, y1b - 0.10, 1.24)], uvV, [1, 1, 1], RINCI.neon, S.b);
-          D.segi([S.t(u + 0.095, y0b + 0.10, 0.32), S.t(u + 0.095, y0b + 0.10, 1.24), S.t(u + 0.095, y1b - 0.10, 1.24), S.t(u + 0.095, y1b - 0.10, 0.32)], uvV, [1, 1, 1], RINCI.neon, S.b);
+          D.segi([S.t(u - 0.095, y0b + 0.10, 0.32), S.t(u - 0.095, y0b + 0.10, 1.24), S.t(u - 0.095, y1b - 0.10, 1.24), S.t(u - 0.095, y1b - 0.10, 0.32)], uvV, [1, 1, 1], RINCI.neon, S.b);
+          D.segi([S.t(u + 0.095, y0b + 0.10, 1.24), S.t(u + 0.095, y0b + 0.10, 0.32), S.t(u + 0.095, y1b - 0.10, 0.32), S.t(u + 0.095, y1b - 0.10, 1.24)], uvV, [1, 1, 1], RINCI.neon, S.b);
         }
       }
       i += g; }

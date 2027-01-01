@@ -4,6 +4,8 @@ import { GLSL_LANGIT } from './cahaya.js';
 import { bahanSifat } from './aset.js';
 import { kanvas } from './jalan.js';
 import { bangunKota } from './kota.js';
+import { pohonPindai } from './pohon.js';
+import { buatTapak, isiHalaman } from './halaman.js';
 
 /** Medan, air, gunung, vegetasi, dan bangunan di sekitar tol. */
 
@@ -17,10 +19,10 @@ const uWaktu = { value: 0 };
 function bahanTanah(aset) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.96, metalness: 0 });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tR: { value: aset.tekstur.rumput_d }, tT: { value: aset.tekstur.tanah_d } });
+    Object.assign(sh.uniforms, { tR: { value: aset.tekstur.rumput_d }, tT: { value: aset.tekstur.tanah_d }, tP: { value: aset.tekstur.paving_d }, tB: { value: aset.tekstur.beton_d } });
     sh.vertexShader = 'attribute vec4 aMedan; varying vec4 vMd; varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMd = aMedan; vWp = (modelMatrix * vec4(position, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vMd; varying vec3 vWp; uniform sampler2D tR, tT; float gKasar; float gRata;
+      varying vec4 vMd; varying vec3 vWp; uniform sampler2D tR, tT, tP, tB; float gKasar; float gRata;
       float a21(vec2 p){ p = mod(p, 509.0); p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float ng(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(a21(i), a21(i+vec2(1,0)), f.x), mix(a21(i+vec2(0,1)), a21(i+vec2(1,1)), f.x), f.y); }
       float ngf(vec2 p){ return ng(p) * 0.5 + ng(p * 2.13 + 7.0) * 0.3 + ng(p * 4.7 + 3.0) * 0.2; }`)
@@ -38,12 +40,11 @@ function bahanTanah(aset) {
         // pusat kota Surabaya (kepadatan tinggi vMd.z > 0.65): pelataran paving blok bersih & taman rumput kota terawat!
         float kotaPadat = smoothstep(0.65, 0.80, vMd.z) * smoothstep(0.0, 4.0, vMd.x);
         if (kotaPadat > 0.01) {
-          vec2 pv = fract(w * 0.95);
-          float nat = smoothstep(0.055, 0.0, min(min(pv.x, 1.0 - pv.x), min(pv.y, 1.0 - pv.y)));
-          float vp = 0.90 + 0.16 * a21(floor(w * 0.95));
-          vec3 paving = vec3(0.185, 0.186, 0.184) * vp * (0.86 + 0.22 * gT) * (1.0 - 0.14 * nat);
-          vec3 tamanKota = mix(vec3(0.055, 0.108, 0.028), vec3(0.092, 0.132, 0.038), m2) * (0.82 + 0.34 * gR);
-          c = mix(c, mix(paving, tamanKota, smoothstep(0.56, 0.74, m1) * 0.58), kotaPadat * 0.94);
+          // pelataran: ubin pindaian dan cor semen bergantian; taman kota berumput tebal dengan tepi tegas
+          vec3 ub = texture2D(tP, w / 2.4).rgb; float kusam = texture2D(tB, w / 19.0).g * 1.35; float jenisP = smoothstep(0.47, 0.50, ngf(w * 0.021 + 5.0));
+          vec3 paving = mix(ub * vec3(0.43, 0.41, 0.385), texture2D(tB, w / 5.0).rgb * vec3(0.36, 0.355, 0.345), jenisP) * kusam;
+          vec3 tamanKota = rumput * mix(vec3(0.95, 1.05, 0.90), vec3(1.25, 1.15, 0.85), m2);
+          c = mix(c, mix(paving, tamanKota, smoothstep(0.575, 0.60, m1 + (gR - 0.4) * 0.10)), kotaPadat * 0.96);
           gKasar = mix(gKasar, 0.82, kotaPadat);
         }
         // hamparan kota di luar jangkauan bangunan: petak atap dan tajuk, melebur jadi rata di kejauhan
@@ -112,70 +113,20 @@ function kartu(P, ukuran, normal, arah, warna, G) { // satu lembar segi empat
 const jadiGeo = (G) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(G.N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(G.C, 3)); g.setIndex(G.I); g.userData.awet = true; return g; };
 const kosong = () => ({ P: [], N: [], U: [], C: [], I: [] });
 
-function tajuk(R, gumpal, perGumpal, ukuran, warna = [1, 1, 0.92]) { // gumpal: [x,y,z,rx,ry] dengan AO dalam kanopi kuat
-  const G = kosong(), pusat = new THREE.Vector3(); let yb = Infinity, ya = -Infinity; gumpal.forEach((g) => { pusat.add(new THREE.Vector3(g[0], g[1], g[2])); yb = Math.min(yb, g[1] - g[4]); ya = Math.max(ya, g[1] + g[4]); }); pusat.multiplyScalar(1 / gumpal.length); pusat.y -= (ya - yb) * 0.25;
-  for (const g of gumpal) for (let i = 0; i < perGumpal; i++) {
-    const a = R() * 6.283, y = R() * 1.75 - 0.72, r = Math.sqrt(Math.max(0, 1 - y * y)), d = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), k = 0.56 + R() * 0.46, p = new THREE.Vector3(g[0] + d.x * g[3] * k, g[1] + d.y * g[4] * k, g[2] + d.z * g[3] * k);
-    const n = p.clone().sub(pusat).normalize().addScaledVector(d, 0.85).add(new THREE.Vector3(0, 0.28, 0)).normalize(), h = Math.max(0, Math.min(1, (p.y - yb) / Math.max(0.1, ya - yb))), ao = 0.30 + 0.70 * Math.pow(k, 1.2) * (0.48 + 0.52 * h), t = ao * (0.86 + 0.28 * R()); G.sudut = R() * 6.283;
-    kartu(p, ukuran * (0.78 + R() * 0.48), n, d.clone().add(new THREE.Vector3(R() - 0.5, R() - 0.5, R() - 0.5)).normalize(), [t * warna[0], t * warna[1], t * warna[2]], G);
-  }
-  return jadiGeo(G);
-}
 function tabung(titik, r0, r1, seg = 7, n = 5) { const c = new THREE.CatmullRomCurve3(titik), g = new THREE.TubeGeometry(c, n, 1, seg), p = g.attributes.position; for (let j = 0; j <= n; j++) { const q = c.getPointAt(j / n), r = r0 + (r1 - r0) * Math.pow(j / n, 0.8); for (let i = 0; i <= seg; i++) { const k = j * (seg + 1) + i; p.setXYZ(k, q.x + (p.getX(k) - q.x) * r, q.y + (p.getY(k) - q.y) * r, q.z + (p.getZ(k) - q.z) * r); } } g.computeVertexNormals(); return g; }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 function siapkanTumbuhan() {
   if (TUMBUHAN) return TUMBUHAN; const R = acakBenih(77);
-  // Tekstur ranting berdaun lebih organik dengan ruang negatif (tidak bulat padat seperti brokoli)
-  const tDaun = teksturDaun((c, w, h) => {
-    c.clearRect(0, 0, w, h);
-    for (let b = 0; b < 5; b++) {
-      const ang = (b / 5) * 6.283 + (R() - 0.5) * 0.4, cx = w * 0.5 + Math.cos(ang) * w * 0.20, cy = h * 0.5 + Math.sin(ang) * h * 0.20;
-      c.strokeStyle = 'rgba(56,44,32,0.72)'; c.lineWidth = 5; c.beginPath(); c.moveTo(w * 0.5, h * 0.5); c.lineTo(cx, cy); c.stroke();
-      for (let i = 0; i < 48; i++) {
-        const a = R() * 6.283, r = Math.pow(R(), 0.72) * w * 0.25, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, u = 13 + R() * 19, g = 74 + R() * 58;
-        c.save(); c.translate(x, y); c.rotate(a + (R() - 0.5) * 1.9); c.fillStyle = `rgb(${g * 0.70 | 0},${g * 0.90 | 0},${g * 0.34 | 0})`;
-        c.beginPath(); c.moveTo(-u, 0); c.quadraticCurveTo(0, -u * 0.48, u, 0); c.quadraticCurveTo(0, u * 0.48, -u, 0); c.fill();
-        c.strokeStyle = 'rgba(185,198,120,0.22)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-u, 0); c.lineTo(u, 0); c.stroke(); c.restore();
-      }
-    }
-  });
-  // Tekstur kelopak bunga putih netral (diwarnai merah muda / kuning lewat instanceColor untuk tabebuya & bougenville!)
-  const tBunga = teksturDaun((c, w, h) => {
-    c.clearRect(0, 0, w, h);
-    for (let i = 0; i < 210; i++) {
-      const a = R() * 6.283, r = Math.pow(R(), 0.65) * w * 0.44, x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r, u = 13 + R() * 18, v = 185 + R() * 65;
-      c.save(); c.translate(x, y); c.rotate(a + (R() - 0.5) * 1.6); c.fillStyle = `rgb(${v | 0},${(v * 0.96) | 0},${(v * 0.95) | 0})`;
-      c.beginPath(); c.moveTo(-u, 0); c.quadraticCurveTo(0, -u * 0.62, u, 0); c.quadraticCurveTo(0, u * 0.62, -u, 0); c.fill(); c.restore();
-    }
-  });
-  const tBark = teksturDaun((c, w, h) => {
-    c.fillStyle = '#473a2f'; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 220; i++) { const x = R() * w, lw = 2 + R() * 7, s = 38 + R() * 44; c.fillStyle = `rgb(${s * 1.15 | 0},${s * 0.94 | 0},${s * 0.72 | 0})`; c.fillRect(x, 0, lw, h); }
-  }, 256, 256); tBark.wrapS = tBark.wrapT = THREE.RepeatWrapping; tBark.repeat.set(2, 4);
   const tKelapaBark = teksturDaun((c, w, h) => {
     c.fillStyle = '#73634e'; c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 14) { c.fillStyle = 'rgba(42,34,26,0.45)'; c.fillRect(0, y, w, 5); c.fillStyle = 'rgba(155,140,115,0.25)'; c.fillRect(0, y + 6, w, 3); }
   }, 256, 256); tKelapaBark.wrapS = tKelapaBark.wrapT = THREE.RepeatWrapping; tKelapaBark.repeat.set(1, 6);
   const tPelepah = teksturDaun((c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 74; i++) { const x = 8 + i / 74 * (w - 20), l = h * 0.47 * Math.sin(Math.min(1, 0.25 + i / 74 * 1.5) * Math.PI * 0.5) * (i > 60 ? 1 - (i - 60) / 20 : 1); for (const s of [-1, 1]) { const g = 86 + R() * 40; c.strokeStyle = `rgb(${g * 0.72 | 0},${g * 0.88 | 0},${g * 0.34 | 0})`; c.lineWidth = 8; c.beginPath(); c.moveTo(x, h / 2); c.quadraticCurveTo(x + 16, h / 2 + s * l * 0.5, x + 30 + R() * 10, h / 2 + s * l * (0.88 + R() * 0.12)); c.stroke(); } } c.strokeStyle = '#8d9148'; c.lineWidth = 7; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w - 12, h / 2); c.stroke(); }, 1024, 256);
   const tRumput = teksturDaun((c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 120; i++) { const x = w * (0.08 + R() * 0.84), t = h * (0.35 + R() * 0.6), b = (R() - 0.5) * 90, g = 84 + R() * 54; c.strokeStyle = `rgb(${g * (0.84 + R() * 0.28) | 0},${g * 0.90 | 0},${g * 0.36 | 0})`; c.lineWidth = 2 + R() * 3; c.beginPath(); c.moveTo(x, h); c.quadraticCurveTo(x, h - t * 0.6, x + b, h - t); c.stroke(); } }, 256, 256);
-  const tDaunLebar = teksturDaun((c, w, h) => {
-    c.clearRect(0, 0, w, h);
-    for (let i = 0; i < 10; i++) {
-      const a = -1.2 + i * 0.27, len = h * (0.48 + R() * 0.36), wid = 24 + R() * 18, g = 74 + R() * 52;
-      c.save(); c.translate(w * 0.5, h * 0.96); c.rotate(a); c.fillStyle = `rgb(${g * 0.68 | 0},${g * 0.94 | 0},${g * 0.32 | 0})`;
-      c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-wid, -len * 0.55, 0, -len); c.quadraticCurveTo(wid, -len * 0.55, 0, 0); c.fill(); c.restore();
-    }
-  }, 256, 256);
-  const mBatang = new THREE.MeshStandardMaterial({ map: tBark, roughness: 0.96 }), mKelapa = new THREE.MeshStandardMaterial({ map: tKelapaBark, roughness: 0.95 }); mBatang.userData.awet = mKelapa.userData.awet = true;
-  const mDaun = bahanDaun(tDaun, 0.006, 0.34), mBunga = bahanDaun(tBunga, 0.008, 0.36), mPelepah = bahanDaun(tPelepah, 0.006, 0.40), mRumput = bahanDaun(tRumput, 0.10, 0.30), mLebar = bahanDaun(tDaunLebar, 0.04, 0.35);
+  const mKelapa = new THREE.MeshStandardMaterial({ map: tKelapaBark, roughness: 0.95 }); mKelapa.userData.awet = true;
+  const mPelepah = bahanDaun(tPelepah, 0.006, 0.40), mRumput = bahanDaun(tRumput, 0.10, 0.30);
   const batang = (...g) => { const x = mergeGeometries(g); x.userData.awet = true; return x; };
-  // Trembesi: payung lebar. Mahoni: tegak. Tabebuya: bunga ikonik Surabaya. Semak kota: median & taman. Tropis: daun lebar.
-  const trembesi = [[batang(tabung([V(0, -1, 0), V(0.1, 2, 0), V(0, 4.2, 0.1)], 0.42, 0.30), tabung([V(0, 3.8, 0), V(1.6, 6, 0.6), V(3.6, 7.6, 1)], 0.24, 0.08, 5), tabung([V(0, 3.8, 0), V(-1.8, 6, -0.4), V(-3.7, 7.7, -1)], 0.24, 0.08, 5), tabung([V(0, 4, 0), V(0.2, 6.2, -1.5), V(0.8, 7.9, -3.2)], 0.2, 0.07, 5), tabung([V(0, 4, 0), V(-0.4, 6.2, 1.5), V(-0.8, 7.9, 3.1)], 0.2, 0.07, 5)), mBatang], [tajuk(R, [[3.4, 8.2, 0.8, 2.7, 1.5], [-3.4, 8.3, -0.9, 2.8, 1.5], [0.8, 8.6, -3.2, 2.6, 1.4], [-0.8, 8.5, 3.1, 2.6, 1.4], [0, 9.5, 0, 3.2, 1.5]], 30, 1.25), mDaun]];
-  const mahoni = [[batang(tabung([V(0, -1, 0), V(0.05, 3, 0), V(0, 6.8, 0)], 0.26, 0.12), tabung([V(0, 3.4, 0), V(0.9, 4.8, 0.3), V(1.5, 6, 0.6)], 0.10, 0.04, 5), tabung([V(0, 3.9, 0), V(-0.8, 5.2, -0.4), V(-1.4, 6.5, -0.7)], 0.10, 0.04, 5)), mBatang], [tajuk(R, [[0, 5.6, 0, 2.1, 1.7], [0.5, 7.5, 0.3, 1.9, 1.6], [-0.4, 9.2, -0.2, 1.3, 1.3]], 30, 1.02), mDaun]];
-  const tabebuya = [[batang(tabung([V(0, -1, 0), V(-0.1, 2.2, 0.05), V(0.05, 4.6, 0)], 0.24, 0.15), tabung([V(0, 4.2, 0), V(1.5, 6.0, 0.4), V(2.7, 7.1, 0.9)], 0.14, 0.05, 5), tabung([V(0, 4.2, 0), V(-1.4, 5.9, -0.5), V(-2.8, 6.9, -1.0)], 0.14, 0.05, 5), tabung([V(0, 4.4, 0), V(0.2, 6.2, -1.3), V(0.4, 7.3, -2.5)], 0.12, 0.04, 5)), mBatang], [tajuk(R, [[2.5, 7.2, 0.8, 2.1, 1.2], [-2.5, 7.1, -0.8, 2.2, 1.2], [0.4, 7.4, -2.2, 2.0, 1.1], [0, 8.2, 0.2, 2.5, 1.3]], 24, 1.12, [1, 1, 1]), mBunga]];
-  const semak = [[tajuk(R, [[0, 0.55, 0, 1.0, 0.7], [0.9, 0.4, 0.4, 0.7, 0.5], [-0.8, 0.45, -0.3, 0.75, 0.55]], 12, 0.62), mDaun]];
-  const semakKota = [[tajuk(R, [[0, 0.50, 0, 0.72, 0.52], [0.55, 0.42, 0.15, 0.55, 0.44], [-0.55, 0.42, -0.15, 0.55, 0.44]], 10, 0.54, [1, 1, 1]), mBunga]];
   const kelapa = (() => {
     const tr = [V(0, -1, 0), V(0.35, 3, 0.1), V(0.9, 7, 0.2), V(1.7, 10.6, 0.3)], G = kosong(), puncak = V(1.7, 10.6, 0.3);
     for (let i = 0; i < 17; i++) { const a = i * 2.39996, naik = 0.95 - i * 0.092, pj = 4.0 + R() * 0.7, ar = V(Math.cos(a), 0, Math.sin(a)), ss = V(-ar.z, 0, ar.x), n = 6, b = G.P.length / 3; let p = puncak.clone(), th = naik; const t0 = 0.75 + R() * 0.35;
@@ -186,15 +137,7 @@ function siapkanTumbuhan() {
   })();
   const kartuTegak = (t, l) => { const G = kosong(); for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI + 0.3; G.sudut = 0; kartu(V(0, t, 0), l, V(0, 1, 0), V(Math.cos(a), 0, Math.sin(a)), [0.92, 0.92, 0.86], G); } const g = jadiGeo(G), p = g.attributes, y = p.position; let atas = 0; for (let i = 0; i < y.count; i++) atas += (p.uv.getY(i) - 0.5) * (y.getY(i) - t); if (atas < 0) for (let i = 0; i < y.count; i++) p.uv.setY(i, 1 - p.uv.getY(i)); return g; };
   const rumput = [[kartuTegak(0.42, 0.46), mRumput]];
-  const tropis = [[kartuTegak(0.95, 1.02), mLebar]];
-  // Versi jauh: gumpal yang sama dengan lembar lebih sedikit dan lebih besar
-  const jauh = {
-    trembesi: [trembesi[0], [tajuk(R, [[3.4, 8.2, 0.8, 2.4, 1.3], [-3.4, 8.3, -0.9, 2.5, 1.3], [0.8, 8.6, -3.2, 2.3, 1.2], [-0.8, 8.5, 3.1, 2.3, 1.2], [0, 9.5, 0, 2.8, 1.3]], 6, 2.3), mDaun]],
-    mahoni: [mahoni[0], [tajuk(R, [[0, 5.6, 0, 1.8, 1.5], [0.5, 7.5, 0.3, 1.6, 1.4], [-0.4, 9.2, -0.2, 1.1, 1.1]], 7, 1.8), mDaun]],
-    tabebuya: [tabebuya[0], [tajuk(R, [[2.5, 7.2, 0.8, 2.0, 1.1], [-2.5, 7.1, -0.8, 2.0, 1.1], [0, 8.0, 0, 2.4, 1.2]], 6, 2.0, [1, 1, 1]), mBunga]],
-    kelapa,
-  };
-  return (TUMBUHAN = { trembesi, mahoni, tabebuya, semak, semakKota, kelapa, rumput, tropis, jauh });
+  return (TUMBUHAN = { kelapa, rumput });
 }
 
 const buka64 = (t, J) => { const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new J(a.buffer); };
@@ -478,15 +421,18 @@ export function bangunDunia(L, time, aset, jalan, season = 'normal') {
   }
 
   // Pohon di tempat kosong menurut peta, dua tingkat rincian + bak pohon trotoar kota (mendukung musim Kemarau / Hujan / Tabebuya!)
-  const tb = siapkanTumbuhan(), NM = ['trembesi', 'mahoni', 'kelapa'], T = peta.pohon;
+  const tb = siapkanTumbuhan(), pp = pohonPindai(uWaktu), NM = ['trembesi', 'mahoni', 'kelapa', 'angsana'], T = peta.pohon;
   const hijau = season === 'dry'
     ? (d, c) => c.setRGB(0.64 + d.w * 0.36, 0.62 + d.w * 0.28, 0.36 + d.w * 0.20)
     : (d, c) => c.setRGB(0.32 + d.w * 0.24, 0.50 + d.w * 0.24, 0.28 + d.w * 0.16);
-  const bungaWarna = (d, c) => (d.bunga === 1 ? c.setRGB(0.96, 0.44, 0.66) : d.bunga === 2 ? c.setRGB(0.98, 0.78, 0.18) : d.bunga === 3 ? c.setRGB(0.86, 0.20, 0.30) : c.setRGB(0.14 + d.w * 0.12, 0.32 + d.w * 0.18, 0.10 + d.w * 0.08));
+  // Atlas pindaian sudah berwarna daun: cukup digeser sedikit tiap pohon
+  const daunP = season === 'dry' ? (d, c) => c.setRGB(1.25 + d.w * 0.3, 1.02 + d.w * 0.15, 0.55 + d.w * 0.2) : (d, c) => c.setRGB(0.84 + d.w * 0.34, 0.92 + d.w * 0.20, 0.78 + d.w * 0.24);
+  const bungaP = (d, c) => (d.bunga === 1 ? c.setRGB(1.0, 0.50, 0.68) : d.bunga === 2 ? c.setRGB(1.0, 0.80, 0.16) : c.setRGB(0.92, 0.16, 0.30));
+  const ng2 = (x) => { const i = Math.floor(x), f = x - i, h = (k) => { const v = Math.sin(k * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); }; return h(i) * (1 - f) + h(i + 1) * f; };
   const isiPohon = NM.map(() => []), bakPohon = [], proyP = {};
   for (let i = 0; i < T.length; i += 5) {
     const px = T[i] / 10, py = T[i + 1] / 10 - 0.15, pz = T[i + 2] / 10;
-    isiPohon[T[i + 3]].push({ x: px, y: py, z: pz, putar: R() * 6.283, k: T[i + 4] / 100, ky: 0.88 + R() * 0.3, mx: (R() - 0.5) * 0.08, mz: (R() - 0.5) * 0.08, w: R() });
+    isiPohon[T[i + 3] === 1 && i % 15 < 5 ? 3 : T[i + 3]].push({ x: px, y: py, z: pz, putar: R() * 6.283, k: T[i + 4] / 100, ky: 0.88 + R() * 0.3, mx: (R() - 0.5) * 0.08, mz: (R() - 0.5) * 0.08, w: R() });
     if (T[i + 3] < 2 && peta.kota?.length && (i % 15 === 0)) {
       L.proyeksi(px, pz, NaN, proyP);
       if (diKota(proyP.s) && (Math.abs(proyP.lateral + 10.8) < 1.6 || (diSatuArah(proyP.s) ? Math.abs(proyP.lateral - 10.8) < 1.6 : Math.abs(proyP.lateral - 27.0) < 1.6))) {
@@ -525,13 +471,13 @@ export function bangunDunia(L, time, aset, jalan, season = 'normal') {
   // Median kota penuh rumpun semak berbunga ramping & deret pohon boulevard hijau zamrud rindang (gaya A_VUepzxwGA / Afterglow)!
   if (peta.kota?.length) {
     const halteS0 = (peta.halte || []).map((h) => L.proyeksi(h[0] / 10, h[2] / 10, NaN, {}).s);
-    for (let s = 30; s < L.length - 30; s += 4.8) {
+    for (let s = 30; s < L.length - 30; s += 2.3) {
       if (!diKota(s) || diSatuArah(s) || layang(s, 10) || dekatSimp(s, 16) || jalan.gerbang.some((g) => Math.abs(g - s) < 18)) continue;
       L.titik(s, 8.1 + (R() - 0.5) * 0.12, 0.22, q);
       const rB = R();
-      smK.push({ x: q.x, y: q.y, z: q.z, putar: R() * 6.283, k: 0.36 + R() * 0.16, w: R(), bunga: rB < 0.10 ? 1 : rB < 0.16 ? 3 : rB < 0.22 ? 2 : 0 });
+      smK.push({ x: q.x, y: q.y, z: q.z, putar: L.sampleTrack(s).yaw + Math.PI / 2 + (R() - 0.5) * 0.3, k: 0.62 + R() * 0.22, w: R(), bunga: rB < 0.16 ? 1 : rB < 0.24 ? 3 : rB < 0.32 ? 2 : 0 });
     }
-    for (let s = 42; s < L.length - 42; s += (season === 'tabebuya' ? 20 : 24)) {
+    for (let s = 42; s < L.length - 42; s += (season === 'tabebuya' ? 15 : 16)) {
       if (!diKota(s) || layang(s, 14) || dekatSimp(s, 20) || jalan.gerbang.some((g) => Math.abs(g - s) < 28) || halteS0.some((hs) => Math.abs(L.deltaS(hs, s)) < 12)) continue;
       const latR = diSatuArah(s) ? 9.95 : 26.15;
       const yawP = L.sampleTrack(s).yaw;
@@ -545,7 +491,8 @@ export function bangunDunia(L, time, aset, jalan, season = 'normal') {
         if (isTab) {
           tbb.push({ x: q.x, y: q.y + 0.12, z: q.z, putar: R() * 6.283, k: 0.78 + R() * 0.34, ky: 0.92 + R() * 0.24, w: R(), bunga: R() < 0.62 ? 1 : 2 });
         } else {
-          isiPohon[R() < 0.58 ? 1 : 0].push({ x: q.x, y: q.y + 0.12, z: q.z, putar: R() * 6.283, k: 0.80 + R() * 0.28, ky: 0.92 + R() * 0.22, mx: (R() - 0.5) * 0.04, mz: (R() - 0.5) * 0.04, w: R() * 0.55 });
+          const js = ng2(s * 0.004 + (latSisi > 0 ? 40 : 0)); // satu ruas jalan cenderung sejenis, seperti deretan pohon kota sungguhan
+          isiPohon[js < 0.36 ? 1 : js < 0.66 ? 3 : 0].push({ x: q.x, y: q.y + 0.12, z: q.z, putar: R() * 6.283, k: 0.82 + R() * 0.26, ky: 0.92 + R() * 0.20, mx: (R() - 0.5) * 0.04, mz: (R() - 0.5) * 0.04, w: R() });
         }
       }
     }
@@ -582,17 +529,33 @@ export function bangunDunia(L, time, aset, jalan, season = 'normal') {
     const gBatu = new THREE.DodecahedronGeometry(0.95, 1);
     sebar([[gBatu, new THREE.MeshStandardMaterial({ color: 0x6b675f, roughness: 0.94 })]], batuTepi, { bayang: false, jauh: 420 });
   }
+  // Halaman toko dan trotoar kota: kendaraan parkir, kafe, warung, perabot jalan
+  if (peta.kota?.length) {
+    const tapak = buatTapak(), Rm = peta.rumah || [], bb = new THREE.Box3();
+    for (let i = 0; i < Rm.length; i += 9) tapak.tambah(Rm[i] / 10, Rm[i + 1] / 10, Rm[i + 3] / 20, Rm[i + 4] / 20, Rm[i + 5] / 1000);
+    for (const t of isiKotaRef.tapak || []) tapak.tambah(...t);
+    for (const b of peta.blok || []) for (let j = 4, n = b.length; j < n; j += 2) { const j2 = j + 2 < n ? j + 2 : 4, ax = b[j] / 10, az = b[j + 1] / 10, cx = b[j2] / 10, cz = b[j2 + 1] / 10, p = Math.hypot(cx - ax, cz - az); if (p > 0.2) tapak.tambah((ax + cx) / 2, (az + cz) / 2, p / 2, 0.9, Math.atan2(cz - az, cx - ax)); }
+    for (let i = 0; i < (peta.ruko || []).length; i += 5) { const sp = [['ruko', 0.62], ['minimarket', 0.48], ['gedung_kolonial', 0.50], ['warung', 1.15], ['rumah_sakit', 0.72], ['stasiun', 0.75], ['mal', 0.78]][peta.ruko[i + 4]], g = sp && aset.dunia[sp[0]]?.opak; if (!g) continue; g.boundingBox || g.computeBoundingBox(); bb.copy(g.boundingBox); tapak.tambah(peta.ruko[i] / 10, peta.ruko[i + 2] / 10, Math.max(-bb.min.x, bb.max.x) * sp[1], Math.max(-bb.min.z, bb.max.z) * sp[1], -peta.ruko[i + 3] / 1000); }
+    for (const [x, , z] of peta.masjid || []) tapak.tambah(x / 10, z / 10, 15, 15, 0);
+    for (const [x, , z] of peta.spbu || []) tapak.tambah(x / 10, z / 10, 15, 15, 0);
+    for (const lm of Object.values(peta.landmarks || {})) if (lm) tapak.tambah(lm[0], lm[2], 26, 26, 0);
+    for (const h of peta.halte || []) tapak.tambah(h[0] / 10, h[2] / 10, 5, 3.2, 0, 3);
+    for (const j of peta.jalan) { const w = j[1] / 20 + 0.4; for (let i = 2; i + 5 < j.length; i += 3) { const ax = j[i] / 10, az = j[i + 2] / 10, cx = j[i + 3] / 10, cz = j[i + 5] / 10, p = Math.hypot(cx - ax, cz - az); if (p > 0.1) tapak.tambah((ax + cx) / 2, (az + cz) / 2, p / 2 + 0.5, w, Math.atan2(cz - az, cx - ax), 2); } }
+    for (const daun of isiPohon) for (const d of daun) tapak.tambah(d.x, d.z, 0.55, 0.55, 0, 3);
+    tp2.push(...isiHalaman({ L, tapak, tinggi: md.tinggi, lewati: (s) => layang(s, 12) || dekatSimp(s, 20) || jalan.gerbang.some((g) => Math.abs(g - s) < 30), satuArah: diSatuArah, susun, kolam }));
+  }
   // Susun pohon & bak pohon SESUDAH deret pohon boulevard kota ditambahkan!
-  isiPohon.forEach((isi, i) => { const n = NM[i]; if (!isi.length) return; const data = susun(isi, 50, hijau); kolam(tb[n], data, 0, 80, true); kolam(tb.jauh[n], data, 80, 900, false); });
+  isiPohon.forEach((isi, i) => { const n = NM[i]; if (!isi.length) return; if (n === 'kelapa') { const data = susun(isi, 50, (d, c) => hijau(d, c).multiplyScalar(time.isNight ? 0.5 : 0.9)); // pelepah persis di bawah lampu jalan: diredam malam hari
+      kolam(tb[n], data, 0, 80, true); kolam(tb[n], data, 80, 900, false); return; } const data = susun(isi, 50, daunP); kolam(pp[n].dekat, data, 0, 95, true); kolam(pp[n].jauh, data, 95, 1100, false); });
   if (bakPohon.length) {
     const mBak = new THREE.MeshStandardMaterial({ color: 0x7a7770, roughness: 0.9 });
     sebar([[new THREE.BoxGeometry(1.4, 0.24, 1.4), mBak]], bakPohon, { bayang: false, jauh: 360 });
   }
-  if (tbb.length) { const dtbb = susun(tbb, 50, bungaWarna); kolam(tb.tabebuya, dtbb, 0, 80, true); kolam(tb.jauh.tabebuya, dtbb, 80, 900, false); }
-  if (smK.length) kolam(tb.semakKota, susun(smK, 40, bungaWarna), 0, 260, false);
+  if (tbb.length) { const dtbb = susun(tbb, 50, bungaP); kolam(pp.tabebuya.dekat, dtbb, 0, 95, true); kolam(pp.tabebuya.jauh, dtbb, 95, 1100, false); }
+  { const a = smK.filter((d) => !d.bunga), b = smK.filter((d) => d.bunga); if (a.length) kolam(pp.pagarDaun, susun(a, 40, daunP), 0, 240, false); if (b.length) kolam(pp.semakBunga, susun(b, 40, bungaP), 0, 240, false); }
   if (rp.length) kolam(tb.rumput, susun(rp, 30, hijau), 0, 85, false);
-  if (tp2.length) kolam(tb.tropis, susun(tp2, 40, hijau), 0, 150, false);
-  if (sm2.length) kolam(tb.semak, susun(sm2, 50, hijau), 0, 240, false);
+  if (tp2.length) kolam(pp.tropis, susun(tp2, 40, daunP), 0, 150, false);
+  if (sm2.length) kolam(pp.semak, susun(sm2, 50, daunP), 0, 240, false);
 
   // Menara kisi baja SUTET jauh di koridor non-kota (skala cakrawala gaya FH6 v6_c)
   const sutetPos = [];

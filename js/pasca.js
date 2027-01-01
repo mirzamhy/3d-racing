@@ -24,7 +24,7 @@ export class Pasca {
     this.adaLama = false;
     this.kejut = 0; this.laju = 0; this.waktu = 0;
     this.basah = 0; this.hujan = 0; this.dof = 0; this.fokus = 6.5;
-    this.expMult = 1.0; this._baseExp = 1.0; this.garasiMode = 0;
+    this.expMult = 1.0; this._baseExp = 1.0; this._kurva = 0; this.garasiMode = 0;
     const hf = { type: THREE.HalfFloatType, depthBuffer: false };
     this.rtV = new THREE.WebGLRenderTarget(4, 4, { ...hf, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.rtAO = new THREE.WebGLRenderTarget(4, 4, { ...hf, type: THREE.UnsignedByteType });
@@ -268,9 +268,9 @@ export class Pasca {
         gl_FragColor = vec4(vec3(s / w * exp(-p * 1.5)), 1.0);
       }`);
     this.mAkhir = mk({
-      tBerkas: null, uBerkas: new THREE.Vector3(), uPanas: 0, uHorizon: 0.5, tC: null, tBloom: null, tV: null, uBloom: 0.06, uExp: 1, uBayang: new THREE.Vector3(1, 1, 1), uTerang: new THREE.Vector3(1, 1, 1), uKontras: 1, uSat: 1, uWaktu: 0, uLaju: 0, uKejut: 0, uAsp: 1.7, uGelapkan: 0, uDof: 0, uFokus: 6.5, uRes: new THREE.Vector2(1280, 720),
+      tBerkas: null, uBerkas: new THREE.Vector3(), uPanas: 0, uHorizon: 0.5, tC: null, tBloom: null, tV: null, uBloom: 0.06, uKurva: 0, uExp: 1, uBayang: new THREE.Vector3(1, 1, 1), uTerang: new THREE.Vector3(1, 1, 1), uKontras: 1, uSat: 1, uWaktu: 0, uLaju: 0, uKejut: 0, uAsp: 1.7, uGelapkan: 0, uDof: 0, uFokus: 6.5, uRes: new THREE.Vector2(1280, 720),
     }, /* glsl */ `
-      varying vec2 vUv; uniform sampler2D tC, tBloom, tV, tBerkas; uniform vec3 uBerkas; uniform float uPanas, uHorizon; uniform float uBloom, uExp, uKontras, uSat, uWaktu, uLaju, uKejut, uAsp, uGelapkan, uDof, uFokus; uniform vec3 uBayang, uTerang; uniform vec2 uRes;
+      varying vec2 vUv; uniform sampler2D tC, tBloom, tV, tBerkas; uniform vec3 uBerkas; uniform float uPanas, uHorizon; uniform float uKurva, uBloom, uExp, uKontras, uSat, uWaktu, uLaju, uKejut, uAsp, uGelapkan, uDof, uFokus; uniform vec3 uBayang, uTerang; uniform vec2 uRes;
       #define toneMappingExposure uExp
       vec3 agxKurva(vec3 x){ vec3 x2 = x*x, x4 = x2*x2; return 15.5*x4*x2 - 40.14*x4*x + 31.96*x4 - 6.868*x2*x + 0.4298*x2 + 0.1191*x - 0.00232; }
       vec3 agx(vec3 c) {
@@ -281,6 +281,15 @@ export class Pasca {
         // Tampilan "punchy" ringan agar warna mobil tidak pudar
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = pow(max(c, 0.0), vec3(uKontras)) ; c = l + uSat * (c - l);
         c = B * c; c = pow(max(c, 0.0), vec3(2.2)); return clamp(R2S * c, 0.0, 1.0);
+      }
+      // Kurva nada Uchimura (dipakai Gran Turismo): tengah lurus, bayangan pekat, sorotan melandai. Warna tidak pudar seperti AgX.
+      vec3 kurvaGT(vec3 x) {
+        const float m = 0.22, l = 0.4, k = 1.33; const float l0 = (1.0 - m) * l, S1 = m + l0, C2 = 1.0 / (1.0 - S1);
+        float mx = max(x.r, max(x.g, x.b)); x = mix(x, vec3(mx), smoothstep(1.2, 14.0, mx) * 0.55); // cahaya sangat kuat memutih, bukan jadi warna mentah
+        vec3 w0 = 1.0 - smoothstep(0.0, m, x), w2 = step(vec3(S1), x), w1 = 1.0 - w0 - w2;
+        vec3 y = m * pow(max(x, 0.0) / m, vec3(k)) * w0 + x * w1 + (1.0 - (1.0 - S1) * exp(-C2 * (x - S1))) * w2;
+        float g = dot(y, vec3(0.2126, 0.7152, 0.0722)); y = max(mix(vec3(g), y, uSat), 0.0);
+        return clamp(mix(y, y * y * (3.0 - 2.0 * y), clamp(uKontras - 1.0, 0.0, 1.0)), 0.0, 1.0);
       }
       float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uWaktu) * 43758.5453); }
       void main() {
@@ -315,7 +324,7 @@ export class Pasca {
         c = mix(c, texture2D(tBloom, vUv).rgb, uBloom);
         if (uBerkas.x > 0.0) { vec2 e4 = 3.0 / uRes; float bk = 0.0; for (int i = 0; i < 8; i++) { float a = float(i) * 0.7853982; bk += texture2D(tBerkas, vUv + vec2(cos(a), sin(a)) * e4 * (mod(float(i), 2.0) < 0.5 ? 1.0 : 2.4)).x; } c += uBerkas * bk * 0.125 * mix(0.05, 1.0, smoothstep(8.0, 170.0, texture2D(tV, vUv).w)) * (texture2D(tV, vUv).w > 3500.0 ? 0.45 : 1.0); }
         c *= 1.0 - smoothstep(0.10, 0.75, r2) * (0.42 + 0.14 * uLaju);
-        c = agx(c * uExp);
+        c = uKurva > 0.5 ? kurvaGT(c * uExp) : agx(c * uExp);
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= mix(uBayang, uTerang, smoothstep(0.0, 0.7, l));
         c *= 1.0 - uGelapkan;
         c = mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
@@ -348,12 +357,12 @@ export class Pasca {
 
   setSuasana(t, basahOverride = null, hujanOverride = null) {
     const u = this.mAkhir.uniforms;
-    this._baseExp = t.exposure;
-    u.uBloom.value = t.bloom; u.uExp.value = this._baseExp * (this.expMult || 1.0);
+    this._baseExp = t.exposure; this._kurva = t.kurva || 0;
+    u.uBloom.value = t.bloom;
     u.uBayang.value.copy(t.grade.bayang); u.uTerang.value.copy(t.grade.terang); u.uKontras.value = t.grade.kontras; u.uSat.value = t.grade.saturasi;
     this.basah = basahOverride !== null ? basahOverride : (t.basah || 0);
     this.hujan = hujanOverride !== null ? hujanOverride : (t.hujan || 0);
-    this.surya = t.isNight ? null : { arah: t.sunDir, warna: t.gayaLangit ? new THREE.Vector3(0.62, 0.25, 0.10) : new THREE.Vector3(0.24, 0.22, 0.18) }; this.panas = t.isNight ? 0 : t.gayaLangit ? 0.8 : 1;
+    this.surya = t.isNight ? null : { arah: t.sunDir, warna: t.id === 'sunset' ? new THREE.Vector3(0.62, 0.25, 0.10) : new THREE.Vector3(0.24, 0.22, 0.18) }; this.panas = t.isNight ? 0 : t.id === 'sunset' ? 0.8 : 1;
     this.adaLama = false; for (const b of this.benda) b.baru = true;
   }
 
@@ -397,7 +406,7 @@ export class Pasca {
 
     const v = this.mVel.uniforms; v.tDepth.value = this.rt.depthTexture; v.uNear.value = camera.near; v.uFar.value = camera.far; v.uRes.value.set(w, h);
     // Motion blur sinematik ala Soundergames & Holcdenis: jalan & lalu lintas melesat, mobil pemain tetap 100% tajam!
-    v.uKuat.value = this.kualitas.blur * 1.32 * Math.min(2, (1 / 60) / Math.max(dt, 1e-4));
+    v.uKuat.value = this.kualitas.blur * 0.82 * Math.min(2, (1 / 60) / Math.max(dt, 1e-4));
     this._pas(this.mVel, this.rtV);
 
     const pakaiAO = this.kualitas.ao;
@@ -408,6 +417,8 @@ export class Pasca {
       b.tA.value = this.rtAO.texture; b.uArah.value.set(2 / w, 0); this._pas(this.mAOBlur, this.rtAO2);
       b.tA.value = this.rtAO2.texture; b.uArah.value.set(0, 2 / h); this._pas(this.mAOBlur, this.rtAO);
     }
+    // Garasi punya cahaya sendiri: pajanannya tetap, tidak ikut jam dan cuaca di luar
+    { const g = this.garasiMode > 0.5, u = this.mAkhir.uniforms; u.uKurva.value = g ? 0 : this._kurva; u.uExp.value = (g ? 1.25 : this._baseExp) * (this.expMult || 1); }
     const pakaiSSR = this.basah > 0.20 && this.kualitas.ssr !== false && (pakaiAO || this.garasiMode > 0.5);
     if (pakaiSSR) {
       const s = this.mSSR.uniforms;
