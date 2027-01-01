@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buatSpidoDasbor, LEBAR, TINGGI } from './spido.js';
+import { putaranSetir } from './tangan.js';
 
 const T = Math.PI / 180, NM = 1024, PX = NM / 400;
 const cermin = (P) => P.map(([x, y]) => [-x, y]).reverse();
@@ -201,10 +202,10 @@ function susunKokpit(id, mata, emblem) {
   const gl = new THREE.ShapeGeometry(new THREE.Shape(jalurBentuk(R.P))), pl = gl.attributes.position, ul = gl.attributes.uv; for (let i = 0; i < pl.count; i++) ul.setXY(i, pl.getX(i) / (LEBAR / TINGGI * 116) + 0.5, pl.getY(i) / 116 + 0.5); mesh([gl], mLayar, layar).position.z = 0.0005;
 
   const REDAM = new THREE.Color(0.75, 0.85, 1.05); for (const m of milik) if (m.userData) m.userData.awet = true; let malamLalu = -1, gigi = 1, tarik = [0, 0]; const w = new THREE.Color();
-  return { akar, spido, tekstur: tLayar,
+  return { akar, spido, tekstur: tLayar, gelang: { induk: dudukan, R: S.jari(180) * SATUAN },
     gambar(s, info) { if (spido.gambar(s, info)) tLayar.needsUpdate = true; },
     update(s, dt, malam) {
-      setir.rotation.z = s.wheelSteerRad * 5.2; if (s.gear !== gigi) { tarik[s.gear > gigi ? 1 : 0] = 1; gigi = s.gear; }
+      setir.rotation.z = putaranSetir(s.wheelSteerRad); if (s.gear !== gigi) { tarik[s.gear > gigi ? 1 : 0] = 1; gigi = s.gear; }
       tuas.forEach((g, i) => { tarik[i] = Math.max(0, tarik[i] - dt * 6); g.rotation.y = (i ? -1 : 1) * 0.10 * Math.sin(tarik[i] * Math.PI); });
       if (malam !== malamLalu) { malamLalu = malam; w.copy(TERANG).lerp(REDAM, malam > 0.8 ? 1 : malam > 0.5 ? 0.55 : 0); for (const m of [doff, kilap, gDoff, gKilap]) m.color.copy(w); }
       doff.emissiveIntensity = kilap.emissiveIntensity = 0.12 + malam * 0.75; mLayar.color.setScalar(malam > 0.8 ? 0.7 : malam > 0.5 ? 1.0 : 2.0);
