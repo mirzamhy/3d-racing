@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { gayaTekan } from './katalog.js';
 
 /**
  * Dinamika mobil (model sepeda dua poros, langkah tetap 240 Hz).
@@ -36,7 +37,7 @@ function siapkan(spec) {
   let pk = 0; for (let x = 0.3; x <= 1; x += 0.01) pk = Math.max(pk, interp(w.torsi, x) * x * wr);
   const vGigi = V_REDLINE[p.gigi || 6].map((v) => v * p.topSpeed / 79.2), gigi = vGigi.map((v) => (v ? wr * R / v : 0)); // laju garis merah dan rasio akhir tiap gigi
   const mu = p.gripG * 0.985, cd = (p.peakPowerW * 0.91 - 230 * p.topSpeed) / p.topSpeed ** 3;
-  return (spec._f = { m, Lw, R, a: Lw * (1 - w.beratDepan), b: Lw * w.beratDepan, h: w.cg, Iz: m * 1.52, w, wr, torsiMaks: p.peakPowerW / pk, gigi, vGigi, nGigi: gigi.length - 1, depan: p.gerakDepan || 0, mu, cd, tekan: 1.75 + (p.aeroDownforce - 0.0022) * 700, rem: p.brakeDecel * m * 1.18, jagaTC: 0.9 + 0.2 * clamp((p.peakPowerW / m - 300) / 90, 0, 1), remDepan: Math.max(0.61, 0.63 + (w.beratDepan - 0.49) * 0.7), Iroda: 2.6 });
+  return (spec._f = { m, Lw, R, a: Lw * (1 - w.beratDepan), b: Lw * w.beratDepan, h: w.cg, Iz: m * 1.52, w, wr, torsiMaks: p.peakPowerW / pk, gigi, vGigi, nGigi: gigi.length - 1, depan: p.gerakDepan || 0, mu, cd, tekan: gayaTekan(p), rem: p.brakeDecel * m * 1.18, jagaTC: 0.9 + 0.2 * clamp((p.peakPowerW / m - 300) / 90, 0, 1), remDepan: Math.max(0.61, 0.63 + (w.beratDepan - 0.49) * 0.7), Iroda: 2.6 });
 }
 
 /** Batas belok pada laju u: percepatan samping maksimum dan sudut roda saat setir penuh. Dipakai pengemudi AI. */

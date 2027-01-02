@@ -213,6 +213,12 @@ let urutPilih = 0;
 async function pilihMobil(id) {
   const n = ++urutPilih; config.carId = id; simpan(); tampilPilihan(); await pasangGrid(n);
 }
+/** Animasi panel di garasi: mobil dibongkar penuh, atau satu part baru masuk dari luar ke tempatnya. */
+const bongkar = { k: 0, tuju: 0, slot: null };
+function pasangMasuk(slot) { if (bongkar.tuju) { bongkar.k = 1; pemain.mobil.bongkar(1); } else if (pemain.mobil.panel.includes(slot)) { Object.assign(bongkar, { k: 0.55, slot }); pemain.mobil.bongkar(0.55, slot); } else bongkar.k = 0; }
+function gerakBongkar(dt) {
+  if (bongkar.k === bongkar.tuju) return; const d = bongkar.tuju - bongkar.k, l = Math.max(dt * 0.25, Math.abs(d) * (1 - Math.exp(-dt * 7))); bongkar.k = Math.abs(d) <= l ? bongkar.tuju : bongkar.k + Math.sign(d) * l; pemain.mobil.bongkar(bongkar.k, bongkar.slot);
+}
 async function pasangGrid(n = ++urutPilih) {
   const D = peserta(), baru = D.some((e) => !sudahDimuat(e.id, e.dandan?.paket || paketBaku(cariMobil(e.id)))) || D[0].dandan.velg;
   if (baru) { let selesaiMuat = false; setTimeout(() => { if (!selesaiMuat && n === urutPilih) $('loading').classList.add('tampil'); }, 180); try { await muatSemua(D); } finally { selesaiMuat = true; if (n === urutPilih) hud.muat(1, ''); } if (n !== urutPilih) return; }
@@ -228,13 +234,19 @@ async function pasangGrid(n = ++urutPilih) {
 
 /* ---------- Garasi Showroom 3D ---------- */
 const garasi = new Garasi({
-  ubah: () => pasangGrid(),
+  ubah: async (d, slot) => { const n = ++urutPilih; await pasangGrid(n); if (n === urutPilih && mode === 'garasi') pasangMasuk(slot); },
+  bongkar: (v) => { bongkar.tuju = v ? 1 : 0; bongkar.slot = null; pemain.mobil.bongkar(bongkar.k); },
   pilihMobil: (id) => pilihMobil(id),
   selesai: () => tutupGarasi(false),
   jalan: () => tutupGarasi(true),
   rev: async (v) => { revTahan = v; if (v) await audio.init(); },
   lihat: ([sudut, tinggi, jarak]) => { tujuKamera = { a: sudut * Math.PI / 180, y: tinggi, r: jarak }; orbit.autoRotate = false; },
 });
+/** Panel garasi menutup sisi kiri layar: sasaran kamera digeser ke kiri kamera supaya mobil selalu berdiri di tengah bagian yang kosong, dari sudut mana pun. */
+function geserGarasi() {
+  const p = pemain.state.pos, T = orbit.target, dx = camera.position.x - T.x, dz = camera.position.z - T.z, L = Math.hypot(dx, dz) || 1, s = camera.aspect > 1.2 ? 0.155 * L : 0;
+  _a.set(p.x - dz / L * s, p.y + 0.68, p.z + dx / L * s).sub(T); T.add(_a); if (!tujuKamera) camera.position.add(_a);
+}
 let tujuKamera = null; kanvas.addEventListener('pointerdown', () => { tujuKamera = null; });
 function bukaGarasi(asal = mode) {
   if (sibuk || !track || !pemain || mode === 'garasi') return;
@@ -253,7 +265,7 @@ function bukaGarasi(asal = mode) {
 }
 async function tutupGarasi(langsungJalan = false) {
   if (mode !== 'garasi') return;
-  tujuKamera = null;
+  tujuKamera = null; Object.assign(bongkar, { k: 0, tuju: 0, slot: null }); pemain.mobil.bongkar(0);
   ruangGarasi.keluar({ track, lalin, vfx, pemain, pasca });
   orbit.minDistance = 4.4; orbit.maxDistance = 9.5; orbit.maxPolarAngle = 1.535;
   if (langsungJalan) {
@@ -668,7 +680,7 @@ function satuFrame(dt) {
     if (!ruangGarasi.aktif) { for (const r of racers) stepCarPhysics(r.state, { throttle: r === pemain ? revGas : 0, steer: r === pemain ? 0.55 : 0 }, track, dt, { raceTime: 0, totalLaps: 1, canMove: false }); lalin.update(dt, null, null, camera); }
     else { s.rpm += ((s.spec.physics.redlineRpm * (0.14 + 0.80 * revGas)) - s.rpm) * Math.min(1, dt * 8); s.throttle = revGas; }
     s.brake = 0.3; geserMenu = Math.min(1, geserMenu + dt * 1.3);
-    if (geserMenu < 1) { const k = 1 - Math.exp(-dt * 6); _a.copy(sasaranMenu).sub(orbit.target).multiplyScalar(k); orbit.target.add(_a); camera.position.add(_a); } if (mode === 'garasi') gerakGarasi(dt); orbit.update(dt); camera.position.y = Math.max(camera.position.y, s.pos.y + 0.42); camera.updateMatrixWorld(); kam.v.set(0, 0, 0);
+    if (geserMenu < 1) { const k = 1 - Math.exp(-dt * 6); _a.copy(sasaranMenu).sub(orbit.target).multiplyScalar(k); orbit.target.add(_a); camera.position.add(_a); } if (mode === 'garasi') { gerakGarasi(dt); geserGarasi(); gerakBongkar(dt); } orbit.update(dt); camera.position.y = Math.max(camera.position.y, s.pos.y + 0.42); camera.updateMatrixWorld(); kam.v.set(0, 0, 0);
   } else if (mode === 'balap' && !jeda) { langkahBalap(dt); for (const r of racers) vfx.emitForCar(r.state, r.mobil, dt, r.i); hud.perbarui(dt, { racers, pemain, waktu, track, config, mulai, lalin, sesi }); }
   gambar(dt); if (!jeda && !(mode === 'balap' && selesai && hud.akhirTampil)) suara();
 }

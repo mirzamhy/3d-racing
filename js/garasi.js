@@ -1,5 +1,5 @@
-import { WARNA, CAR_CATALOG, KELAS, UPGRADE_SPECS, cariMobil, paketBaku, hitungRating, terapkanUpgradeFisik } from './katalog.js';
-import { slotModel } from './cars.js';
+import { WARNA, CAR_CATALOG, KELAS, UPGRADE_SPECS, PART, KIT, cariMobil, gayaTekan, paketBaku, pindahkanDandan, hitungRating, terapkanUpgradeFisik } from './katalog.js';
+import { AERO, slotModel } from './cars.js';
 
 /**
  * Garasi Showroom 3D bergaya A_VUepzxwGA:
@@ -9,8 +9,6 @@ import { slotModel } from './cars.js';
  * palet warna 2 baris (14 warna) + cat Satin/Metalik/Gloss/Doff + warna velg + bodykit + upgrade performa.
  */
 const $ = (id) => document.getElementById(id), KUNCI = 'apex_garasi_v1';
-const NAMA = { standar: 'Standar', asli: 'Standar', tanpa: 'Tanpa', karbon: 'Serat Karbon', gt: 'Sayap GT', ducktail: 'Ducktail' };
-const SLOT = { bibir: 'Bibir Depan', lebar: 'Widebody', skirt: 'Side Skirt', difuser: 'Difuser', sayap: 'Sayap' };
 const VELG_WARNA = [['Asli', null], ['Hitam', '#0b0c0e'], ['Abu Tua', '#3b3f45'], ['Perak', '#b9bec4'], ['Putih', '#e8e9ea'], ['Emas', '#b8862b'], ['Perunggu', '#6a4424']];
 const SUDUT = {
   home: [-36, 1.55, 6.2],
@@ -19,11 +17,20 @@ const SUDUT = {
   paket: [-38, 1.48, 6.4],
   cat: [-42, 1.55, 5.9],
   kap: [-16, 2.05, 5.0],
-  bibir: [-24, 0.85, 4.9],
+  atap: [-38, 2.55, 5.6],
+  kanard: [-30, 0.95, 6.0],
+  bibir: [-28, 0.85, 6.3],
   sayap: [-146, 1.65, 5.4],
-  difuser: [-160, 0.90, 5.1],
-  skirt: [-82, 0.95, 5.5],
-  lebar: [-128, 1.18, 5.3],
+  difuser: [-160, 0.90, 6.2],
+  skirt: [-82, 0.95, 6.3],
+  bemper: [-24, 0.95, 6.4],
+  spatbor: [-52, 1.10, 5.0],
+  pintu: [-88, 1.15, 5.4],
+  spion: [-50, 1.35, 4.6],
+  samping: [-122, 1.18, 5.2],
+  bagasi: [-152, 1.75, 5.2],
+  buritan: [-158, 1.00, 6.4],
+  bongkar: [-40, 2.05, 8.4],
   velg: [-72, 0.78, 4.6],
   kaca: [-98, 1.28, 5.2],
   tinggi: [-86, 0.88, 6.0],
@@ -40,13 +47,15 @@ const DESC = {
   home: 'Pilih mobil, putar kamera di showroom, atau langsung turun ke jalan Surabaya.',
   work: 'Sesuaikan cat, bodykit, velg, tinggi bodi, dan tingkatkan performa mesin, ban, rem, serta bobot.',
   paint: 'Pilih warna bodi 2 baris, hasil akhir Gloss / Metalik / Satin / Doff, warna velg, kaca film, dan tinggi bodi.',
-  parts: 'Ganti paket bodi GT3 / jalan raya serta aksesori aero sesuai model mobil yang dipilih.',
+  parts: 'Semua panel bisa dilepas dan diganti satu per satu. Explode membongkar mobil supaya tiap panel terlihat. Tiap part mengubah bobot, gaya tekan, dan laju puncak.',
   upgrades: 'Upgrade performa langsung mempengaruhi akselerasi, top speed, daya cengkeram, dan rating mobil.',
 };
 
 export class Garasi {
-  constructor({ ubah, pilihMobil, lihat, selesai, jalan, rev }) {
+  constructor({ ubah, pilihMobil, lihat, selesai, jalan, rev, bongkar }) {
     this.ubah = ubah;
+    this.bongkar = bongkar;
+    this.terbongkar = false;
     this.pilihMobil = pilihMobil;
     this.lihat = lihat;
     this.selesai = selesai;
@@ -54,8 +63,10 @@ export class Garasi {
     this.rev = rev;
     this.halaman = 'home';
     this.camIdx = 0;
+    this.slot = null;
     this.id = CAR_CATALOG[0].id;
     try { this.simpanan = JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { this.simpanan = {}; }
+    for (const id in this.simpanan) this.simpanan[id] = pindahkanDandan(this.simpanan[id]);
   }
 
   dandan(id) { return this.simpanan[id] || {}; }
@@ -63,6 +74,9 @@ export class Garasi {
   buka(id, halaman = 'home') {
     this.id = id;
     this.halaman = halaman;
+    this.slot = null;
+    if (this.terbongkar) this.bongkar?.(false);
+    this.terbongkar = false;
     this._gambar();
     this._sudut(halaman === 'paint' ? 'paint' : halaman === 'parts' ? 'paket' : 'home');
   }
@@ -74,7 +88,7 @@ export class Garasi {
     this.simpanan[this.id] = bersih;
     if (!Object.keys(bersih).length) delete this.simpanan[this.id];
     try { localStorage.setItem(KUNCI, JSON.stringify(this.simpanan)); } catch { /* mode privat */ }
-    this.ubah?.(bersih);
+    this.ubah?.(bersih, sudutKey);
     this._gambar();
     if (sudutKey) this._sudut(sudutKey);
   }
@@ -90,12 +104,13 @@ export class Garasi {
     $('garasi-specs').innerHTML = [
       ['Tenaga', `${Math.round(pUp.peakPowerW / 735.5)} PS`],
       ['Bobot', `${pUp.mass.toLocaleString('id-ID')} kg`],
-      ['Redline', `${pUp.redlineRpm.toLocaleString('id-ID')}`],
+      ['Tekan 200', `${Math.round(gayaTekan(pUp) * 3086 / 9.81)} kg`],
     ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 
-    const batas = { laju: [45, 102], tarik: [65, 480], tikung: [1.02, 1.62], rem: [10.0, 15.8] };
-    const bIsi = { laju: pBase.topSpeed, tarik: pBase.peakPowerW / pBase.mass, tikung: pBase.gripG, rem: pBase.brakeDecel };
-    const gIsi = { laju: pUp.topSpeed, tarik: pUp.peakPowerW / pUp.mass, tikung: pUp.gripG, rem: pUp.brakeDecel };
+    const batas = { laju: [45, 102], tarik: [65, 480], tikung: [1.05, 1.86], rem: [10.0, 15.8] };
+    const tikung = (p) => p.gripG * (1 + gayaTekan(p) * 1975 / (p.mass * 9.81));     // cengkeram di 160 km/jam, jadi gaya tekan ikut terbaca
+    const bIsi = { laju: pBase.topSpeed, tarik: pBase.peakPowerW / pBase.mass, tikung: tikung(pBase), rem: pBase.brakeDecel };
+    const gIsi = { laju: pUp.topSpeed, tarik: pUp.peakPowerW / pUp.mass, tikung: tikung(pUp), rem: pUp.brakeDecel };
     const norm = (k, val) => Math.max(0.08, Math.min(1, 0.14 + 0.86 * (val - batas[k][0]) / (batas[k][1] - batas[k][0])));
     for (const k in batas) {
       $('gstat-' + k + '-b').style.transform = `scaleX(${norm(k, bIsi[k])})`;
@@ -134,6 +149,14 @@ export class Garasi {
     return g;
   }
 
+  /** Pilihan tiap slot pada model ini: [nilai, nama, keterangan]; nilai null = bawaan pabrik. */
+  _pilihanPart(slot, ada) {
+    const baku = ada.includes('asli') || ada.includes('standar');
+    const efek = (p) => [p.bobot && `${p.bobot > 0 ? '+' : '−'}${Math.abs(p.bobot)} kg`, p.tekan && `tekan ${p.tekan > 0 ? '+' : '−'}${Math.round(Math.abs(p.tekan) * 700 * 3086 / 9.81)}`, p.cengkeram && `+${Math.round((p.cengkeram - 1) * 100)}% grip`].filter(Boolean).join(' · ');
+    const isi = Object.entries(PART[slot].isi).filter(([v]) => (v === 'tanpa' ? baku && AERO.test(slot) : /^(karbon|x?lebar)/.test(v) ? baku : ada.includes(v.replace(/_karbon$/, ''))));
+    return [[null, baku || !/^(kanard|sayap)$/.test(slot) ? 'Standar' : 'Tanpa', 'Pabrik'], ...isi.map(([v, p]) => [v, p.nama, efek(p)])];
+  }
+
   _geserMobil(delta) {
     const i = CAR_CATALOG.findIndex((c) => c.id === this.id);
     const next = CAR_CATALOG[(i + delta + CAR_CATALOG.length) % CAR_CATALOG.length];
@@ -145,8 +168,7 @@ export class Garasi {
   _gambar() {
     const s = cariMobil(this.id);
     const d = this.dandan(this.id);
-    const P = s.paket[d.paket] ? d.paket : paketBaku(s);
-    const baku = paketBaku(s);
+    const P = paketBaku(s);
     const m = slotModel(this.id, P) || { slot: {} };
     this._statUpdate(s, d);
 
@@ -198,7 +220,7 @@ export class Garasi {
       frag.push(this._navBtn('Back', '', () => this.selesai?.(), 'kembali'));
     } else if (this.halaman === 'work') {
       frag.push(this._navBtn('Paint and Look', 'Warna · Velg · Kaca', () => { this.halaman = 'paint'; this._gambar(); this._sudut('paint'); }));
-      frag.push(this._navBtn('Parts & Bodykit', Object.keys(s.paket).length > 1 ? 'GT3 & Aero' : 'Aero', () => { this.halaman = 'parts'; this._gambar(); this._sudut('paket'); }));
+      frag.push(this._navBtn('Parts & Bodykit', 'Panel · Wide · Aero', () => { this.halaman = 'parts'; this._gambar(); this._sudut('paket'); }));
       frag.push(this._navBtn('Upgrades', 'Mesin · Ban · Rem', () => { this.halaman = 'upgrades'; this._gambar(); this._sudut('home'); }));
       frag.push(this._el('div', 'nav-row-sep'));
       frag.push(this._navBtn('Reset to Stock', 'Hapus modifikasi', () => this._pasang({}, 'home')));
@@ -264,34 +286,37 @@ export class Garasi {
 
       frag.push(this._navBtn('Back', '', () => { this.halaman = 'work'; this._gambar(); this._sudut('work'); }, 'kembali'));
     } else if (this.halaman === 'parts') {
-      if (Object.keys(s.paket).length > 1) {
-        const row = this._el('div', 'seg-row wrap2');
-        for (const [k, v] of Object.entries(s.paket)) {
-          row.append(this._btn(v.nama, '', () => this._pasang(pilih('paket', k === baku ? null : k), 'paket'), k === P));
+      // Daftar kategori part; yang dipilih dibuka jadi daftar pilihannya
+      const ada = Object.keys(PART).filter((k) => m.slot[k] && this._pilihanPart(k, m.slot[k]).length > 1);
+      const nilai = (k) => (this._pilihanPart(k, m.slot[k]).some(([v]) => v === d[k]) ? d[k] : null);
+      if (this.slot && !ada.includes(this.slot)) this.slot = null;
+      if (this.slot) {
+        frag.length = 0;
+        const list = this._el('div', 'daftar');
+        for (const [v, nama, ket] of this._pilihanPart(this.slot, m.slot[this.slot])) {
+          const b = this._btn('', '', () => this._pasang(pilih(this.slot, v), this.slot), nilai(this.slot) === v);
+          b.append(this._el('b', '', nama), this._el('small', '', ket));
+          list.append(b);
         }
-        frag.push(this._grup('Body Package', row));
-      }
-      if (m.slot.kap) {
-        const row = this._el('div', 'seg-row');
-        row.append(
-          this._btn('Body Colour', '', () => this._pasang(pilih('kap', null), 'kap'), !d.kap),
-          this._btn('Carbon', '', () => this._pasang(pilih('kap', 'karbon'), 'kap'), d.kap === 'karbon'),
-        );
-        frag.push(this._grup('Hood', row));
-      }
-      for (const k in SLOT) {
-        if (!m.slot[k]) continue;
-        const list = m.slot[k], asli = list.includes('asli') ? 'asli' : list[0], kini = d[k] || asli;
-        const row = this._el('div', 'seg-row wrap');
-        for (const v of [asli, ...list.filter((x) => x !== asli), 'tanpa']) {
-          row.append(this._btn(NAMA[v] || v, '', () => this._pasang(pilih(k, v === asli ? null : v), k), kini === v));
+        frag.push(this._grup(PART[this.slot].nama, list));
+        frag.push(this._navBtn('All Parts', '', () => { this.slot = null; this._gambar(); this._sudut('paket'); }, 'kembali'));
+      } else {
+        if (ada.length) {
+          const kit = Object.fromEntries(ada.filter((k) => this._pilihanPart(k, m.slot[k]).some(([v]) => v === KIT[k])).map((k) => [k, KIT[k]]));
+          const kosong = Object.fromEntries(Object.keys(PART).map((k) => [k, null])), row = this._el('div', 'seg-row wrap2');
+          row.append(
+            this._btn('Full Kit', '', () => this._pasang({ ...d, ...kosong, ...kit }, 'paket'), Object.keys(kit).every((k) => d[k] === kit[k])),
+            this._btn('Remove All', '', () => this._pasang({ ...d, ...kosong }, 'paket'), ada.every((k) => nilai(k) === null)),
+          );
+          row.append(this._btn(this.terbongkar ? 'Assemble' : 'Explode', 'lebar-penuh', () => { this.terbongkar = !this.terbongkar; this.bongkar?.(this.terbongkar); this._gambar(); this._sudut(this.terbongkar ? 'bongkar' : 'paket'); }, this.terbongkar));
+          frag.push(row);
         }
-        frag.push(this._grup(SLOT[k], row));
+        for (const k of ada) {
+          const kini = this._pilihanPart(k, m.slot[k]).find(([v]) => v === nilai(k));
+          frag.push(this._navBtn(PART[k].nama, kini[1], () => { this.slot = k; this._gambar(); this._sudut(k); }, 'ramping'));
+        }
+        frag.push(this._navBtn('Back', '', () => { this.halaman = 'work'; if (this.terbongkar) { this.terbongkar = false; this.bongkar?.(false); } this._gambar(); this._sudut('work'); }, 'kembali'));
       }
-      if (!Object.keys(s.paket).length && !Object.keys(m.slot).length) {
-        frag.push(this._el('p', 'ket', 'Model ini hanya memiliki bodi standar.'));
-      }
-      frag.push(this._navBtn('Back', '', () => { this.halaman = 'work'; this._gambar(); this._sudut('work'); }, 'kembali'));
     } else if (this.halaman === 'upgrades') {
       const specs = [
         ['Engine & ECU', 'upMesin', UPGRADE_SPECS.mesin],

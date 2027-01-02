@@ -115,7 +115,7 @@ export function sederhanakan(g, sel) {
     jml[j]++; for (let q = 0; q < 3; q++) { p[j * 3 + q] += P[a + q]; nn[j * 3 + q] += N[a + q]; } id[i] = j;
   }
   for (let j = 0; j < jml.length; j++) { const l = Math.hypot(nn[j * 3], nn[j * 3 + 1], nn[j * 3 + 2]) || 1; for (let q = 0; q < 3; q++) { p[j * 3 + q] /= jml[j]; nn[j * 3 + q] /= l; } }
-  const I = [], ada = new Set(); for (let i = 0; i < n; i += 3) { const a = id[i], b = id[i + 1], d = id[i + 2]; if (a === b || b === d || a === d) continue; const lo = Math.min(a, b, d), hi = Math.max(a, b, d), k = (lo * 131072 + a + b + d - lo - hi) * 131072 + hi; if (ada.has(k)) continue; ada.add(k); I.push(a, b, d); }
+  const I = [], ada = new Set(), X = g.index?.array, m = X ? X.length : n; for (let i = 0; i < m; i += 3) { const a = id[X ? X[i] : i], b = id[X ? X[i + 1] : i + 1], d = id[X ? X[i + 2] : i + 2]; if (a === b || b === d || a === d) continue; const lo = Math.min(a, b, d), hi = Math.max(a, b, d), k = (lo * 131072 + a + b + d - lo - hi) * 131072 + hi; if (ada.has(k)) continue; ada.add(k); I.push(a, b, d); }
   const o = new THREE.BufferGeometry(), at = (k, v) => o.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); at('position', p); at('normal', nn); at('color', c); at('aSifat', s); o.setIndex(I); o.userData.awet = true; return o;
 }
 
