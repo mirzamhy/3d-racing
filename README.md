@@ -14,13 +14,51 @@ Menyusun ulang: `cd alat`, lalu `python ambil_koridor.py` (mengunduh yang belum 
 
 ## Mobil dan garasi
 
-Delapan mobil jalan raya dalam tiga kelas (`js/katalog.js`): M4 Competition, 296 GTB, Huracán EVO, AMG GT R (Super); Skyline R34, GR86, M3 E30 (Sport); Brio RS (Harian). Gaya GT3 menjadi paket bodi yang dipasang di garasi untuk empat mobil kelas Super. Lawan selalu sekelas.
+Delapan mobil jalan raya dalam tiga kelas (`js/katalog.js`): M4 Competition, 296 GTB, Huracán EVO, AMG GT R (Super); Skyline R34, GT86, M3 E30 (Sport); Brio RS (Harian). Lawan selalu sekelas.
 
-Garasi (`js/garasi.js`, ruangannya `js/ruang_garasi.js`): warna dan jenis cat, velg mobil lain, warna velg, kaca film, tinggi bodi, paket bodi, sayap dan bagian aero, serta peningkatan mesin, ban, rem, dan bobot. Pilihan disimpan di peramban.
+Garasi (`js/garasi.js`, ruangannya `js/ruang_garasi.js`): warna dan jenis cat, velg mobil lain, warna velg, kaca film, tinggi bodi, body part, serta peningkatan mesin, ban, rem, dan bobot. Pilihan disimpan di peramban.
 
-Model rinci ada di `3d-studio-lab/models` (bodi kelas Super di `gt_jalan`, kabin semua mobil di `kabin_jalan`). Untuk game dirakit ulang dengan:
+### Body part
+
+Tiap mobil tersusun dari panel yang bisa dibongkar pasang satu per satu di garasi, halaman Parts:
+
+| Kelompok | Part | Pilihan |
+|---|---|---|
+| Panel | Front Bumper, Hood, Front Fenders, Doors, Rear Quarters, Roof, Trunk, Rear Bumper, Mirrors | Standar, Carbon; Hood juga Vented |
+| Panel lebar | Front Bumper, Front Fenders, Rear Quarters, Rear Bumper | Wide, Extra Wide, versi karbonnya |
+| Aero | Front Splitter, Canards, Side Skirts, Rear Wing, Diffuser | menurut part, termasuk tanpa |
+
+`Explode` membongkar mobil sampai rangka gelapnya terlihat, `Full Kit` memasang satu set lengkap, `Remove All` mengembalikan ke standar. Part yang baru dipilih meluncur ke tempatnya. Tiap part mengubah bobot, gaya tekan, laju puncak, atau cengkeraman; angkanya di `PART` pada `js/katalog.js`.
+
+Cara kerjanya:
+
+- `alat/panel.py` membagi bodi menurut garis panel aslinya dan membuat sisi kiri sebagai cermin sisi kanan. Yang tidak dicerminkan hanya tulisan, pelat, emblem, tutup bensin, dan knalpot.
+- Setiap pilihan berakhir di garis potong yang sama, jadi part apa pun pas tanpa celah.
+- Carbon memakai bentuk panel yang sama. Wide dan Extra Wide dihitung di peramban oleh `js/lebar.js` dengan satu rumus geser untuk semua panel, sehingga sambungannya tetap rapat walau hanya satu part yang diganti. Roda ikut keluar.
+- Saat balapan semua panel digabung lagi per bahan supaya ringan.
+
+Splitter, canard, skirt, diffuser, sayap, dan kap berventilasi dibuat `alat/part.py`, yang mengukur permukaan bodi tiap mobil dengan sinar lalu membentuk part mengikuti lekuknya. Hasilnya `assets/models/part/<id>.glb`. Buat ulang setiap kali GLB mobilnya berubah:
+
+    blender --factory-startup -b --python alat/part.py -- <id> assets/models/<id>.glb assets/models/part/<id>.glb
+
+### Asal bodi
+
+| Mobil | Bodi luar | Lisensi |
+|---|---|---|
+| M4 Competition dan kit-nya | Seatla Morake (BlenderKit) | CC0 |
+| GT86 | F.Z Studio (BlenderKit) | CC0 |
+| Skyline R34 | [ARjun.JS](https://sketchfab.com/3d-models/gtr-r34-f040d64eefbb41fc9766aef2fd1f0f0a) | CC BY 4.0 |
+| M3 E30 | [Artem P / temp0.crazy](https://sketchfab.com/3d-models/bmw-m3-e30-6d67d12a2abe4e119842f65e46fa2f67) | CC BY 4.0 |
+| AMG GT R | [KrystofKlestil](https://sketchfab.com/3d-models/amg-merc-gt-a100d545462848549dfb707764e697a4) | CC BY 4.0 |
+| 296 GTB, Huracán EVO, Brio RS | Buatan sendiri | |
+
+Kelima bodi dari luar sudah diubah: ukuran, bahan, kaca, roda, kabin, dan pemisahan part.
+
+Model rinci ada di `3d-studio-lab/models` (bodi berlisensi terbuka di `mobil_terbuka`, 296 dan Huracán di `gt_jalan`, kabin semua mobil di `kabin_jalan`). Untuk game dirakit ulang dengan:
 
 - `sh alat/rakit.sh <folder> <id...>`: menyederhanakan, menambal, dan menyatukan bodi, kabin, dan roda menjadi satu GLB per mobil
+- `python alat/haluskan_normal.py <masuk.glb> <keluar.glb> <jari-jari>`: meratakan arah pantulan cat tanpa mengubah bentuk
+- `python alat/rata.py <masuk.glb> <keluar.glb> <id>`: meratakan lekukan kecil di daerah yang didaftar per mobil
 - `blender --factory-startup -b --python alat/rakit_velg.py -- assets/models/velg.glb <id>=<berkas.glb> ...`: mengumpulkan velg semua mobil
 
 ## Bahan hasil pindai
@@ -85,6 +123,8 @@ Untuk mengukur kelancaran, pasang `DPR=1.5`: layar 1920×1200 dengan skala 150% 
 | `node uji/bebas.mjs <folder> <awalan> <rute> <waktu> <s:lat:tinggi:serong:dongak,...>` | Foto kamera bebas di tepi jalan |
 | `node uji/mobil.mjs <folder> <mobil,...> [waktu] [garasi,kejar,kokpit]` | Foto tiap mobil di garasi, kamera kejar, dan kokpit |
 | `node uji/velg.mjs <folder>` | Tukar velg lewat tombol garasi, termasuk garasi yang segera dibuka lagi |
+| `node uji/part.mjs [mobil,...]` | Memasang dan melepas semua part lewat tombol garasi; bentuk dan angka fisik harus ikut berubah, simpanan lama tidak boleh galat |
+| `node uji/bongkar.mjs <folder> <mobil,...> <langkah>` | Memotret part, kit, dan mode bongkar di garasi |
 | `node uji/tangan.mjs <folder> <mobil,...>` | Tangan di setir saat lurus dan berbelok |
 | `node uji/hud_baru.mjs <folder>`, `hud_beban.mjs` | Foto HUD dan peta; beban HUD |
 | `node uji/tata_letak.mjs <folder>` | Menu tidak meluber pada lima ukuran jendela |
