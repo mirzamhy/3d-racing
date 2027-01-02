@@ -31,5 +31,6 @@ def rakit(H,masuk,keluar):
     rc.geser_tempelan(M,U,'Slot_bagasi_asli','T_Nama2',semua,.0015)
     for p,k in K.items():
         for b,(X,N,T) in k.hasil().items(): M.tambah(SLOT[p],b,*pasang.cermin(pasang.ke(X),pasang.kn(N),T[:,::-1]))
+    rc.balik_gambar(M,'Slot_spatbor_asli','T_emblem')
     M.simpan(keluar); print('segitiga',a,'->',M.segitiga()); return M
 if __name__=='__main__': jaring.muat(sys.argv[1],**jf.LAMA); rakit(pelat.hitung(jf.bangun(),jf.PETUNJUK,jf.MATI,jf.CELAH),sys.argv[1],sys.argv[2])

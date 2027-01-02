@@ -142,6 +142,13 @@ def buang_tembus(M,U,simpul,bahan,syarat=None,batas=.004,jauh=.05,sisi=.03):
         if len(T): q['indices']=M._tulis(T.astype('<u4').ravel(),5125,'SCALAR',sasaran=34963)
         else: M.prim(simpul).remove(q)
     print('tembus dibuang',simpul,bahan,n); return n
+def balik_gambar(M,simpul,bahan):
+    """Gambar bertulisan di sisi kiri hasil cermin terbaca terbalik: balik arah mendatarnya."""
+    from pasang import pandang; n=0
+    for q in M.prim(simpul):
+        if M.nm[q['material']]!=bahan: continue
+        X=M.ambil(q)[0]; uv=pandang(M.j,M.B,q['attributes']['TEXCOORD_0']).astype('<f4').copy(); k=X[:,0]<0; uv[k,0]=1-uv[k,0]; q['attributes']=dict(q['attributes'],TEXCOORD_0=M._tulis(uv,5126,'VEC2')); n+=int(k.sum())
+    print('gambar dibalik',simpul,bahan,n)
 def ganti_bahan(M,simpul,dari,ke_,syarat):
     """Segitiga berbahan `dari` yang titik tengah dan arah hadapnya memenuhi syarat(X,f) pindah ke bahan `ke_`."""
     n=0
