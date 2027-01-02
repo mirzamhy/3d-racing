@@ -19,7 +19,6 @@ DAERAH = {
         dict(simpul='samping|pintu', arah=(1, 0, 0), pusat=(.93, .62, .46), a=.12, b=.26, gel=.34, syarat=lambda P, N, s: (P[:, 0] > .895) & (N[:, 0] > .6)),
     ],
     'honda_brio_rs': [dict(simpul='bemper', arah=(.5, .1, -.85), pusat=(.60, .56, -1.70), a=.22, b=.36, gel=.26)],
-    'lamborghini_huracan': [dict(simpul='bemper|kap', arah=(0, .5, -.86), pusat=(.25, .55, -2.1), a=.50, b=.75, gel=.50), dict(simpul='kap', arah=(0, .93, -.36), pusat=(.15, .74, -1.72), a=.48, b=.72, gel=1.0), dict(simpul='samping', arah=(.45, .85, .25), pusat=(.60, .85, 1.93), a=.07, b=.17, gel=.30)],
 }
 PANEL = re.compile(r'Bodi|Slot_(?!lebar)[a-z]+_'); C = np.array([-1., 1, 1])
 def ratakan_tengah(P, F, log):

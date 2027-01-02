@@ -59,7 +59,7 @@ Model rinci ada di `3d-studio-lab/models` (bodi berlisensi terbuka di `mobil_ter
 - `sh alat/rakit.sh <folder> <id...>`: menyederhanakan, menambal, dan menyatukan bodi, kabin, dan roda menjadi satu GLB per mobil
 - `python alat/haluskan_normal.py <masuk.glb> <keluar.glb> <jari-jari>`: meratakan arah pantulan cat tanpa mengubah bentuk
 - `python alat/rata.py <masuk.glb> <keluar.glb> <id>`: meratakan lekukan kecil di daerah yang didaftar per mobil
-- `python alat/lipat.py <masuk.glb> <keluar.glb> <id>`: memotong segitiga tepat di garis lipatan bodi dan mengencangkan bidang di dua sisinya, supaya garis bahu, pinggul, dan kap tampak tajam (sekarang untuk Huracán)
+- `python alat/lipat.py <masuk.glb> <keluar.glb> <id>`: menghitung ulang tiap zona bodi sebagai bidang kencang yang hanya patah di garis lipatan, lalu melebarkan celah antarpanel dan memberi dasar gelap (sekarang untuk Huracán)
 - `blender --factory-startup -b --python alat/rakit_velg.py -- assets/models/velg.glb <id>=<berkas.glb> ...`: mengumpulkan velg semua mobil
 
 ## Bahan hasil pindai
