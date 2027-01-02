@@ -8,7 +8,7 @@ try {
   // ringkasan mobil pemain: jumlah segitiga, jumlah bahan karbon, dan angka fisik yang dipengaruhi part
   await b.js(`window.ringkas=()=>{ const r=__apex.s.racers.find((q)=>q.state===__apex.s.pemain), f=r.state.spec.physics; let t=0, karbon=0; const B=new Set(); r.mobil.bongkar(0); r.mobil.root.traverseVisible((o)=>{ if(o.isMesh){ t+=(o.geometry.index||o.geometry.attributes.position).count; B.add(o.material.uuid); const S=o.geometry.attributes.aSifat; if(S) for(let i=0;i<S.count;i++) if(Math.round(S.getZ(i))===5) karbon++; const k=o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox); if(!Number.isFinite(k.min.x+k.max.z)) throw new Error('bentuk rusak '+o.name); } }); return { t, karbon, bahan:B.size, kg:f.mass, tekan:+f.aeroDownforce.toFixed(5), id:r.state.spec.id }; };
     window.klik=(teks)=>{ const e=[...document.querySelectorAll('#garasi-isi button')].find((x)=>(x.querySelector('b,span')?.textContent||x.textContent).trim()===teks || x.textContent.trim()===teks); if(!e) throw new Error('tombol '+teks+' tidak ada: '+[...document.querySelectorAll('#garasi-isi button')].map((x)=>x.textContent).join('|')); e.click(); };
-    window.tunggu=()=>new Promise((r)=>setTimeout(r,60));`);
+    window.tunggu=()=>new Promise((r)=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(r)),60));`);
   for (const id of daftar) {
     const H = await b.js(`const a=__apex, h=[]; a.garasi.simpanan={}; await a.pilihMobil('${id}'); if(a.s.mode!=='garasi') a.bukaGarasi(); a.garasi.buka('${id}','parts'); await new Promise((r)=>setTimeout(r,500)); const awal=ringkas();
       const kategori=[...document.querySelectorAll('#garasi-isi .ramping')].map((x)=>x.querySelector('b,span')?.textContent||x.firstChild.textContent);
