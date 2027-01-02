@@ -3,7 +3,8 @@ import os,sys,numpy as np; sys.path.append(os.path.join(os.path.dirname(os.path.
 from haluskan_normal import baca,tulis,pandang as _p
 pandang=lambda j,B,a:_p(j,B,a).copy()
 from scipy.sparse import csr_matrix; from scipy.sparse.csgraph import connected_components
-ke=lambda P: np.c_[P[:,0],P[:,2]-.003,P[:,1]-1.31]; kn=lambda N: N[:,[0,2,1]]
+GESER=[.003,1.31]                                                            # (dz, ds) sumbu sumber ke sumbu gim; diganti per mobil
+ke=lambda P: np.c_[P[:,0],P[:,2]-GESER[0],P[:,1]-GESER[1]]; kn=lambda N: N[:,[0,2,1]]
 def cermin(X,N,T): return np.vstack([X,X*[-1,1,1]]),np.vstack([N,N*[-1,1,1]]),np.vstack([T,T[:,::-1]+len(X)])
 class Mobil:
     def __init__(s,f): s.j,s.B=baca(f); s.no={o['name']:o for o in s.j['nodes']}; s.mt={m['name']:i for i,m in enumerate(s.j['materials'])}; s.nm=[m['name'] for m in s.j['materials']]

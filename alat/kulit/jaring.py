@@ -2,21 +2,31 @@
 import os, json, struct, numpy as np
 from scipy.spatial import cKDTree
 H={k:np.array(v) for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'garis_huracan.json'))).items()}; P=lambda *a: np.array(a,float); R=lambda L:np.asarray(L)[::-1]
-def lama(f):
+def lama(f,ds=1.31,dz=.003,bahan=('Cat',),luar=False):
     """Permukaan cat versi lama (sumbu sumber) sebagai petunjuk isi bidang: titik dan normal."""
-    b=open(f,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); d=b[28+n:]; X,N=[],[]
+    b=open(f,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); d=b[28+n:]; X,N,F=[],[],[]
     def acc(i):
         a=j['accessors'][i]; v=j['bufferViews'][a['bufferView']]; t={5126:'<f4',5123:'<u2',5125:'<u4',5122:'<i2',5120:'i1'}[a['componentType']]; k={'VEC3':3,'SCALAR':1,'VEC4':4,'VEC2':2}[a['type']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); st=v.get('byteStride') or np.dtype(t).itemsize*k
         r=np.frombuffer(d,np.uint8)[o:]; q=np.lib.stride_tricks.as_strided(r,(a['count'],st),(1*st,1)) ; return np.frombuffer(q[:,:np.dtype(t).itemsize*k].tobytes(),t).reshape(a['count'],k).astype(float)
     for o in j['nodes']:
         if 'mesh' in o and (o['name'].startswith('Slot_') and not 'spion' in o['name'] or o['name']=='Bodi'):
             for q in j['meshes'][o['mesh']]['primitives']:
-                if j['materials'][q['material']]['name']=='Cat': X.append(acc(q['attributes']['POSITION'])); N.append(acc(q['attributes']['NORMAL']))
-    X,N=np.vstack(X),np.vstack(N); k=X[:,0]>-1e-4; X,N=X[k],N[k]; return np.c_[X[:,0],X[:,2]+1.31,X[:,1]+.003],np.c_[N[:,0],N[:,2],N[:,1]]
+                if j['materials'][q['material']]['name'] in bahan: X.append(acc(q['attributes']['POSITION'])); N.append(acc(q['attributes']['NORMAL'])); F.append(acc(q['indices']).astype(int).reshape(-1,3)+sum(map(len,X[:-1])))
+    X,N=np.vstack(X),np.vstack(N)
+    if luar: i=muka_luar(X,np.vstack(F)); X,N=X[i],N[i]
+    k=X[:,0]>-1e-4; X,N=X[k],N[k]; return np.c_[X[:,0],X[:,2]+ds,X[:,1]+dz],np.c_[N[:,0],N[:,2],N[:,1]]
+def muka_luar(X,T,r=.035):
+    """Titik milik muka luar saja: bibir lipatan dan lapisan dalam membelakangi arah rata-rata sekitarnya."""
+    g=np.cross(X[T[:,1]]-X[T[:,0]],X[T[:,2]]-X[T[:,0]]); a=np.linalg.norm(g,axis=1); n=g/(a[:,None]+1e-12); c=X[T].mean(1); Q=cKDTree(c).query_ball_point(c,r); ok=np.ones(len(c),bool)
+    for _ in range(3):
+        M=np.zeros_like(n)
+        for i,q in enumerate(Q): q=np.array(q); q=q[ok[q]]; M[i]=(n[q]*(a[q]*np.exp(-((c[q]-c[i])**2).sum(1)*4/r**2))[:,None]).sum(0) if len(q) else n[i]
+        ok=(n*M).sum(1)>.5*np.linalg.norm(M,axis=1)
+    return np.unique(T[ok])
 LX=LN=LT=None
-def muat(f):
-    """Baca GLB lama; wajib dipanggil sebelum bangun()."""
-    global LX,LN,LT; LX,LN=lama(f); LN=LN/np.linalg.norm(LN,axis=1)[:,None]; LT=cKDTree(LX)
+def muat(f,**k):
+    """Baca GLB lama; wajib dipanggil sebelum bangun(). ds,dz: letak as depan di sumbu gim."""
+    global LX,LN,LT; LX,LN=lama(f,**k); LN=LN/np.linalg.norm(LN,axis=1)[:,None]; LT=cKDTree(LX)
 def tempel(Q,arah=None):
     """Tarik titik ke permukaan lama (bidang singgung rata-rata tetangga)."""
     Q=np.atleast_2d(Q).copy()
@@ -33,6 +43,17 @@ def licin(*p,n=80):
     p=np.array(p,float); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1)**.5)]; return CubicSpline(s,p,bc_type='natural')(np.linspace(0,s[-1],n))
 def potong(L,a,b): i,j=(int(np.linalg.norm(L-np.asarray(q),axis=1).argmin()) for q in (a,b)); return L[i:j+1] if i<=j else L[j:i+1][::-1]
 def di(L,k,v): L=np.asarray(L); i=int(np.abs(L[:,k]-v).argmin()); return L[i]
+def urai(J,nama,putaran=400):
+    """Susun ulang titik isi petak yang tepinya menjorok ke dalam dengan persamaan Winslow, supaya garis petak tidak saling menyilang."""
+    V=np.array(J.V)
+    for n in nama.split():
+        G=J.kisi[n]; X=V[G]; c=X[:-1,:-1],X[:-1,1:],X[1:,1:],X[1:,:-1]; f=np.cross(c[2]-c[0],c[3]-c[1]).sum((0,1)); f/=np.linalg.norm(f); a=np.cross(f,[0,0,1.] if abs(f[2])<.9 else [0,1.,0]); a/=np.linalg.norm(a); b=np.cross(f,a); Q=np.stack([X@a,X@b,X@f],2)
+        for _ in range(putaran):
+            u=(Q[1:-1,2:]-Q[1:-1,:-2])/2; v=(Q[2:,1:-1]-Q[:-2,1:-1])/2; A=(v[...,:2]**2).sum(2)[...,None]; B=(u[...,:2]*v[...,:2]).sum(2)[...,None]; C=(u[...,:2]**2).sum(2)[...,None]; uv=(Q[2:,2:]-Q[2:,:-2]-Q[:-2,2:]+Q[:-2,:-2])/4
+            Y=(A*(Q[1:-1,2:]+Q[1:-1,:-2])+C*(Q[2:,1:-1]+Q[:-2,1:-1])-2*B*uv)/(2*(A+C)+1e-12); Q[1:-1,1:-1]+=.7*(Y-Q[1:-1,1:-1])
+        X=Q[...,:1]*a+Q[...,1:2]*b+Q[...,2:]*f
+        for i,x in zip(G[1:-1,1:-1].ravel(),X[1:-1,1:-1].reshape(-1,3)): J.V[i]=x
+    return J
 def seragam(J):
     """Samakan arah putar semua petak (tepi bersama harus dilalui berlawanan arah), muka menghadap keluar."""
     from collections import defaultdict
@@ -55,7 +76,7 @@ def seragam(J):
             for p in L: balik[p]=not balik[p]
     J.M=[q[::-1] if balik[p] else q for q,p in zip(J.M,J.nama)]; print('petak dibalik:',[p for p in nm if balik[p]]); return J
 class Jaring:
-    def __init__(m): m.V=[]; m.K={}; m.M=[]; m.MP=[]; m.simpul={}; m.nama=[]
+    def __init__(m): m.V=[]; m.K={}; m.kisi={}; m.M=[]; m.MP=[]; m.simpul={}; m.nama=[]; m.tengah=('cKap','cHid','atp')
     def titik(m,p,grup):
         for i,(q,g) in m.simpul.items():
             if g==grup and np.linalg.norm(q-p)<.006: return i
@@ -80,7 +101,7 @@ class Jaring:
                 p=(1-v)*A[i]+v*C[i]+(1-u)*D[j]+u*B[j]-((1-u)*(1-v)*A[0]+u*(1-v)*A[-1]+(1-u)*v*C[0]+u*v*C[-1]); m.V.append(p); G[j,i]=len(m.V)-1
         for j in range(nv-1):
             for i in range(nu-1): m.M.append([G[j,i],G[j,i+1],G[j+1,i+1],G[j+1,i]]); m.MP.append(panel or nama); m.nama.append(nama)
-        return G
+        m.kisi[nama]=G; return G
 def bangun():
     J=Jaring(); k=J.kurva; h=H
     E0,KS,N0,NB,N3,KK,NC,WC,wB,qF,Dt,D2,Db,Pb,D0,Pu,A0,A1,F1,Mk,Sp,TL,Bk,B3,S1,S2,K1,T,BB,RA,RB,SA,SB,LU,BL,AE,AR0,AR1,AZ,BU,BT,BK_,BD,WT,WTC,RC,kk=(h[q] for q in 'E0 KS N0 NB N3 KK NC WC wB qF Dt D2 Db Pb D0 Pu A0 A1 F1 Mk Sp TL Bk B3 S1 S2 K1 T BB RA RB SA SB LU BL AE AR0 AR1 AZ BU BT BK_ BD WT WTC RC kk'.split())

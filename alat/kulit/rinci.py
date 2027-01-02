@@ -119,12 +119,56 @@ def rinci(M,K,H,tepi):
     # ---- buang yang lama
     M.buang('Slot_pintu_asli','Cat'); M.buang('Slot_pintu_asli','Gelap'); print('tutup bensin lama',M.buang('Slot_samping_asli','Gelap'),'terowongan lama',M.buang('Slot_samping_asli','Hitam'))
     return satu,satu_cermin,U
+def tenggelamkan(M,U,simpul,bahan,syarat=None,dalam=.004,jauh=.03,sisi=.007):
+    """Dorong titik rumah lubang yang menembus keluar kulit baru ke balik kulit."""
+    from pasang import ke,GESER; n=0
+    for q in list(M.prim(simpul)):
+        if M.nm[q['material']]!=bahan: continue
+        X,N,T=M.ambil(q); X=X.astype(float); S=np.c_[np.abs(X[:,0]),X[:,2]+GESER[1],X[:,1]+GESER[0]]; d,i=U.t.query(S); c,m=U.P[i],U.N[i]; h=((S-c)*m).sum(1); samping=np.linalg.norm(S-c-m*h[:,None],axis=1); g=(h>-dalam)&(h<jauh)&(samping<sisi)
+        if syarat is not None: g&=syarat(X)
+        if not g.any(): continue
+        R=S[g]-m[g]*(h[g]+dalam)[:,None]; Y=ke(R); Y[:,0]*=np.where(X[g,0]<0,-1,1); X[g]=Y; q['attributes']=dict(q['attributes'],POSITION=M._tulis(X.astype('<f4'),5126,'VEC3',True)); n+=int(g.sum())
+    print('ditenggelamkan',simpul,bahan,n); return n
+def buang_tembus(M,U,simpul,bahan,syarat=None,batas=.004,jauh=.05,sisi=.03):
+    """Buang segitiga lapisan dalam yang menembus atau terlalu dekat ke kulit baru; letaknya memang tertutup kulit."""
+    from pasang import GESER; n=0
+    for q in list(M.prim(simpul)):
+        if M.nm[q['material']]!=bahan: continue
+        X,N,T=M.ambil(q); S=np.c_[np.abs(X[:,0]),X[:,2]+GESER[1],X[:,1]+GESER[0]].astype(float); P=np.vstack([S,S[T].mean(1)]); d,i=U.t.query(P); c,m=U.P[i],U.N[i]; h=((P-c)*m).sum(1); g=(h>-batas)&(h<jauh)&(np.linalg.norm(P-c-m*h[:,None],axis=1)<sisi)
+        if syarat is not None: g&=syarat(np.vstack([X,X[T].mean(1)]))
+        b=g[T].any(1)|g[len(X):]
+        if not b.any(): continue
+        n+=int(b.sum()); T=T[~b]
+        if len(T): q['indices']=M._tulis(T.astype('<u4').ravel(),5125,'SCALAR',sasaran=34963)
+        else: M.prim(simpul).remove(q)
+    print('tembus dibuang',simpul,bahan,n); return n
+def ganti_bahan(M,simpul,dari,ke_,syarat):
+    """Segitiga berbahan `dari` yang titik tengah dan arah hadapnya memenuhi syarat(X,f) pindah ke bahan `ke_`."""
+    n=0
+    for q in list(M.prim(simpul)):
+        if M.nm[q['material']]!=dari: continue
+        X,N,T=M.ambil(q); f=np.cross(X[T[:,1]]-X[T[:,0]],X[T[:,2]]-X[T[:,0]]); f=f/(np.linalg.norm(f,axis=1)[:,None]+1e-12); b=syarat(X[T].mean(1),f)
+        if not b.any(): continue
+        n+=int(b.sum()); M.prim(simpul).append(dict(q,material=M.mt[ke_],indices=M._tulis(T[b].astype('<u4').ravel(),5125,'SCALAR',sasaran=34963)))
+        if b.all(): M.prim(simpul).remove(q)
+        else: q['indices']=M._tulis(T[~b].astype('<u4').ravel(),5125,'SCALAR',sasaran=34963)
+    print('ganti bahan',simpul,dari,ke_,n)
 def geser_tempelan(M,U,simpul,bahan,syarat,naik):
     """Tempelkan lagi benda kecil (lencana, reflektor, sensor) ke kulit baru: tinggi relatifnya dijaga, paling tinggi `naik`."""
-    from pasang import ke,kn; n=0
+    from pasang import ke,kn,GESER; n=0
     for q in list(M.prim(simpul)):
         if M.nm[q['material']]!=bahan: continue
         X,N,T=M.ambil(q); g=syarat(X)
         if not g.any(): continue
-        S=np.c_[np.abs(X[g,0]),X[g,2]+1.31,X[g,1]+.003]; Q,m=U.dekat(S); h=((S-Q)*m).sum(1); h=h-np.median(h); h=np.clip(h,-naik*.5,naik)+naik; R=Q+m*h[:,None]; Y=ke(R); Y[:,0]*=np.where(X[g,0]<0,-1,1); X[g]=Y; q['attributes']=dict(q['attributes'],POSITION=M._tulis(X.astype('<f4'),5126,'VEC3',True)); n+=int(g.sum())
+        S=np.c_[np.abs(X[g,0]),X[g,2]+GESER[1],X[g,1]+GESER[0]]; Q,m=U.dekat(S); h=((S-Q)*m).sum(1); h=h-np.median(h); h=np.clip(h,-naik*.5,naik)+naik; R=Q+m*h[:,None]; Y=ke(R); Y[:,0]*=np.where(X[g,0]<0,-1,1); X[g]=Y; q['attributes']=dict(q['attributes'],POSITION=M._tulis(X.astype('<f4'),5126,'VEC3',True)); n+=int(g.sum())
     print('tempelan',simpul,bahan,n); return n
+def ikut_tepi(M,simpul,pasangan,U,bahan=None,luruh=None):
+    """Geser lampu, kaca, dan kisi lama supaya menempel ke tepi kulit baru.
+    pasangan: [(garis lama, garis baru)] berparameter sama; pergeseran tiap titik = rata-rata berbobot jarak dari pergeseran tepi. luruh: jarak pudar (m), kosong = seluruh benda ikut."""
+    from pasang import ke,GESER; A=np.vstack([a for a,_ in pasangan]); D=U.dekat(np.vstack([b for _,b in pasangan]))[0]-A; t=cKDTree(A); n=0; mak=0
+    for q in list(M.prim(simpul)):
+        if bahan is not None and M.nm[q['material']] not in bahan: continue
+        X,N,T=M.ambil(q); X=X.astype(float); S=np.c_[np.abs(X[:,0]),X[:,2]+GESER[1],X[:,1]+GESER[0]]; d,i=t.query(S,24); w=1/(d**2+.012**2)**1.5; e=(D[i]*(w/w.sum(1)[:,None])[...,None]).sum(1)
+        if luruh: e=e*np.exp(-(d[:,0]/luruh)**2)[:,None]
+        e[:,0]*=np.clip(S[:,0]/.02,0,1); Y=ke(S+e); Y[:,0]*=np.where(X[:,0]<0,-1,1); q['attributes']=dict(q['attributes'],POSITION=M._tulis(Y.astype('<f4'),5126,'VEC3',True)); n+=len(X); mak=max(mak,np.linalg.norm(e,axis=1).max())
+    print('ikut tepi',simpul,n,'titik, maks mm',round(mak*1000,1))

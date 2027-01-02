@@ -12,7 +12,7 @@ def jejak_id(ix,tk):
 class Bodi:
     def __init__(m,J,tingkat=3):
         V=np.array(J.V); n=len(V); t=np.zeros(n,bool)
-        for k in ('cKap','cHid','atp'): t[J.K[k]['ix']]=True
+        for k in J.tengah: t[J.K[k]['ix']]=True
         V[t,0]=0; cer=np.arange(n); q=np.flatnonzero(~t); cer[q]=n+np.arange(len(q)); F=np.array(J.M); F2=cer[F][:,::-1]; m.F=np.vstack([F,F2]); m.nh=len(F); N=n+len(q); m.n,m.N=n,N
         B=sp.csr_matrix((np.ones(N),(np.arange(N),np.r_[np.arange(n),q])),(N,n)); m.By=B; sx=np.r_[np.where(t,0.,1.),-np.ones(len(q))]; m.Bx=sp.diags(sx)@B
         T={}; W={}
@@ -48,7 +48,7 @@ class Bodi:
             # muka (c,b,e,f): e adalah tetangga b berikut
             out.append((a,b,r[0]))
         return np.array(out)
-def pecah(J,sam=(.05,.10),putaran=5,lam2=1.,lam3=1.,sp_isi=.010,cetak=True,isi_mati=()):
+def pecah(J,sam=(.05,.10),putaran=5,lam2=1.,lam3=1.,sp_isi=.010,cetak=True,isi_mati=(),jangkar=None):
     t0=time.time(); m=Bodi(J); n,N=m.n,m.N; A2,A3=m.tk[1]['A'],m.tk[2]['A']; X2,Y2=(A2@m.Bx).tocsr(),(A2@m.By).tocsr(); X3,Y3=(A3@m.Bx).tocsr(),(A3@m.By).tocsr(); print('tingkat',round(time.time()-t0,1),len(m.sudut)//2,'sudut')
     F2=m.tk[1]['F']; nh2=m.nh*16; S=m.lanjutan(1); sh=m.tk[1]['T']; A2c=A2.tocsc()
     # bobot tiap lipatan di tingkat 2: dari tepi kerangka asal
@@ -108,7 +108,7 @@ def pecah(J,sam=(.05,.10),putaran=5,lam2=1.,lam3=1.,sp_isi=.010,cetak=True,isi_m
         for ix,Kq,uq,lam,a_,pr in ((k,T[0],T[1],lam2,sam[0],np.zeros(len(k),bool)),(Ix,T[2],T[3],lam3,sam[1],par)):
             D=jar(ix,Kq,uq*lam**.5); f=sp.diags(np.where(pr,1.,1. if seragam else a_)); DX,DY=(f@D@X2).tocsr(),(f@D@Y2).tocsr(); gx,gy=(DX.T@DX).toarray(),(DY.T@DY).toarray(); G=np.zeros((3*n,3*n)); G[:n,:n]=gx; G[n:2*n,n:2*n]=gy; G[2*n:,2*n:]=gy; o.append((ix,D,~pr,G))
         return o
-    pen=penalti(None,.03)
+    pen=penalti(None,.03); q=p.reshape(3,-1); PA=np.c_[X2@q[0],Y2@q[1],Y2@q[2]]; jk=np.array([(jangkar or {}).get(nm[a],0) for a in pv[isi]]); ij=isi[jk>0]; jk=jk[jk>0]       # jangkar: petak yang letak titiknya di bidang kulit ditahan ke susunan awal
     for it in range(putaran):
         q=p.reshape(3,-1); P3=np.c_[X3@q[0],Y3@q[1],Y3@q[2]]; P2=np.c_[X2@q[0],Y2@q[1],Y2@q[2]]; r=np.zeros(3*n); G=sp.csr_matrix((3*n,3*n)); Gp=np.zeros((3*n,3*n))
         if it==1: pen=penalti(P2,None)
@@ -127,6 +127,7 @@ def pecah(J,sam=(.05,.10),putaran=5,lam2=1.,lam3=1.,sp_isi=.010,cetak=True,isi_m
         if it>0 or True:
             dd,i=jr.LT.query(P2[isi],8); ww=1/(dd+.004)**2; ww/=ww.sum(1)[:,None]; nr=(jr.LN[i]*ww[...,None]).sum(1); nr/=np.linalg.norm(nr,axis=1)[:,None]; cc=(jr.LX[i]*ww[...,None]).sum(1); rs=((cc-P2[isi])*nr).sum(1)
             sg=(dd[:,0]<.06)/spi/np.sqrt(1+(rs/.012)**2)*.35; B=nr*sg[:,None]; M=baris(X2,Y2,isi,B); G=G+M.T@M; r+=M.T@((cc*nr).sum(1)*sg)
+        for a in range(3 if len(ij) else 0): e=np.zeros(3); e[a]=1; B=(e-N2[ij]*N2[ij][:,a:a+1])*(.35/jk)[:,None]; M=baris(X2,Y2,ij,B); G=G+M.T@M; r+=M.T@(B*PA[ij]).sum(1)
         G=G+sp.identity(3*n)*reg; r=r+reg*p; Gd=G.toarray()+Gp; z=np.flatnonzero(m.t); Gd[z,z]+=1e6; pl=p; p=np.linalg.solve(Gd,r); cetak and print('putaran',it,'geser maks mm',round(float(np.abs(p-pl).max()*1000),1),round(time.time()-t0,1),flush=True)
     q=p.reshape(3,-1); m.P=q.T; m.P3=np.c_[X3@q[0],Y3@q[1],Y3@q[2]]
     if cetak:
@@ -149,7 +150,7 @@ def luruskan(J,m,rantai,r=.05):
         v=np.flatnonzero(lembar==lembar[ix[0]]); q,i=cKDTree(X).query(P[v]); e=D[i]*np.exp(-(q/r)**2)[:,None]; geser[v]+=e-N[v]*(e*N[v]).sum(1)[:,None]; print('celah',kk,'digeser maks mm',round(float(np.linalg.norm(d,axis=1).max()*1000),1))
     m.P3=P+geser
 PETUNJUK={'*':.04,'spatbor':.006,'pipi':.008,'hidung':.03,'pinggul':.009,'pintu_bawah':.012,'pintu_atas':.02,'dek':.02,'atap':.02}   # jarak percaya (m) tiap petak ke permukaan lama
-def hitung(lam2=.07,lam3=.7,**k):
-    """Bentuk jadi: kurva, petak, dan permukaan tiga tingkat yang dipakai perakit."""
-    J=jr.bangun(); m=pecah(J,lam2=lam2,lam3=lam3,sp_isi=PETUNJUK,isi_mati=('dinding','lantai','sirip','amb1','amb2','bingkai'),**{'sam':(.12,.2),**k}); luruskan(J,m,('dFa dFb dF2','pB','pB_')); T=m.tk
+def hitung(J=None,petunjuk=PETUNJUK,isi_mati=('dinding','lantai','sirip','amb1','amb2','bingkai'),celah=('dFa dFb dF2','pB','pB_'),lam2=.07,lam3=.7,**k):
+    """Bentuk jadi: kurva, petak, dan permukaan tiga tingkat yang dipakai perakit. Tanpa J: Huracan."""
+    J=J or jr.bangun(); m=pecah(J,lam2=lam2,lam3=lam3,sp_isi=petunjuk,isi_mati=isi_mati,**{'sam':(.12,.2),**k}); luruskan(J,m,celah); T=m.tk
     return dict(K={k:dict(ix=c['ix'],L=c['L']) for k,c in J.K.items()},nama=J.nama,MP=J.MP,P3=m.P3,n2=T[1]['A'].shape[0],n1=T[0]['A'].shape[0],F1=T[0]['F'][:m.nh*4],F2=T[1]['F'][:m.nh*16],F3=T[2]['F'],T3=set(T[2]['T']),T2=set(T[1]['T']),T1=set(T[0]['T']),nh=m.nh)

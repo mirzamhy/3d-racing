@@ -24,8 +24,8 @@ class Kumpul:
         for b,(P,Q,T,_) in s.d.items():
             P,Q,T=np.vstack(P),np.vstack(Q),np.vstack(T); U,i=np.unique(np.round(np.c_[P,Q],5),axis=0,return_inverse=True); i=i.ravel(); T=i[T]; X=U[:,:3]; a=np.linalg.norm(np.cross(X[T[:,1]]-X[T[:,0]],X[T[:,2]]-X[T[:,0]]),axis=1)>1e-9; T=T[a]; u,k=np.unique(T,return_inverse=True); o[b]=(X[u],sat(U[u,3:]),k.reshape(-1,3))
         return o
-def panel(H,lidah=.013,lapis=.010,tanpa_lidah=()):
-    """H keluaran selesai.hitung -> {panel: Kumpul}, garis tepi per panel"""
+def panel(H,lidah=.013,lapis=.010,tanpa_lidah=(),bebas=CELAH,bingkai=()):
+    """bebas: jarak mundur tepi yang tidak bersebelahan panel (kaca, lampu, lubang); 0 = tepat di garis. bingkai: nama kurva yang berbatasan dengan kaca, lampu, atau kisi; dinding dalamnya gelap seperti karet. H keluaran selesai.hitung -> {panel: Kumpul}, garis tepi per panel"""
     P=H['P3']; N3=normal_pecah(P,H['F3'],H['T3']); nh=H['nh']; N3=N3[:nh*64]; F3=H['F3'][:nh*64]
     nm=np.array(H['nama']); F2=H['F2']; X=P
     # normal di sudut muka tingkat 2 dari muka tingkat 3: anak ke-i muka f memegang titik sudut i
@@ -36,6 +36,7 @@ def panel(H,lidah=.013,lapis=.010,tanpa_lidah=()):
     for p in dict.fromkeys(H['MP']):
         f=F2[M2==p]; e=np.stack([f,np.roll(f,-1,1)],2).reshape(-1,2); s=np.sort(e,1); _,i,c=np.unique(s,axis=0,return_index=True,return_counts=True); i=i[c==1]; i=i[~(np.abs(X[e[i]][:,:,0]).max(1)<1e-5)]; B[p]=(f,i//4,i%4,e[i])
     semua={p:cKDTree((X[b[3][:,0]]+X[b[3][:,1]])/2) for p,b in B.items()}
+    bk=cKDTree(np.vstack([H['K'][q]['L'] for q in bingkai])) if len(bingkai) else None
     for p,(f,bf,bi,be) in B.items():
         K=hasil[p]=Kumpul(); n=N2[M2==p]; V=X.copy(); ng=defaultdict(lambda:np.zeros(3)); ar=defaultdict(list)
         mid=(X[be[:,0]]+X[be[:,1]])/2; nb=np.zeros(len(be),bool)
@@ -50,15 +51,16 @@ def panel(H,lidah=.013,lapis=.010,tanpa_lidah=()):
                 O[v]=l[0]
                 if abs(X[v,0])<1e-5: O[v]=sat(O[v]*[0,1,1])
             else: s=l[0]+l[1]; q=max(.45,np.linalg.norm(s)/2); O[v]=sat(s)/q
-        mun=p not in tanpa_lidah
-        for v,o in O.items(): V[v]=X[v]-o*(CELAH+JARI if mun else 0)
+        mun=p not in tanpa_lidah; dk=set(be[nb].ravel().tolist())
+        for v,o in O.items(): V[v]=X[v]-o*((CELAH if v in dk else bebas)+JARI if mun else 0)
         K.quad('Cat',V[f],n)
         if mun:
             th=np.radians([0,35,65,90]); oo=np.array([[O[a],O[b]] for a,b in be]); ne=np.stack([n[bf,bi],n[bf,(bi+1)%4]],1); so=sat(oo-(oo*ne).sum(2)[:,:,None]*ne); P0=V[be]; R=[];Q=[]
             for t in th: R.append(P0+oo*JARI*np.sin(t)-ne*JARI*(1-np.cos(t))); Q.append(sat(ne*np.cos(t)+so*np.sin(t)))
             for i in range(3): K.quad('Cat',np.stack([R[i][:,0],R[i][:,1],R[i+1][:,1],R[i+1][:,0]],1),np.stack([Q[i][:,0],Q[i][:,1],Q[i+1][:,1],Q[i+1][:,0]],1))
             D=R[3]-ne*(lidah-JARI); LQ,LN=np.stack([R[3][:,0],R[3][:,1],D[:,1],D[:,0]],1),np.stack([so[:,0],so[:,1],so[:,1],so[:,0]],1)
-            for b,k in (('Gelap',nb),('Cat',~nb)):                            # dinding celah antarpanel gelap, bibir roda dan tepi bebas tetap cat
+            kr=nb if bk is None else nb|(bk.query(mid)[0]<.012)
+            for b,k in (('Gelap',kr),('Cat',~kr)):                            # dinding celah antarpanel gelap, bibir roda dan tepi bebas tetap cat
                 if k.any(): K.quad(b,LQ[k],LN[k])
             if nb.any():                                                     # dasar celah
                 a=X[be]-ne*(lidah*.72); b=a-oo*(CELAH+JARI)*1.3; a=a+oo*.0004; K.quad('Gelap',np.stack([a[:,0],a[:,1],b[:,1],b[:,0]],1)[nb],np.stack([ne[:,0],ne[:,1],ne[:,1],ne[:,0]],1)[nb])
