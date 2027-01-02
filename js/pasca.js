@@ -11,6 +11,8 @@ export const N_BENDA = 10;
 
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _bidang = new THREE.Plane(), _q4 = new THREE.Vector4(), _k4 = new THREE.Vector4();
+
 export class Pasca {
   constructor(renderer) {
     this.renderer = renderer;
@@ -111,11 +113,11 @@ export class Pasca {
     // Wet-Road Screen-Space Reflection (SSR) & Puddle Shimmer (setengah resolusi -> 4x lebih cepat & refleksi lebih halus!)
     this.mSSR = mk({
       tC: null, tDepth: null, tV: null, uInv: this.vpInv, uVP: this.vp, uCamPos: new THREE.Vector3(),
-      uNear: 0.1, uFar: 100, uRes: new THREE.Vector2(), uBasah: 0, uHujan: 0, uWaktu: 0, uGarasi: 0,
+      uNear: 0.1, uFar: 100, uRes: new THREE.Vector2(), uBasah: 0, uHujan: 0, uWaktu: 0,
     }, /* glsl */ `
       varying vec2 vUv; ${DEPTH}
       uniform sampler2D tC, tV; uniform mat4 uInv, uVP; uniform vec3 uCamPos;
-      uniform vec2 uRes; uniform float uBasah, uHujan, uWaktu, uGarasi;
+      uniform vec2 uRes; uniform float uBasah, uHujan, uWaktu;
       vec3 posW(vec2 u) {
         float d = texture2D(tDepth, u).x;
         vec4 w = uInv * vec4(u * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
@@ -151,13 +153,12 @@ export class Pasca {
         if (dot(N, uCamPos - P) < 0.0) N = -N;
         if (N.y < 0.80) { gl_FragColor = vec4(0.0); return; }
 
-        // Genangan air kontras tinggi (cermin obsidian gaya Afterglow/A_VUepzxwGA) & riak tetesan hujan; mulus di lantai garasi indoor
+        // Genangan air kontras tinggi (cermin obsidian gaya Afterglow/A_VUepzxwGA) & riak tetesan hujan
         float nP = ns(P.xz * 0.09) * 0.60 + ns(P.xz * 0.28 + 4.3) * 0.40;
         float puddle = mix(smoothstep(0.24, 0.66, nP) * 0.86 + 0.14, 0.62 + 0.38 * smoothstep(0.16, 0.60, nP), uHujan);
-        puddle = mix(puddle, 0.90, uGarasi);
-        float rip = (ns(P.xz * 2.2 + vec2(uWaktu * 2.0, -uWaktu * 1.6)) - 0.5) * (0.010 + 0.020 * uHujan) * (1.0 - uGarasi);
-        float rip2 = sin(P.x * 13.0 + uWaktu * 14.0) * cos(P.z * 13.0 - uWaktu * 11.0) * 0.007 * uHujan * (1.0 - uGarasi);
-        vec2 rr = (uHujan > 0.1 && puddle > 0.35 && uGarasi < 0.5) ? riakSSR(P.xz * 0.95, uWaktu) * uHujan * smoothstep(0.35, 0.72, puddle) : vec2(0.0);
+        float rip = (ns(P.xz * 2.2 + vec2(uWaktu * 2.0, -uWaktu * 1.6)) - 0.5) * (0.010 + 0.020 * uHujan);
+        float rip2 = sin(P.x * 13.0 + uWaktu * 14.0) * cos(P.z * 13.0 - uWaktu * 11.0) * 0.007 * uHujan;
+        vec2 rr = (uHujan > 0.1 && puddle > 0.35) ? riakSSR(P.xz * 0.95, uWaktu) * uHujan * smoothstep(0.35, 0.72, puddle) : vec2(0.0);
         vec3 Nr = normalize(vec3(N.x + rip + rip2 + rr.x, N.y, N.z - rip + rip2 * 0.8 + rr.y));
 
         vec3 Vdir = normalize(P - uCamPos);
@@ -186,9 +187,9 @@ export class Pasca {
             vec2 uvM = cM.xy / cM.w * 0.5 + 0.5;
             vec2 uHit = (uvM.x > 0.01 && uvM.x < 0.99 && uvM.y > 0.01 && uvM.y < 0.99 && cM.w > linZ(textureLod(tDepth, uvM, 0.0).x)) ? uvM : uvR;
             vec3 s0 = clamp(textureLod(tC, uHit, 0.0).rgb, vec3(0.0), vec3(16.0));
-            vec3 s1 = clamp(textureLod(tC, clamp(uHit + vec2(0.0, mix(3.4, 1.5, uGarasi) * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
-            vec3 s2 = clamp(textureLod(tC, clamp(uHit - vec2(0.0, mix(2.2, 1.2, uGarasi) * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
-            vec3 s3 = clamp(textureLod(tC, clamp(uHit + vec2(0.0, mix(6.0, 2.4, uGarasi) * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
+            vec3 s1 = clamp(textureLod(tC, clamp(uHit + vec2(0.0, 3.4 * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
+            vec3 s2 = clamp(textureLod(tC, clamp(uHit - vec2(0.0, 2.2 * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
+            vec3 s3 = clamp(textureLod(tC, clamp(uHit + vec2(0.0, 6.0 * e.y), 0.002, 0.998), 0.0).rgb, vec3(0.0), vec3(16.0));
             reflCol = s0 * 0.42 + s1 * 0.28 + s2 * 0.16 + s3 * 0.14;
             float fade = smoothstep(0.0, 0.06, uHit.x) * smoothstep(1.0, 0.94, uHit.x) * smoothstep(0.0, 0.08, uHit.y) * smoothstep(1.0, 0.94, uHit.y);
             hit = fade;
@@ -201,9 +202,35 @@ export class Pasca {
           reflCol = textureLod(tC, lastUv, 0.0).rgb;
           hit = fade * 0.72;
         }
-        float fres = mix(0.16, 0.22, uGarasi) + mix(0.84, 0.78, uGarasi) * pow(max(1.0 - max(dot(-Vdir, Nr), 0.0), 0.0001), mix(2.4, 2.0, uGarasi));
-        float kRefl = clamp(fres * uBasah * puddle * hit * mix(0.95, 0.68, uGarasi) * smoothstep(190.0, 22.0, vel.w), 0.0, mix(0.90, 0.66, uGarasi));
+        float fres = 0.16 + 0.84 * pow(max(1.0 - max(dot(-Vdir, Nr), 0.0), 0.0001), 2.4);
+        float kRefl = clamp(fres * uBasah * puddle * hit * 0.95 * smoothstep(190.0, 22.0, vel.w), 0.0, 0.90);
         gl_FragColor = vec4(clamp(reflCol, vec3(0.0), vec3(16.0)), kRefl);
+      }`);
+
+    // Lantai garasi datar, jadi dipantulkan dengan kamera cermin sungguhan (bukan tebakan layar). Makin jauh benda dari lantai, makin lembut pantulannya.
+    this.cermin = { y: 0.04, cam: new THREE.PerspectiveCamera(), vp: new THREE.Matrix4(), inv: new THREE.Matrix4(), rt: null };
+    this.mCermin = mk({
+      tDepth: null, tV: null, tM: null, tMD: null, uNear: 0.1, uFar: 100, uInv: this.vpInv, uVPM: this.cermin.vp, uInvM: this.cermin.inv,
+      uCamPos: new THREE.Vector3(), uY: this.cermin.y, uSkala: 1, uAsp: 1.7, uKuat: 0,
+    }, /* glsl */ `
+      varying vec2 vUv; ${DEPTH}
+      uniform sampler2D tV, tM, tMD; uniform mat4 uInv, uVPM, uInvM; uniform vec3 uCamPos; uniform float uY, uSkala, uAsp, uKuat;
+      void main() {
+        float d = texture2D(tDepth, vUv).x; vec4 w = uInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); vec3 P = w.xyz / w.w;
+        float lantai = d < 0.9998 && texture2D(tV, vUv).z < 0.5 ? smoothstep(uY + 0.02, uY + 0.006, P.y) : 0.0;
+        if (lantai <= 0.0) { gl_FragColor = vec4(0.0); return; }
+        vec3 V = P - uCamPos; float jauh = length(V); V /= jauh;
+        vec4 c = uVPM * vec4(P.x, uY, P.z, 1.0); vec2 u = c.xy / c.w * 0.5 + 0.5;
+        // jarak pantul rata-rata di sekitar titik menentukan lebar kabur, supaya tepi benda tidak bergerigi
+        float s = 0.0; for (int i = 0; i < 5; i++) {
+          vec2 o = i == 0 ? vec2(0.0) : vec2(i < 3 ? (i == 1 ? 1.0 : -1.0) : 0.0, i < 3 ? 0.0 : (i == 3 ? 1.0 : -1.0)) * 0.008; vec2 q = clamp(u + o, 0.002, 0.998);
+          vec4 h = uInvM * vec4(q * 2.0 - 1.0, textureLod(tMD, q, 0.0).x * 2.0 - 1.0, 1.0); s += clamp(distance(h.xyz / h.w, P), 0.0, 12.0) * 0.2; }
+        float r = 0.020 * s / (jauh + s) * uSkala + 0.0010, lod = max(0.0, log2(r * 0.55 * float(textureSize(tM, 0).y))); vec3 warna = vec3(0.0); float n = 0.0;
+        for (int i = 0; i < 28; i++) { // cakram Vogel tetap: tanpa acak per piksel jadi tidak berbintik, mipmap mengisi sela antarsampel
+          float k = sqrt((float(i) + 0.5) / 28.0), a = float(i) * 2.3999632, g = exp(-2.0 * k * k); vec2 q = u + vec2(cos(a) / uAsp, sin(a) * 1.5) * k * r;
+          warna += min(textureLod(tM, clamp(q, 0.001, 0.999), lod).rgb, vec3(8.0)) * g; n += g; }
+        float fres = 0.20 + 0.80 * pow(max(1.0 + V.y, 0.0001), 2.0);
+        gl_FragColor = vec4(warna / n, clamp(fres * uKuat, 0.0, 0.66) * lantai);
       }`);
 
     this.mBlur = mk({ tC: null, tV: null, tAO: null, tSSR: null, uAO: 1, uSSR: 0, uRes: new THREE.Vector2(), uLangkah: 6 }, /* glsl */ `
@@ -395,6 +422,26 @@ export class Pasca {
 
   _pas(mat, tujuan) { this.layar.material = mat; this.renderer.setRenderTarget(tujuan); this.renderer.render(this.sc, this.cam); }
 
+  /** Memotret ruang garasi dari bawah lantai, lalu menulis warna dan kuat pantulnya ke rtSSR. */
+  _cerminLantai(scene, camera) {
+    const R = this.renderer, c = this.cermin, w = this.w >> 1, h = this.h >> 1, k = c.cam;
+    c.rt ||= new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+    if (c.rt.width !== w || c.rt.height !== h) c.rt.setSize(w, h);
+    // kamera dicerminkan terhadap bidang y = c.y; arah atasnya dibalik supaya urutan segitiga tetap benar
+    const e = camera.matrixWorld.elements, mata = _v1.setFromMatrixPosition(camera.matrixWorld), y = 2 * c.y - mata.y;
+    k.position.set(mata.x, y, mata.z); k.up.set(e[4], -e[5], e[6]); k.lookAt(mata.x - e[8], y + e[9], mata.z - e[10]);
+    k.near = camera.near; k.far = camera.far; k.updateMatrixWorld(); k.projectionMatrix.copy(camera.projectionMatrix);
+    // bidang dekat dimiringkan tepat ke lantai: benda di bawah lantai tidak ikut terpotret
+    _bidang.set(_v2.set(0, 1, 0), -c.y - 0.002).applyMatrix4(k.matrixWorldInverse); const p = k.projectionMatrix.elements, n = _bidang.normal;
+    _q4.set((Math.sign(n.x) + p[8]) / p[0], (Math.sign(n.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]);
+    _k4.set(n.x, n.y, n.z, _bidang.constant); _k4.multiplyScalar(2 / _k4.dot(_q4)); p[2] = _k4.x; p[6] = _k4.y; p[10] = _k4.z + 1; p[14] = _k4.w;
+    k.projectionMatrixInverse.copy(k.projectionMatrix).invert(); c.vp.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse); c.inv.copy(c.vp).invert();
+    R.setRenderTarget(c.rt); R.clear(); R.render(scene, k);
+    const s = this.mCermin.uniforms; s.tDepth.value = this.rt.depthTexture; s.tV.value = this.rtV.texture; s.tM.value = c.rt.texture; s.tMD.value = c.rt.depthTexture;
+    s.uCamPos.value.copy(mata); s.uNear.value = camera.near; s.uFar.value = camera.far; s.uAsp.value = w / h; s.uSkala.value = camera.projectionMatrix.elements[5]; s.uKuat.value = this.basah * 0.62;
+    this._pas(this.mCermin, this.rtSSR);
+  }
+
   render(scene, camera, dt) {
     const R = this.renderer; this._ukuran();
     const { w, h } = this; this.waktu = (this.waktu + dt) % 10;
@@ -419,12 +466,13 @@ export class Pasca {
     }
     // Garasi punya cahaya sendiri: pajanannya tetap, tidak ikut jam dan cuaca di luar
     { const g = this.garasiMode > 0.5, u = this.mAkhir.uniforms; u.uKurva.value = g ? 0 : this._kurva; u.uExp.value = (g ? 1.25 : this._baseExp) * (this.expMult || 1); }
-    const pakaiSSR = this.basah > 0.20 && this.kualitas.ssr !== false && (pakaiAO || this.garasiMode > 0.5);
-    if (pakaiSSR) {
+    const garasi = this.garasiMode > 0.5, pakaiSSR = this.basah > 0.20 && this.kualitas.ssr !== false && (pakaiAO || garasi);
+    if (pakaiSSR && garasi) this._cerminLantai(scene, camera);
+    else if (pakaiSSR) {
       const s = this.mSSR.uniforms;
       s.tC.value = this.rt.texture; s.tDepth.value = this.rt.depthTexture; s.tV.value = this.rtV.texture;
       s.uCamPos.value.copy(camera.position); s.uNear.value = camera.near; s.uFar.value = camera.far;
-      s.uRes.value.set(w >> 1, h >> 1); s.uBasah.value = this.basah; s.uHujan.value = this.hujan; s.uWaktu.value = this.waktu; s.uGarasi.value = this.garasiMode || 0;
+      s.uRes.value.set(w >> 1, h >> 1); s.uBasah.value = this.basah; s.uHujan.value = this.hujan; s.uWaktu.value = this.waktu;
       this._pas(this.mSSR, this.rtSSR);
     }
 
@@ -447,5 +495,5 @@ export class Pasca {
     for (const b of this.benda) if (b.kunci != null && b.kini) b.lama.copy(b.kini);
   }
 
-  dispose() { [this.rt, this.rtS, this.rtL, this.rtV, this.rtSSR, this.rtAO, this.rtAO2, this.rtB, ...this.mip, ...this.naik].forEach((r) => r.dispose()); }
+  dispose() { [this.rt, this.rtS, this.rtL, this.rtV, this.rtSSR, this.rtAO, this.rtAO2, this.rtB, ...(this.cermin.rt ? [this.cermin.rt] : []), ...this.mip, ...this.naik].forEach((r) => r.dispose()); }
 }

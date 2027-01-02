@@ -4,7 +4,7 @@ import { LANGIT } from './cahaya.js';
 /**
  * Ruang Showroom / Garasi Indoor 3D beton gelap (gaya A_VUepzxwGA):
  * - Nol PointLight / SpotLight tambahan -> 0 rekompilasi shader saat masuk/keluar garasi!
- * - Lantai epoksi gelap reflektif (memantulkan mobil & strip LED lewat CubeCamera + pasca.mSSR uGarasi).
+ * - Lantai epoksi gelap reflektif (dipantulkan kamera cermin di pasca.js, bidang y 0,04).
  * - Turntable bundar berbingkai cincin LED oranye-amber.
  * - 6 lampu softbox LED gantung, banner dinding motorsport, lemari perkakas, & tumpukan ban slick.
  * - PMREM studio sendiri yang di-cache sekali (`userData.awet = true`).
