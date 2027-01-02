@@ -59,7 +59,8 @@ Model rinci ada di `3d-studio-lab/models` (bodi berlisensi terbuka di `mobil_ter
 - `sh alat/rakit.sh <folder> <id...>`: menyederhanakan, menambal, dan menyatukan bodi, kabin, dan roda menjadi satu GLB per mobil
 - `python alat/haluskan_normal.py <masuk.glb> <keluar.glb> <jari-jari>`: meratakan arah pantulan cat tanpa mengubah bentuk
 - `python alat/rata.py <masuk.glb> <keluar.glb> <id>`: meratakan lekukan kecil di daerah yang didaftar per mobil
-- `python alat/lipat.py <masuk.glb> <keluar.glb> <id>`: menghitung ulang tiap zona bodi sebagai bidang kencang yang hanya patah di garis lipatan, lalu melebarkan celah antarpanel dan memberi dasar gelap (sekarang untuk Huracán)
+- `python alat/lipat.py <masuk.glb> <keluar.glb> <id>`: menghitung ulang tiap zona bodi sebagai bidang kencang yang hanya patah di garis lipatan, lalu melebarkan celah antarpanel dan memberi dasar gelap (tahap Huracán sebelum kulit baru)
+- `python alat/kulit/rakit.py <lama.glb> <baru.glb>`: membangun kulit Huracán EVO dari nol. Garis bodi yang diukur dari foto menjadi jaringan petak besar, bentuk tiap petak dicari dengan energi tekuk terkecil seperti pelat tipis, dan hanya garis lipatan yang boleh patah. Celah panel, tepi tergulung, lubang samping, gagang pintu, dan tutup bensin dibuat dari permukaan yang sama. `lama.glb` diambil dari riwayat: `git show 1d9aa37:assets/models/lamborghini_huracan.glb > lama.glb`
 - `blender --factory-startup -b --python alat/rakit_velg.py -- assets/models/velg.glb <id>=<berkas.glb> ...`: mengumpulkan velg semua mobil
 
 ## Bahan hasil pindai
