@@ -92,10 +92,10 @@ def tepi_lubang(tepi,P):
 def rinci(M,K,H,tepi):
     P=H['P3']; U=kulit_dari(H); s=M
     # ---- tutup bensin: lingkaran di panel ceruk (hanya kanan)
-    Uc=kulit_dari(H,['Bodi_Samping']); c,n=Uc.dekat([.768,2.072,.868]); c,n=c[0],n[0]; a=sat(np.cross(n,[0,0,1.])); b=np.cross(n,a); t=np.linspace(0,2*np.pi,72,endpoint=False)[:,None]; kk=Kumpul(); cincin(kk,Uc,c+(a*np.cos(t)+b*np.sin(t))*.064,.0024); satu={'Slot_samping_asli':[kk]}
+    Uc=kulit_dari(H,['Bodi_Samping']); c,n=Uc.dekat([.768,2.072,.868]); c,n=c[0],n[0]; a=sat(np.cross(n,[0,0,1.])); b=np.cross(n,a); t=np.linspace(0,2*np.pi,72,endpoint=False)[:,None]; kk=Kumpul(); cincin(kk,Uc,c+(a*np.cos(t)+b*np.sin(t))*.064,.0038); satu={'Slot_samping_asli':[kk]}
     # ---- gagang: dua segi enam, daun gagang naik 1,5 mm
     Up=kulit_dari(H,['Pintu_Kulit']); ps=lambda q:np.array([[.89,1.707-(x-45)/415*.245,.684-(y-1030)*.00059+(x-45)/415*.012] for x,y in q]); luar=tumpul(Up.dekat(ps([(45,1030),(75,990),(425,1035),(460,1085),(440,1115),(85,1075)]))[0],.008); dalam=tumpul(Up.dekat(ps([(60,1032),(82,1004),(365,1043),(385,1070),(370,1091),(84,1060)]))[0],.006)
-    k=K['Pintu_Kulit']; cincin(k,Up,luar,.0016); cincin(k,Up,dalam,.0016); q=dalam.mean(0); R=[]; Q=[]
+    k=K['Pintu_Kulit']; cincin(k,Up,luar,.0030); cincin(k,Up,dalam,.0044); q=dalam.mean(0); R=[]; Q=[]
     for f,h in ((.985,.0008),(.96,.0026),(.90,.0034),(.55,.0036),(.02,.0036)): X,N=Up.dekat(q+(dalam-q)*f); R.append(X+N*h); Q.append(N)
     R=np.array(R); tt=lambda A:np.concatenate([A,A[:,:1]],1); u=np.gradient(R,axis=0); v=np.roll(R,-1,1)-np.roll(R,1,1); N=sat(np.cross(u,v)); N=np.where((N*np.array(Q)).sum(2,keepdims=True)<0,-N,N); N[2:]=np.array(Q)[2:]; k.kisi('Cat',tt(R),tt(N))
     # ---- terowongan lubang samping

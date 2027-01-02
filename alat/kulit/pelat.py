@@ -134,8 +134,22 @@ def pecah(J,sam=(.05,.10),putaran=5,lam2=1.,lam3=1.,sp_isi=.010,cetak=True,isi_m
         for nama,d,c in cur: dd,_=cKDTree(jr.rata(c['L'],2000)).query(m.P3[d]); o.append((dd.max()*1000,nama))
         o.sort(reverse=True); print('garis meleset maks mm:',[(a,round(b,1)) for b,a in o[:16]]); print('isi rata mm',round(float(np.abs(rs).mean()*1000),1),'95%',round(float(np.percentile(np.abs(rs),95)*1000),1),'waktu',round(time.time()-t0,1))
     return m
+def luruskan(J,m,rantai,r=.05):
+    """Kembalikan garis celah ke garis ukurnya. Titik hanya digeser di bidang singgung, memudar sejauh r, jadi lengkung bodi tetap."""
+    from scipy.spatial import cKDTree
+    from scipy.ndimage import gaussian_filter1d
+    from scipy.sparse.csgraph import connected_components
+    F=m.tk[2]['F']; P=m.P3; a,b=F.ravel(),np.roll(F,-1,1).ravel(); _,lembar=connected_components(sp.csr_matrix((np.ones(len(a)),(a,b)),(len(P),len(P))),False)
+    g=np.cross(P[F[:,2]]-P[F[:,0]],P[F[:,3]]-P[F[:,1]]); N=np.zeros_like(P); [np.add.at(N,F[:,i],g) for i in range(4)]; N/=np.linalg.norm(N,axis=1)[:,None]+1e-12; geser=np.zeros_like(P)
+    for kk in rantai:
+        ix=[]; L=[]
+        for k in kk.split(): q=jejak_id(J.K[k]['ix'],m.tk); ix+=list(q if not ix else q[1:]); l=J.K[k]['L']; L+=list(l if not L else l[1:])
+        L=jr.rata(np.array(L),1500); h=jr.panjang(L)[-1]/1499; G=gaussian_filter1d(L,.015/h,axis=0,mode='nearest'); t=np.linspace(0,1,1500); w=np.clip(np.minimum(t,1-t)*1499*h/.05,0,1)[:,None]; L=L*(1-w)+G*w
+        X=P[ix]; d=L[cKDTree(L).query(X)[1]]-X; d-=N[ix]*(d*N[ix]).sum(1)[:,None]; d[[0,-1]]=0; s=jr.panjang(X); u=np.linspace(0,s[-1],1500); D=np.c_[[np.interp(u,s,d[:,i]) for i in range(3)]].T; X=np.c_[[np.interp(u,s,X[:,i]) for i in range(3)]].T
+        v=np.flatnonzero(lembar==lembar[ix[0]]); q,i=cKDTree(X).query(P[v]); e=D[i]*np.exp(-(q/r)**2)[:,None]; geser[v]+=e-N[v]*(e*N[v]).sum(1)[:,None]; print('celah',kk,'digeser maks mm',round(float(np.linalg.norm(d,axis=1).max()*1000),1))
+    m.P3=P+geser
 PETUNJUK={'*':.04,'spatbor':.006,'pipi':.008,'hidung':.03,'pinggul':.009,'pintu_bawah':.012,'pintu_atas':.02,'dek':.02,'atap':.02}   # jarak percaya (m) tiap petak ke permukaan lama
 def hitung(lam2=.07,lam3=.7,**k):
     """Bentuk jadi: kurva, petak, dan permukaan tiga tingkat yang dipakai perakit."""
-    J=jr.bangun(); m=pecah(J,lam2=lam2,lam3=lam3,sp_isi=PETUNJUK,isi_mati=('dinding','lantai','sirip','amb1','amb2','bingkai'),**{'sam':(.12,.2),**k}); T=m.tk
+    J=jr.bangun(); m=pecah(J,lam2=lam2,lam3=lam3,sp_isi=PETUNJUK,isi_mati=('dinding','lantai','sirip','amb1','amb2','bingkai'),**{'sam':(.12,.2),**k}); luruskan(J,m,('dFa dFb dF2','pB','pB_')); T=m.tk
     return dict(K={k:dict(ix=c['ix'],L=c['L']) for k,c in J.K.items()},nama=J.nama,MP=J.MP,P3=m.P3,n2=T[1]['A'].shape[0],n1=T[0]['A'].shape[0],F1=T[0]['F'][:m.nh*4],F2=T[1]['F'][:m.nh*16],F3=T[2]['F'],T3=set(T[2]['T']),T2=set(T[1]['T']),T1=set(T[0]['T']),nh=m.nh)

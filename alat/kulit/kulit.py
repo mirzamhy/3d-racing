@@ -4,7 +4,7 @@ from collections import defaultdict
 from scipy.spatial import cKDTree
 from glb import normal_pecah
 sat=lambda v: v/np.maximum(1e-12,np.linalg.norm(v,axis=-1,keepdims=True))
-CELAH,JARI=.0019,.0024
+CELAH,JARI=.0030,.0030                                                   # setengah lebar celah dan jari-jari tepi (m); dilebihkan sedikit dari aslinya supaya terbaca dari kamera garasi
 class Kumpul:
     """Penampung segitiga bernormal per bahan (sumbu sumber, sisi kanan saja)."""
     def __init__(s): s.d=defaultdict(lambda:([],[],[],[0]))
@@ -57,7 +57,9 @@ def panel(H,lidah=.013,lapis=.010,tanpa_lidah=()):
             th=np.radians([0,35,65,90]); oo=np.array([[O[a],O[b]] for a,b in be]); ne=np.stack([n[bf,bi],n[bf,(bi+1)%4]],1); so=sat(oo-(oo*ne).sum(2)[:,:,None]*ne); P0=V[be]; R=[];Q=[]
             for t in th: R.append(P0+oo*JARI*np.sin(t)-ne*JARI*(1-np.cos(t))); Q.append(sat(ne*np.cos(t)+so*np.sin(t)))
             for i in range(3): K.quad('Cat',np.stack([R[i][:,0],R[i][:,1],R[i+1][:,1],R[i+1][:,0]],1),np.stack([Q[i][:,0],Q[i][:,1],Q[i+1][:,1],Q[i+1][:,0]],1))
-            D=R[3]-ne*(lidah-JARI); K.quad('Cat',np.stack([R[3][:,0],R[3][:,1],D[:,1],D[:,0]],1),np.stack([so[:,0],so[:,1],so[:,1],so[:,0]],1))
+            D=R[3]-ne*(lidah-JARI); LQ,LN=np.stack([R[3][:,0],R[3][:,1],D[:,1],D[:,0]],1),np.stack([so[:,0],so[:,1],so[:,1],so[:,0]],1)
+            for b,k in (('Gelap',nb),('Cat',~nb)):                            # dinding celah antarpanel gelap, bibir roda dan tepi bebas tetap cat
+                if k.any(): K.quad(b,LQ[k],LN[k])
             if nb.any():                                                     # dasar celah
                 a=X[be]-ne*(lidah*.72); b=a-oo*(CELAH+JARI)*1.3; a=a+oo*.0004; K.quad('Gelap',np.stack([a[:,0],a[:,1],b[:,1],b[:,0]],1)[nb],np.stack([ne[:,0],ne[:,1],ne[:,1],ne[:,0]],1)[nb])
         f1=F1[M1==p]; n1=N1[M1==p]; Y=X[f1]-n1*lapis
